@@ -1,0 +1,398 @@
+/* Figma 51:2 — AI 画像确认页 */
+.page {
+  background: var(--color-surface-page);
+  min-height: 100vh;
+  padding-bottom: 135.5px;
+}
+
+.header {
+  padding: 24px 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.headerTitle {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 32px;
+  color: var(--color-primary);
+}
+
+.headerSub {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 22px;
+  color: var(--color-text-secondary);
+}
+
+.main {
+  padding: 0 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* AI Confidence — 51:9 */
+.confidenceBanner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: rgba(255, 216, 230, 0.3);
+  border-radius: 8px;
+  box-shadow: 0 0 15px rgba(178, 0, 115, 0.1);
+}
+
+.sparkleIcon {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.confidenceText {
+  flex: 1;
+}
+
+.confidenceLine {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+}
+
+.confidenceLabel {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.6px;
+  color: var(--color-accent);
+}
+
+.confidenceValue {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--color-accent);
+}
+
+.confidenceHint {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 19.5px;
+  color: var(--color-text-secondary);
+}
+
+.hintBanner {
+  padding: 12px 14px;
+  background: rgba(255, 216, 230, 0.2);
+  border-radius: 8px;
+  border: 1px solid rgba(225, 189, 202, 0.35);
+}
+
+.hintText {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--color-accent);
+}
+
+.hintText + .hintText {
+  margin-top: 6px;
+}
+
+/* iOS List Card — 51:18 */
+.listCard {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(225, 189, 202, 0.2);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.04);
+}
+
+.listHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 16px 17px;
+  background: rgba(255, 255, 255, 0.5);
+  border-bottom: 1px solid #e2e2e2;
+}
+
+.listTitle {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+  color: var(--color-primary);
+}
+
+.editBtn {
+  padding: 4px;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.editBtn img {
+  width: 15px;
+  height: 15px;
+  display: block;
+}
+
+.listBody {
+  background: #fff;
+  padding: 0 16px;
+}
+
+.listRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0 13px;
+  border-bottom: 1px solid rgba(226, 226, 226, 0.5);
+}
+
+.rowLabel {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: var(--color-text-secondary);
+}
+
+.rowValue {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: var(--color-primary);
+  text-align: right;
+}
+
+.purposeBlock {
+  padding: 12px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.purposeText {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: var(--color-primary);
+}
+
+.fieldRow {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 0 13px;
+  border-bottom: 1px solid rgba(226, 226, 226, 0.5);
+}
+
+.fieldInput {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid rgba(225, 189, 202, 0.4);
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: var(--color-primary);
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.summaryTextarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid rgba(225, 189, 202, 0.4);
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: var(--color-primary);
+  font-family: inherit;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.chipRemoveBtn {
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+
+.tagInputWrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tagInput {
+  min-width: 88px;
+  padding: 6px 10px;
+  border: 1px dashed #e1bdca;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 500;
+  font-family: inherit;
+  color: var(--color-primary);
+}
+
+/* Tag Cards — 51:56, 51:86 */
+.tagCard {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  background: #fff;
+  border: 1px solid rgba(225, 189, 202, 0.2);
+  border-radius: 12px;
+  padding: 17px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+}
+
+.tagCardHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.tagCardIcon {
+  width: 19px;
+  height: 18px;
+}
+
+.tagCardIconDemand {
+  width: 20px;
+  height: 16px;
+}
+
+.tagCardTitle {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+  color: var(--color-primary);
+}
+
+.tagGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-start;
+  min-height: 68px;
+}
+
+.supplyChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #fff;
+  border: 1px solid rgba(27, 21, 77, 0.2);
+  border-radius: var(--radius-pill);
+  padding: 7px 13px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.6px;
+  color: var(--color-primary);
+}
+
+.demandChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255, 173, 224, 0.3);
+  border-radius: var(--radius-pill);
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.6px;
+  color: var(--color-accent-tag-fill);
+}
+
+.chipClose {
+  width: 8.17px;
+  height: 8.17px;
+}
+
+.addChip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eee;
+  border: 1px dashed #e1bdca;
+  border-radius: var(--radius-pill);
+  padding: 7px 13px;
+  cursor: pointer;
+}
+
+.addChip img {
+  width: 9.33px;
+  height: 9.33px;
+}
+
+/* Bottom — 51:111 */
+.confirmBtn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #b20173;
+  border: none;
+  border-radius: var(--radius-pill);
+  padding: 16px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: #fff;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.confirmArrow {
+  width: 16px;
+  height: 16px;
+  filter: brightness(0) invert(1);
+}
+
+.secondaryActions {
+  display: flex;
+  align-items: stretch;
+  padding: 0 8px;
+  margin-top: 12px;
+}
+
+.secondaryBtn {
+  flex: 1;
+  background: none;
+  border: none;
+  padding: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 21px;
+  color: var(--color-text-secondary);
+  font-family: inherit;
+  cursor: pointer;
+  text-align: center;
+}
+
+.divider {
+  width: 1px;
+  background: rgba(225, 189, 202, 0.3);
+  align-self: stretch;
+}

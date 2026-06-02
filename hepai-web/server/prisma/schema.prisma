@@ -1,0 +1,114 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id          String   @id
+  name        String
+  nameEn      String?
+  company     String
+  title       String
+  matchScore  Int      @default(0)
+  creditScore Int?
+  avatar      String?
+  supply      Json
+  demand      Json
+  reason      String?
+  outfitDesc  String?
+  prefs       UserPrefs?
+}
+
+model UserPrefs {
+  userId            String  @id
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  currentActivityId String  @default("act1")
+  onboardingDone  Boolean @default(false)
+  profileConfirmed  Boolean @default(false)
+  quotaUsed         Int     @default(0)
+  quotaTotal        Int     @default(5)
+  quotaResetAt      String  @default("次日 00:00")
+}
+
+model Activity {
+  id         String @id
+  name       String
+  inviteCode String @unique
+  meta       String?
+}
+
+model Recommendation {
+  ownerUserId String
+  peerUserId  String
+  sortOrder   Int
+
+  @@id([ownerUserId, peerUserId])
+}
+
+model Favorite {
+  ownerUserId String
+  peerUserId  String
+
+  @@id([ownerUserId, peerUserId])
+}
+
+model Meetup {
+  id         String @id
+  fromUserId String
+  toUserId   String
+  status     String
+  time       String
+  point      String
+  pointId    String
+  code       String
+  createdAt  BigInt
+}
+
+model Contact {
+  id           String @id
+  ownerUserId  String
+  userId       String
+  name         String
+  company      String
+  title        String
+  status       String
+  intent       String
+  memo         String
+  lastMeetAt   String
+  activityName String
+  demand       String
+  supply       String
+  nextAction   String
+  followUpAt   String
+  avatar       String?
+}
+
+model Memo {
+  id         String @id
+  meetupId   String
+  contactId  String
+  userId     String
+  intent     String
+  actions    Json
+  followUpAt String
+  note       String
+  createdAt  BigInt
+}
+
+model FollowUp {
+  id        String @id
+  contactId String
+  userId    String
+  action    String
+  dueAt     String
+  status    String
+}
+
+model NotificationPreference {
+  id         String  @id @default("default")
+  subscribed Boolean @default(false)
+}

@@ -1,0 +1,371 @@
+/* Figma 48:2 — 极简入驻页 */
+.page {
+  background: #fff;
+}
+
+.main {
+  padding: 32px 20px 116px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.title {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 42px;
+  letter-spacing: -0.68px;
+  color: var(--color-primary);
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 24px;
+  color: var(--color-text-muted);
+}
+
+.formSection {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Basic Info Card — 48:10 */
+.basicCard {
+  background: var(--color-surface-page);
+  border: 1px solid rgba(225, 189, 202, 0.2);
+  border-radius: 12px;
+  padding: 21px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+}
+
+.cardHeading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cardIcon16 {
+  width: 16px;
+  height: 16px;
+}
+
+.cardIcon20 {
+  width: 20px;
+  height: 16px;
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+  color: var(--color-primary);
+}
+
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fieldLabel {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.6px;
+  color: var(--color-text-muted);
+}
+
+.selectWrap {
+  position: relative;
+}
+
+.select {
+  width: 100%;
+  appearance: none;
+  background: #fff;
+  border: 1px solid #e1bdca;
+  border-radius: 8px;
+  padding: 13px 40px 13px 17px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: #1a1c1c;
+  font-family: inherit;
+}
+
+.chevron {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 12px;
+  height: 7.4px;
+  pointer-events: none;
+}
+
+.levelGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+  min-height: 92px;
+}
+
+.levelPill {
+  background: #fff;
+  border: 1px solid #e1bdca;
+  border-radius: var(--radius-pill);
+  padding: 9px 17px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: var(--color-text-muted);
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.levelPillActive {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+/* Supply & Demand Card — 48:44 */
+.radarCard {
+  position: relative;
+  background: var(--color-surface-page);
+  border: 1px solid rgba(178, 0, 115, 0.2);
+  border-radius: 12px;
+  padding: 21px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.04);
+}
+
+.radarGlow {
+  position: absolute;
+  top: -40px;
+  right: -40px;
+  width: 128px;
+  height: 128px;
+  border-radius: var(--radius-pill);
+  background: rgba(178, 0, 115, 0.1);
+  filter: blur(32px);
+  pointer-events: none;
+}
+
+.tagSection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tagRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.supplyTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #fff;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-pill);
+  padding: 7px 13px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: var(--color-primary);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.supplyTagActive {
+  /* selected state same as default in Figma */
+}
+
+.demandTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #ffd8ed;
+  border: none;
+  border-radius: var(--radius-pill);
+  padding: 6px 12px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: #762861;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.tagClose {
+  width: 9.33px;
+  height: 9.33px;
+}
+
+.customTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px dashed #8d6f7b;
+  border-radius: var(--radius-pill);
+  padding: 7px 13px;
+  background: transparent;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: var(--color-text-muted);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.plusIcon {
+  width: 12px;
+  height: 12px;
+}
+
+/* Upload — 48:87 */
+.uploadCard {
+  width: 100%;
+  background: var(--color-surface-page);
+  border: 1px dashed rgba(225, 189, 202, 0.2);
+  border-radius: 12px;
+  padding: 21px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.uploadIconWrap {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-pill);
+  background: rgba(222, 0, 145, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.uploadIcon {
+  width: 22px;
+  height: 16px;
+}
+
+.uploadTitle {
+  margin: 8px 0 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+  color: var(--color-primary);
+}
+
+.uploadDesc {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.6px;
+  color: var(--color-text-muted);
+}
+
+/* AI 画像解析 */
+.aiParseCard {
+  background: var(--color-surface-page);
+  border: 1px solid rgba(225, 189, 202, 0.2);
+  border-radius: 12px;
+  padding: 21px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.introTextarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 12px 14px;
+  border: 1px solid rgba(225, 189, 202, 0.4);
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: var(--color-primary);
+  font-family: inherit;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.introTextarea::placeholder {
+  color: var(--color-text-muted);
+}
+
+.aiParseBtn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(178, 1, 115, 0.08);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-pill);
+  padding: 14px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  color: var(--color-accent);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.aiParseBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Bottom CTA — 48:104 */
+.ctaBtn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--color-accent);
+  border: none;
+  border-radius: var(--radius-pill);
+  padding: 16px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+  color: #fff;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: var(--shadow-btn-primary);
+}
+
+.ctaArrow {
+  width: 16px;
+  height: 16px;
+  filter: brightness(0) invert(1);
+}

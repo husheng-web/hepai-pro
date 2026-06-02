@@ -1,0 +1,50 @@
+.page {
+  padding: 24px var(--space-page-x) 32px;
+}
+
+.intro {
+  margin: 0 0 24px;
+  font-size: var(--font-body-m-size);
+  line-height: var(--font-body-m-line);
+  color: var(--color-text-secondary);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.tag {
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border-neutral);
+  background: #fff;
+  font-size: var(--font-caption-size);
+  color: var(--color-text-primary);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.tagActive {
+  border-color: var(--color-accent);
+  background: var(--color-accent-tint-5);
+  color: var(--color-accent);
+}
+
+.section {
+  margin-bottom: 20px;
+}
+
+.sectionLabel {
+  margin: 0 0 8px;
+  font-size: var(--font-caption-size);
+  letter-spacing: 0.6px;
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-medium);
+}
+
+.footer {
+  margin-top: 32px;
+}

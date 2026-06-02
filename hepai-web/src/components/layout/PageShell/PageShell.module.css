@@ -1,0 +1,48 @@
+.viewport {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  background: var(--color-viewport-bg);
+  overflow-x: hidden;
+}
+
+.phone {
+  position: relative;
+  width: var(--layout-width);
+  min-height: 100vh;
+  max-width: 100%;
+  background: var(--color-surface-page);
+  overflow-x: hidden;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.08);
+}
+
+.phoneBare {
+  background: transparent;
+}
+
+.phoneDark {
+  background: var(--color-primary);
+}
+
+.phoneDark .content {
+  min-height: calc(100vh - var(--header-height));
+}
+
+.phoneWithTab .content {
+  padding-bottom: var(--tabbar-height);
+}
+
+.content {
+  min-height: calc(100vh - var(--header-height));
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.phone:not(:has(header)) .content {
+  min-height: 100vh;
+}
+
+.phoneWithTab:not(:has(header)) .content {
+  min-height: calc(100vh - var(--tabbar-height));
+}

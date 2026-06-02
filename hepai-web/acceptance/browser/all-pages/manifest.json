@@ -1,0 +1,219 @@
+[
+  {
+    "page": "登录/邀请码",
+    "route": "/login",
+    "figma": "48:109",
+    "file": "acceptance/browser/all-pages/01-login.png",
+    "ok": true
+  },
+  {
+    "page": "极简入驻",
+    "route": "/onboarding",
+    "figma": "48:10",
+    "file": "acceptance/browser/all-pages/02-onboarding.png",
+    "ok": true
+  },
+  {
+    "page": "AI画像确认",
+    "route": "/onboarding/confirm",
+    "figma": "51:9",
+    "file": "acceptance/browser/all-pages/03-onboarding-confirm.png",
+    "ok": true
+  },
+  {
+    "page": "Dashboard",
+    "route": "/home",
+    "figma": "48:229",
+    "file": "acceptance/browser/all-pages/04-home.png",
+    "ok": true
+  },
+  {
+    "page": "AI匹配雷达",
+    "route": "/match",
+    "figma": "48:162",
+    "file": "acceptance/browser/all-pages/05-match.png",
+    "ok": true
+  },
+  {
+    "page": "电子名片详情",
+    "route": "/card/u1",
+    "figma": "48:386",
+    "file": "acceptance/browser/all-pages/06-card-u1.png",
+    "ok": true
+  },
+  {
+    "page": "线下约见卡",
+    "route": "/meetup/send/u1",
+    "figma": "48:501",
+    "file": "acceptance/browser/all-pages/07-meetup-send-u1.png",
+    "ok": true
+  },
+  {
+    "page": "约见收件箱",
+    "route": "/inbox",
+    "figma": "51:123",
+    "file": "acceptance/browser/all-pages/08-inbox.png",
+    "ok": true
+  },
+  {
+    "page": "约见详情",
+    "route": "/meetup/1",
+    "figma": "51:467",
+    "file": "acceptance/browser/all-pages/09-meetup-1.png",
+    "ok": true
+  },
+  {
+    "page": "找人模式",
+    "route": "/meetup/1/find",
+    "figma": "48:622",
+    "file": "acceptance/browser/all-pages/10-meetup-1-find.png",
+    "ok": true
+  },
+  {
+    "page": "商业备忘",
+    "route": "/meetup/1/memo",
+    "figma": "49:1641",
+    "file": "acceptance/browser/all-pages/11-meetup-1-memo.png",
+    "ok": true
+  },
+  {
+    "page": "CRM-全部",
+    "route": "/crm?tab=all",
+    "figma": "49:1004",
+    "file": "acceptance/browser/all-pages/12-crm-all.png",
+    "ok": true
+  },
+  {
+    "page": "CRM-待见面",
+    "route": "/crm?tab=pending",
+    "figma": "49:850",
+    "file": "acceptance/browser/all-pages/13-crm-pending.png",
+    "ok": true
+  },
+  {
+    "page": "CRM-推进中",
+    "route": "/crm?tab=progress",
+    "figma": "49:950",
+    "file": "acceptance/browser/all-pages/14-crm-progress.png",
+    "ok": true
+  },
+  {
+    "page": "CRM-已成交",
+    "route": "/crm?tab=closed",
+    "figma": "49:1050",
+    "file": "acceptance/browser/all-pages/15-crm-closed.png",
+    "ok": true
+  },
+  {
+    "page": "CRM-暂无需求",
+    "route": "/crm?tab=none",
+    "figma": "49:1150",
+    "file": "acceptance/browser/all-pages/16-crm-none.png",
+    "ok": true
+  },
+  {
+    "page": "人脉详情",
+    "route": "/contact/u1",
+    "figma": "51:309",
+    "file": "acceptance/browser/all-pages/17-contact-u1.png",
+    "ok": true
+  },
+  {
+    "page": "我的",
+    "route": "/profile",
+    "figma": "51:1102",
+    "file": "acceptance/browser/all-pages/18-profile.png",
+    "ok": true
+  },
+  {
+    "page": "AI破冰话题",
+    "route": "/icebreaker/u1",
+    "figma": "48:690",
+    "file": "acceptance/browser/all-pages/19-icebreaker-u1.png",
+    "ok": true
+  },
+  {
+    "page": "额度用尽",
+    "route": "/quota-limit",
+    "figma": "51:913",
+    "file": "acceptance/browser/all-pages/20-quota-limit.png",
+    "ok": true
+  },
+  {
+    "page": "碰面失败",
+    "route": "/meetup/1/fail",
+    "figma": "48:767",
+    "file": "acceptance/browser/all-pages/21-meetup-1-fail.png",
+    "ok": true
+  },
+  {
+    "page": "跟进提醒",
+    "route": "/followups",
+    "figma": "49:1925",
+    "file": "acceptance/browser/all-pages/22-followups.png",
+    "ok": true
+  },
+  {
+    "page": "活动切换",
+    "route": "/activity/switch",
+    "figma": "51:1286",
+    "file": "acceptance/browser/all-pages/23-activity-switch.png",
+    "ok": true
+  },
+  {
+    "page": "扫码-名片",
+    "route": "/scan?type=card",
+    "figma": "49:1780",
+    "file": "acceptance/browser/all-pages/24-scan-card.png",
+    "ok": true
+  },
+  {
+    "page": "扫码-活动码",
+    "route": "/scan?type=activity",
+    "figma": "49:1800",
+    "file": "acceptance/browser/all-pages/25-scan-activity.png",
+    "ok": true
+  },
+  {
+    "page": "扫码-相认码",
+    "route": "/scan?type=meetup",
+    "figma": "49:1820",
+    "file": "acceptance/browser/all-pages/26-scan-meetup.png",
+    "ok": true
+  },
+  {
+    "page": "扫码-无效码",
+    "route": "/scan?type=invalid",
+    "figma": "49:1840",
+    "file": "acceptance/browser/all-pages/27-scan-invalid.png",
+    "ok": true
+  },
+  {
+    "page": "扫码-过期码",
+    "route": "/scan?type=expired",
+    "figma": "49:1860",
+    "file": "acceptance/browser/all-pages/28-scan-expired.png",
+    "ok": true
+  },
+  {
+    "page": "名片编辑",
+    "route": "/profile/edit",
+    "figma": "51:588",
+    "file": "acceptance/browser/all-pages/29-profile-edit.png",
+    "ok": true
+  },
+  {
+    "page": "企业看板",
+    "route": "/enterprise",
+    "figma": "49:1714",
+    "file": "acceptance/browser/all-pages/30-enterprise.png",
+    "ok": true
+  },
+  {
+    "page": "主办方配置",
+    "route": "/organizer",
+    "figma": "51:1751",
+    "file": "acceptance/browser/all-pages/31-organizer.png",
+    "ok": true
+  }
+]

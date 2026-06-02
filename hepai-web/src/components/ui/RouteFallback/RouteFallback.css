@@ -1,0 +1,34 @@
+.route-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  padding: 24px;
+  text-align: center;
+}
+
+.route-fallback__title {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-text-primary, #1a1a1a);
+}
+
+.route-fallback__message {
+  margin: 0 0 24px;
+  font-size: 14px;
+  color: var(--color-text-secondary, #666);
+  max-width: 280px;
+  line-height: 1.5;
+}
+
+.route-fallback__btn {
+  padding: 10px 24px;
+  border: none;
+  border-radius: 8px;
+  background: var(--color-primary, #1677ff);
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+}

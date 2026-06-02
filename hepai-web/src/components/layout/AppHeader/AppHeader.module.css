@@ -1,0 +1,92 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--header-height);
+  padding: 0 var(--space-page-x);
+  padding-bottom: 1px;
+  background: var(--color-header-bg);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--color-border-tint);
+}
+
+.headerDark {
+  background: var(--color-primary);
+  border-bottom-color: rgba(242, 5, 159, 0.2);
+}
+
+.headerDark .title {
+  color: #ffffff;
+}
+
+.side {
+  display: flex;
+  align-items: center;
+  min-width: 36px;
+}
+
+.iconBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  cursor: pointer;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-h3-size);
+  line-height: var(--font-h3-line);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  text-align: center;
+  flex: 1;
+  white-space: nowrap;
+}
+
+.iconScan {
+  width: 20px;
+  height: 20px;
+}
+
+.iconBell {
+  width: 16px;
+  height: 20px;
+}
+
+.iconBack {
+  width: 12px;
+  height: 20px;
+}
+
+.bellWrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.dot {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+}
+
+.headerDark .iconBtn img {
+  filter: brightness(0) invert(1);
+}
+
+.headerDark .dot {
+  background: var(--color-accent-bright);
+}

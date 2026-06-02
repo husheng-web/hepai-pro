@@ -1,0 +1,93 @@
+.tabbar {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: var(--layout-width);
+  max-width: 100%;
+  height: var(--tabbar-height);
+  z-index: 200;
+  background: #f9f9f9;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(225, 189, 202, 0.3);
+  border-top-left-radius: var(--radius-tabbar-top);
+  border-top-right-radius: var(--radius-tabbar-top);
+  overflow: hidden;
+}
+
+.shadow {
+  position: absolute;
+  inset: 0;
+  box-shadow: var(--shadow-tabbar);
+  pointer-events: none;
+}
+
+.list {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+  margin: 0;
+  padding: 8px 12px 6px;
+  list-style: none;
+}
+
+.item {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+.link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 72px;
+  padding: 0;
+  color: var(--color-primary);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.linkActive {
+  color: var(--color-accent);
+}
+
+/* Fixed slot — icon size never changes on active */
+.iconWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 34px;
+  margin-bottom: 4px;
+  flex-shrink: 0;
+}
+
+.linkActive .iconWrap {
+  border-radius: 17px;
+  background: rgba(178, 0, 115, 0.1);
+}
+
+.icon {
+  /* size set by FigmaIcon width/height */
+}
+
+.label {
+  font-size: var(--font-tabbar-size);
+  line-height: var(--font-tabbar-line);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.linkActive .label {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-accent);
+}

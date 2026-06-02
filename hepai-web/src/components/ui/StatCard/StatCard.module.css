@@ -1,0 +1,123 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+  padding: 16px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: var(--radius-card-md);
+  background: var(--color-surface-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-card);
+  text-align: center;
+}
+
+.bento {
+  align-items: stretch;
+  justify-content: space-between;
+  min-height: 120px;
+  padding: 21px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: var(--radius-card-lg);
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  text-align: left;
+}
+
+.bentoHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 8px;
+}
+
+.bentoIconWrap {
+  display: inline-flex;
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.bentoIcon {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+}
+
+.bentoLabel {
+  font-size: var(--font-caption-size);
+  line-height: var(--font-caption-line);
+  letter-spacing: 0.6px;
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-medium);
+}
+
+.bentoFoot {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bentoValue {
+  font-size: var(--font-h1-size);
+  line-height: var(--font-h1-line);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.bentoSub {
+  font-size: var(--font-caption-size);
+  line-height: var(--font-caption-line);
+  color: rgba(90, 63, 74, 0.8);
+  font-weight: var(--font-weight-medium);
+}
+
+.interactive {
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.interactive:hover {
+  box-shadow: var(--shadow-card-accent);
+}
+
+.iconWrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-bottom: 4px;
+}
+
+.iconImg {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.value {
+  font-size: var(--font-h2-size);
+  line-height: var(--font-h2-line);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-accent);
+}
+
+.label {
+  font-size: var(--font-micro-size);
+  line-height: var(--font-micro-line);
+  color: var(--color-text-muted);
+}
+
+.sub {
+  margin-top: 2px;
+  font-size: var(--font-micro-size);
+  line-height: var(--font-micro-line);
+  color: var(--color-text-secondary);
+}

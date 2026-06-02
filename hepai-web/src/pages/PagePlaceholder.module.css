@@ -1,0 +1,36 @@
+.wrap {
+  padding: var(--space-section) var(--space-page-x);
+}
+
+.phase {
+  margin: 0 0 8px;
+  font-size: var(--font-caption-size);
+  line-height: var(--font-caption-line);
+  color: var(--color-accent);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0 0 8px;
+  font-size: var(--font-h1-size);
+  line-height: var(--font-h1-line);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.route {
+  margin: 0 0 16px;
+  font-size: var(--font-body-s-size);
+  line-height: var(--font-body-s-line);
+  color: var(--color-text-muted);
+  font-family: ui-monospace, monospace;
+}
+
+.desc {
+  margin: 0;
+  font-size: var(--font-body-m-size);
+  line-height: var(--font-body-m-line);
+  color: var(--color-text-secondary);
+}

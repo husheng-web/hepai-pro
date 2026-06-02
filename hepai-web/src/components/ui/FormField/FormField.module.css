@@ -1,0 +1,61 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.label {
+  font-size: var(--font-caption-size);
+  line-height: var(--font-caption-line);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+}
+
+.required {
+  margin-left: 2px;
+  color: var(--color-accent);
+}
+
+.control {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border-radius: var(--radius-card-sm);
+  border: 1px solid var(--color-border-neutral);
+  background: #f9fafb;
+  font-family: inherit;
+  font-size: var(--font-body-m-size);
+  line-height: var(--font-body-m-line);
+  color: var(--color-text-primary);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.control:focus {
+  border-color: rgba(178, 0, 115, 0.45);
+  box-shadow: 0 0 0 3px var(--color-accent-tint-10);
+}
+
+.textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.hasError {
+  border-color: var(--color-error);
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--font-micro-size);
+  line-height: var(--font-micro-line);
+  color: var(--color-text-muted);
+}
+
+.error {
+  margin: 0;
+  font-size: var(--font-micro-size);
+  line-height: var(--font-micro-line);
+  color: var(--color-error);
+}

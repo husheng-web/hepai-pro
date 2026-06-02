@@ -1,0 +1,11 @@
+/**
+ * Figma UI icon defaults — object-fit only.
+ * Size comes from FigmaIcon width/height attrs or page module CSS.
+ * Do NOT set width/height here (breaks Scan state icons, avatars, etc.).
+ */
+img[src$='.svg']:not([width]) {
+  object-fit: contain;
+  flex-shrink: 0;
+  max-width: none;
+  max-height: none;
+}

@@ -1,0 +1,93 @@
+[
+  {
+    "name": "login",
+    "path": "/login",
+    "nodeId": "48:109",
+    "file": "acceptance\\browser\\login.png",
+    "url": "http://127.0.0.1:4173/login"
+  },
+  {
+    "name": "home",
+    "path": "/home",
+    "nodeId": "48:229",
+    "file": "acceptance\\browser\\home.png",
+    "url": "http://127.0.0.1:4173/home"
+  },
+  {
+    "name": "match",
+    "path": "/match",
+    "nodeId": "48:162",
+    "file": "acceptance\\browser\\match.png",
+    "url": "http://127.0.0.1:4173/match"
+  },
+  {
+    "name": "card-u1",
+    "path": "/card/u1",
+    "nodeId": "48:386",
+    "file": "acceptance\\browser\\card-u1.png",
+    "url": "http://127.0.0.1:4173/card/u1"
+  },
+  {
+    "name": "meetup-send-u1",
+    "path": "/meetup/send/u1",
+    "nodeId": "48:501",
+    "file": "acceptance\\browser\\meetup-send-u1.png",
+    "url": "http://127.0.0.1:4173/meetup/send/u1"
+  },
+  {
+    "name": "inbox",
+    "path": "/inbox",
+    "nodeId": "51:123",
+    "file": "acceptance\\browser\\inbox.png",
+    "url": "http://127.0.0.1:4173/inbox"
+  },
+  {
+    "name": "meetup-1",
+    "path": "/meetup/1",
+    "nodeId": "51:467",
+    "file": "acceptance\\browser\\meetup-1.png",
+    "url": "http://127.0.0.1:4173/meetup/1"
+  },
+  {
+    "name": "meetup-1-find",
+    "path": "/meetup/1/find",
+    "nodeId": "48:622",
+    "file": "acceptance\\browser\\meetup-1-find.png",
+    "url": "http://127.0.0.1:4173/meetup/1/find"
+  },
+  {
+    "name": "meetup-1-memo",
+    "path": "/meetup/1/memo",
+    "nodeId": "49:1641",
+    "file": "acceptance\\browser\\meetup-1-memo.png",
+    "url": "http://127.0.0.1:4173/meetup/1/memo"
+  },
+  {
+    "name": "crm-all",
+    "path": "/crm?tab=all",
+    "nodeId": "49:1004",
+    "file": "acceptance\\browser\\crm-all.png",
+    "url": "http://127.0.0.1:4173/crm?tab=all"
+  },
+  {
+    "name": "crm-pending",
+    "path": "/crm?tab=pending",
+    "nodeId": "49:850",
+    "file": "acceptance\\browser\\crm-pending.png",
+    "url": "http://127.0.0.1:4173/crm?tab=pending"
+  },
+  {
+    "name": "contact-u1",
+    "path": "/contact/u1",
+    "nodeId": "51:309",
+    "file": "acceptance\\browser\\contact-u1.png",
+    "url": "http://127.0.0.1:4173/contact/u1"
+  },
+  {
+    "name": "profile",
+    "path": "/profile",
+    "nodeId": "51:1102",
+    "file": "acceptance\\browser\\profile.png",
+    "url": "http://127.0.0.1:4173/profile"
+  }
+]

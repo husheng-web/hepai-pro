@@ -1,0 +1,32 @@
+.bar {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: var(--page-width);
+  max-width: 100%;
+  z-index: 90;
+  padding: 17px 16px 16px;
+}
+
+.barDefault {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  background: rgba(255, 255, 255, 0.9);
+  border-top: 1px solid rgba(225, 189, 202, 0.2);
+}
+
+.barConfirm {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  background: rgba(255, 255, 255, 0.9);
+  border-top: 1px solid #e2e2e2;
+  padding: 17px 20px 16px;
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.05);
+}
+
+.barGradient {
+  background: transparent;
+  border-top: none;
+  padding: 20px;
+}

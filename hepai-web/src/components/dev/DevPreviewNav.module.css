@@ -1,0 +1,38 @@
+.nav {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px dashed rgba(178, 0, 115, 0.25);
+}
+
+.hint {
+  margin: 0 0 12px;
+  font-size: var(--font-caption-size);
+  line-height: var(--font-caption-line);
+  color: var(--color-text-muted);
+}
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: var(--radius-chip);
+  background: rgba(178, 0, 115, 0.08);
+  color: var(--color-accent);
+  font-size: var(--font-caption-size);
+  line-height: var(--font-caption-line);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+}
+
+.link:hover {
+  background: rgba(178, 0, 115, 0.14);
+}

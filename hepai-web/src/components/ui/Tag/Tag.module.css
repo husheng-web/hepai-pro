@@ -1,0 +1,32 @@
+.tag {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  font-size: var(--font-caption-size);
+  line-height: var(--font-caption-line);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}
+
+.demand {
+  background: var(--color-accent-tint-10);
+  color: var(--color-accent);
+}
+
+.supply {
+  background: #eeeeee;
+  color: var(--color-primary);
+}
+
+.need {
+  background: var(--color-accent-tag-fill);
+  color: #ffffff;
+}
+
+.supplyOutline {
+  background: transparent;
+  color: #ffffff;
+  border: 1px solid var(--color-primary);
+}

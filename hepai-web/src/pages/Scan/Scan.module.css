@@ -1,0 +1,428 @@
+.shell {
+  background: var(--color-surface-page);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  padding: 0 var(--space-page-x);
+  background: rgba(249, 249, 249, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.header h1 {
+  margin: 0;
+  font-size: var(--font-h3-size);
+  line-height: var(--font-h3-line);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.headerBtn {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.headerBtn img {
+  height: 20px;
+  width: auto;
+}
+
+.main {
+  flex: 1;
+  padding: 32px var(--space-page-x) 48px;
+}
+
+.resultCard {
+  position: relative;
+  padding: 21px;
+  border-radius: var(--radius-card-sm);
+  background: #fff;
+  border: 1px solid rgba(225, 189, 202, 0.2);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.resultCenter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-top: 32px;
+  padding-bottom: 32px;
+}
+
+.aiMatched {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-tint-10);
+  font-size: var(--font-tabbar-size);
+  line-height: 15px;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-accent);
+}
+
+.aiDot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 8px;
+}
+
+.avatarRing {
+  width: 96px;
+  height: 96px;
+  margin-bottom: 16px;
+  padding: 6px;
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius-pill);
+  box-sizing: border-box;
+}
+
+.avatarRing img {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  object-fit: cover;
+}
+
+.resultCard h2 {
+  margin: 0 0 8px;
+  font-size: var(--font-h1-size);
+  line-height: var(--font-h1-line);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  text-align: center;
+}
+
+.subtitle {
+  margin: 0 0 24px;
+  font-size: var(--font-body-l-size);
+  line-height: var(--font-body-l-line);
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-medium);
+  text-align: center;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.tagDemand {
+  padding: 5px 13px;
+  border-radius: var(--radius-pill);
+  background: #ffd8ed;
+  font-size: var(--font-caption-size);
+  line-height: 18px;
+  color: #3b002e;
+  font-weight: var(--font-weight-medium);
+}
+
+.tagSupply {
+  padding: 5px 13px;
+  border-radius: var(--radius-pill);
+  background: #fff;
+  border: 1px solid #5c5892;
+  font-size: var(--font-caption-size);
+  line-height: 18px;
+  color: #5c5892;
+  font-weight: var(--font-weight-medium);
+}
+
+.matchRow {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  margin-bottom: 24px;
+  border-radius: var(--radius-chip);
+  background: #f3f3f3;
+}
+
+.matchLabel {
+  display: block;
+  font-size: var(--font-caption-size);
+  line-height: 18px;
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-medium);
+  text-align: center;
+}
+
+.matchScore {
+  display: block;
+  font-size: 28px;
+  line-height: 34px;
+  letter-spacing: 2.8px;
+  color: var(--color-accent);
+  font-weight: var(--font-weight-semibold);
+  text-align: center;
+}
+
+.radar {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.radarRing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.radarIcon {
+  position: relative;
+  z-index: 1;
+}
+
+.stateAlt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-top: 24px;
+}
+
+.heroInvalid {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  margin-bottom: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.heroDotPink {
+  position: absolute;
+  top: 18px;
+  right: 28px;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  opacity: 0.7;
+}
+
+.heroDotPurple {
+  position: absolute;
+  bottom: 24px;
+  left: 20px;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: #5c5892;
+  opacity: 0.5;
+}
+
+.heroCircle {
+  width: 160px;
+  height: 160px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 8px 32px rgba(27, 21, 77, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.heroExpired {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  margin-bottom: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.heroExpiredGlow {
+  position: absolute;
+  inset: 12px;
+  border-radius: 32px;
+  background: radial-gradient(circle, rgba(178, 0, 115, 0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.heroExpiredCard {
+  position: relative;
+  width: 140px;
+  height: 140px;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 8px 32px rgba(27, 21, 77, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.expiredBadgeAlt {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+}
+
+.stateAltTitle {
+  margin: 0 0 12px;
+  font-size: var(--font-h1-size);
+  line-height: var(--font-h1-line);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.stateAltDesc {
+  margin: 0 0 32px;
+  max-width: 300px;
+  font-size: var(--font-body-m-size);
+  line-height: var(--font-body-m-line);
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-medium);
+}
+
+.stateAltActions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ctaSecondary {
+  width: 100%;
+  padding: 16px;
+  border: 1px solid var(--color-border-neutral);
+  border-radius: var(--radius-pill);
+  background: #f3f3f3;
+  color: var(--color-text-primary);
+  font-family: inherit;
+  font-size: var(--font-body-l-size);
+  line-height: var(--font-body-l-line);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.stateAltActions .ctaPrimary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.desc {
+  margin: 0 0 24px;
+  max-width: 280px;
+  font-size: var(--font-body-m-size);
+  line-height: var(--font-body-m-line);
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-medium);
+}
+
+.stateIcon {
+  width: 80px;
+  height: 80px;
+  margin-bottom: 20px;
+  object-fit: contain;
+}
+
+.stateIconLg {
+  width: 96px;
+  height: 96px;
+  margin-bottom: 20px;
+  object-fit: contain;
+}
+
+.meetupAvatars {
+  position: relative;
+  width: 120px;
+  height: 96px;
+  margin-bottom: 20px;
+}
+
+.meetupAvatar {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-pill);
+  object-fit: cover;
+}
+
+.meetupIcon {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 48px;
+  height: 48px;
+}
+
+.expiredIconWrap {
+  position: relative;
+  margin-bottom: 20px;
+}
+
+.expiredBadge {
+  position: absolute;
+  top: -4px;
+  right: -8px;
+  width: 32px;
+  height: 32px;
+}
+
+.ctaPrimary {
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: #fff;
+  font-family: inherit;
+  font-size: var(--font-h2-size);
+  line-height: var(--font-h2-line);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  box-shadow: 0 10px 15px -3px rgba(178, 0, 115, 0.2), 0 4px 6px -4px rgba(178, 0, 115, 0.2);
+}
+
+.resultCard .ctaPrimary,
+.cardBody .ctaPrimary {
+  font-size: var(--font-h2-size);
+}
+
+.resultCenter .ctaPrimary {
+  max-width: 100%;
+}

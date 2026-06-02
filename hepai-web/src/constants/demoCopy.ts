@@ -1,0 +1,17 @@
+export const DEMO_TOAST = {
+  notOpen: '演示版暂未开放',
+  productPhase: '该能力将在产品化阶段接入',
+  demoData: '当前为演示数据，暂不支持该操作',
+  demoNotSupported: '演示版暂不支持该操作',
+  enterprise: '企业看板为演示入口，完整数据看板将在产品化阶段接入。',
+  organizer: '主办方工作台为演示入口，完整配置能力将在产品化阶段接入。',
+  help: '帮助中心将在产品化阶段接入。',
+  logout: '演示版不清除本地状态。',
+  resetDemo: '演示数据已重置，请从登录开始演示。',
+  mapNav: '演示版暂不接入地图导航，请根据会合点提示寻找对方。',
+  onlineMessage: '演示版暂不支持线上留言。',
+  sendMaterial: '演示版暂不支持发送资料。',
+  customTag: '演示版暂不支持自定义标签，可使用已有标签完成入驻。',
+  uploadResume: '演示版暂不支持文件上传，可直接粘贴文本进行 AI 画像解析。',
+  uploadAvatar: '演示版暂不支持上传头像。',
+} as const

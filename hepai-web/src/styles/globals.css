@@ -1,0 +1,53 @@
+@import './tokens.css';
+@import './figma.css';
+@import './figma-icons.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font-family);
+  font-size: var(--font-body-m-size);
+  line-height: var(--font-body-m-line);
+  color: var(--color-text-primary);
+  background: var(--color-viewport-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+img {
+  display: block;
+}
+
+/* Only fluid images (photos, heroes) — not fixed UI icons with width/height attrs */
+img:not([width]) {
+  max-width: 100%;
+  height: auto;
+}
+
+img[width] {
+  max-width: none;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}

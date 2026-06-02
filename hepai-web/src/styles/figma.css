@@ -1,0 +1,52 @@
+/* Figma-specific utility classes used across pages */
+
+.text-display {
+  font-size: var(--font-display-size);
+  line-height: var(--font-display-line);
+  font-weight: var(--font-weight-semibold);
+}
+
+.text-h1 {
+  font-size: var(--font-h1-size);
+  line-height: var(--font-h1-line);
+  font-weight: var(--font-weight-semibold);
+}
+
+.text-h2 {
+  font-size: var(--font-h2-size);
+  line-height: var(--font-h2-line);
+  font-weight: var(--font-weight-semibold);
+}
+
+.text-h3 {
+  font-size: var(--font-h3-size);
+  line-height: var(--font-h3-line);
+  font-weight: var(--font-weight-semibold);
+}
+
+.text-body-l {
+  font-size: var(--font-body-l-size);
+  line-height: var(--font-body-l-line);
+}
+
+.text-body-m {
+  font-size: var(--font-body-m-size);
+  line-height: var(--font-body-m-line);
+}
+
+.text-caption {
+  font-size: var(--font-caption-size);
+  line-height: var(--font-caption-line);
+}
+
+.text-micro {
+  font-size: var(--font-micro-size);
+  line-height: var(--font-micro-line);
+}
+
+.glass-panel {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  background: var(--color-surface-glass);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+}
