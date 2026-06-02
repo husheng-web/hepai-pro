@@ -1,0 +1,13 @@
+<view class="page-login">
+  <page-header title="和拍 Pro" showBack="{{showBack}}" showScan="{{showScan}}" dark="{{true}}"/>
+  <view class="container page-body page-body--no-tab">
+    <text class="login-brand">和拍 Pro</text>
+    <text class="login-slogan">让每一次相遇，都能变成可跟进的合作机会</text>
+    <view class="login-panel">
+      <button class="btn-primary" bindtap="onLogin">微信一键登录</button>
+      <view class="login-divider">或</view>
+      <input class="login-input" placeholder="输入活动邀请码" value="{{inviteCode}}" bindinput="onCodeInput"/>
+      <button class="btn-outline" bindtap="onJoin">进入活动</button>
+    </view>
+  </view>
+</view>

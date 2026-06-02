@@ -1,0 +1,1 @@
+<page-header title="{{title}}" showBack="{{showBack}}" showScan="{{showScan}}" dark="{{dark}}"/><view class="container page-body"><view class="card" wx:for="{{list}}" wx:key="id" bindtap="goDetail" data-id="{{item.id}}"><text>{{item.name}}</text><text class="text-muted">{{item.nextAction}}</text></view></view>

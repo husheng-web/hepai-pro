@@ -1,0 +1,10 @@
+@import '../../styles/tokens.wxss';
+
+.page-login .btn-primary,
+.page-login .btn-outline {
+  margin-top: 0;
+}
+
+.page-login .btn-outline {
+  margin-top: 16rpx;
+}

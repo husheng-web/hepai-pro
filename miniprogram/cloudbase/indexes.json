@@ -1,0 +1,168 @@
+{
+  "description": "CloudBase 数据库索引配置 — 在云开发控制台或通过 CLI 创建",
+  "indexes": [
+    {
+      "collection": "users",
+      "fields": [{ "name": "openid", "unique": true }]
+    },
+    {
+      "collection": "users",
+      "fields": [{ "name": "currentActivityId" }]
+    },
+    {
+      "collection": "user_profiles",
+      "fields": [
+        { "name": "userId" },
+        { "name": "activityId" }
+      ],
+      "unique": true
+    },
+    {
+      "collection": "user_profiles",
+      "fields": [{ "name": "activityId" }]
+    },
+    {
+      "collection": "activities",
+      "fields": [{ "name": "inviteCode", "unique": true }]
+    },
+    {
+      "collection": "activities",
+      "fields": [{ "name": "status" }]
+    },
+    {
+      "collection": "activity_members",
+      "fields": [
+        { "name": "activityId" },
+        { "name": "userId" }
+      ],
+      "unique": true
+    },
+    {
+      "collection": "activity_members",
+      "fields": [
+        { "name": "openid" },
+        { "name": "activityId" }
+      ]
+    },
+    {
+      "collection": "matches",
+      "fields": [
+        { "name": "viewerId" },
+        { "name": "activityId" },
+        { "name": "rank" }
+      ]
+    },
+    {
+      "collection": "matches",
+      "fields": [
+        { "name": "activityId" },
+        { "name": "userId" }
+      ]
+    },
+    {
+      "collection": "meetups",
+      "fields": [
+        { "name": "fromUserId" },
+        { "name": "activityId" },
+        { "name": "status" }
+      ]
+    },
+    {
+      "collection": "meetups",
+      "fields": [
+        { "name": "toUserId" },
+        { "name": "activityId" },
+        { "name": "status" }
+      ]
+    },
+    {
+      "collection": "meetups",
+      "fields": [
+        { "name": "activityId" },
+        { "name": "status" }
+      ]
+    },
+    {
+      "collection": "meetups",
+      "fields": [{ "name": "code" }]
+    },
+    {
+      "collection": "meeting_points",
+      "fields": [{ "name": "activityId" }]
+    },
+    {
+      "collection": "memos",
+      "fields": [{ "name": "meetupId", "unique": true }]
+    },
+    {
+      "collection": "memos",
+      "fields": [{ "name": "contactId" }]
+    },
+    {
+      "collection": "memos",
+      "fields": [
+        { "name": "userId" },
+        { "name": "activityId" }
+      ]
+    },
+    {
+      "collection": "contacts",
+      "fields": [
+        { "name": "ownerUserId" },
+        { "name": "peerUserId" },
+        { "name": "activityId" }
+      ],
+      "unique": true
+    },
+    {
+      "collection": "contacts",
+      "fields": [
+        { "name": "ownerUserId" },
+        { "name": "status" },
+        { "name": "activityId" }
+      ]
+    },
+    {
+      "collection": "follow_ups",
+      "fields": [
+        { "name": "userId" },
+        { "name": "status" },
+        { "name": "dueAt" }
+      ]
+    },
+    {
+      "collection": "follow_ups",
+      "fields": [{ "name": "contactId" }]
+    },
+    {
+      "collection": "scan_codes",
+      "fields": [{ "name": "code", "unique": true }]
+    },
+    {
+      "collection": "scan_codes",
+      "fields": [
+        { "name": "type" },
+        { "name": "activityId" }
+      ]
+    },
+    {
+      "collection": "notifications",
+      "fields": [
+        { "name": "openid" },
+        { "name": "createdAt" }
+      ]
+    },
+    {
+      "collection": "notifications",
+      "fields": [{ "name": "status" }]
+    },
+    {
+      "collection": "ai_jobs",
+      "fields": [
+        { "name": "userId" },
+        { "name": "jobType" },
+        { "name": "createdAt" }
+      ]
+    }
+  ]
+}

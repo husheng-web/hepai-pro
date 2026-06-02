@@ -1,0 +1,29 @@
+<wxs module="fmt">
+module.exports.initial = function(name) {
+  return name ? name.substring(0, 1) : '?'
+}
+</wxs>
+<page-header title="{{title}}" showBack="{{showBack}}" showScan="{{showScan}}" dark="{{dark}}"/>
+<view class="container page-body">
+  <view class="card card--flat">
+    <text class="text-muted">今日剩余约见卡 {{user.quotaTotal - user.quotaUsed}}/{{user.quotaTotal}}</text>
+  </view>
+  <block wx:if="{{list.length}}">
+    <view class="match-card" wx:for="{{list}}" wx:key="id">
+      <view class="match-card__row">
+        <view class="avatar">{{fmt.initial(item.name)}}</view>
+        <view class="match-card__body">
+          <text class="match-card__name">{{item.name}}</text>
+          <text class="match-card__meta">{{item.company}} · {{item.title}}</text>
+        </view>
+        <text class="match-card__score">{{item.matchScore}}%</text>
+      </view>
+      <text class="match-card__reason">{{item.reason}}</text>
+      <view class="match-card__actions">
+        <button class="btn-outline btn-sm" data-id="{{item.id}}" bindtap="goCard">查看名片</button>
+        <button class="btn-primary btn-sm" data-id="{{item.id}}" bindtap="sendMeetup">发约见卡</button>
+      </view>
+    </view>
+  </block>
+  <empty-state wx:else title="暂无匹配" desc="完善画像后将获得更多推荐"/>
+</view>

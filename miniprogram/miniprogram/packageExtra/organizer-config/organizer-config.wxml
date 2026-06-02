@@ -1,0 +1,1 @@
+<page-header title="{{title}}" showBack="{{showBack}}" showScan="{{showScan}}" dark="{{dark}}"/><view class="container page-body"><view class="card"><text class="section-title">官方会合点配置</text><text wx:for="{{points}}" wx:key="id">{{item.name}}</text></view></view>

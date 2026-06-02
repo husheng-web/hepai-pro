@@ -1,0 +1,5 @@
+[
+  { "_id": "p1", "activityId": "act1", "name": "A区 咖啡吧", "walkMinutes": 3, "status": "open", "sortOrder": 0 },
+  { "_id": "p2", "activityId": "act1", "name": "B区 创客沙龙", "walkMinutes": 5, "status": "open", "sortOrder": 1 },
+  { "_id": "p3", "activityId": "act1", "name": "主会场 咨询台", "walkMinutes": 8, "status": "open", "sortOrder": 2 }
+]

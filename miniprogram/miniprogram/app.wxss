@@ -1,0 +1,14 @@
+@import './styles/tokens.wxss';
+
+page {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-size: 28rpx;
+  box-sizing: border-box;
+}
+
+view,
+text,
+button {
+  box-sizing: border-box;
+}

@@ -1,0 +1,1 @@
+<page-header title="{{title}}" showBack="{{showBack}}" showScan="{{showScan}}" dark="{{dark}}"/><view class="container page-body"><view class="card"><text class="section-title">{{activity.name}}</text><text>交换名片 28 · 确认碰面 5</text></view></view>

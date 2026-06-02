@@ -1,0 +1,47 @@
+<wxs module="fmt">
+module.exports.initial = function(name) {
+  return name ? name.substring(0, 1) : '?'
+}
+</wxs>
+<page-header title="{{title}}" showBack="{{showBack}}" showScan="{{showScan}}" dark="{{dark}}"/>
+<view class="container page-body">
+  <view class="hero-banner">
+    <text class="hero-banner__title">{{activity.name}}</text>
+    <text class="hero-banner__sub">今日约见卡 {{user.quotaUsed}}/{{user.quotaTotal}}</text>
+  </view>
+  <view class="grid-2">
+    <view class="stat-card">
+      <text class="stat-card__num">{{stats.recommendations}}</text>
+      <text class="stat-card__label">今日推荐</text>
+    </view>
+    <view class="stat-card" bindtap="goInbox">
+      <text class="stat-card__num">{{stats.pendingMeetups}}</text>
+      <text class="stat-card__label">待确认约见</text>
+    </view>
+  </view>
+  <view class="grid-2">
+    <view class="stat-card" bindtap="goInbox">
+      <text class="stat-card__num">{{stats.acceptedMeetups}}</text>
+      <text class="stat-card__label">已确认约见</text>
+    </view>
+    <view class="stat-card" bindtap="goFollowups">
+      <text class="stat-card__num">{{stats.followPending}}</text>
+      <text class="stat-card__label">待跟进人脉</text>
+    </view>
+  </view>
+  <text class="section-title">高价值人脉</text>
+  <text class="section-sub">AI 为你精选的商务匹配</text>
+  <block wx:if="{{recommendations.length}}">
+    <view class="match-card" wx:for="{{recommendations}}" wx:key="id" data-id="{{item.id}}" bindtap="goCard">
+      <view class="match-card__row">
+        <view class="avatar">{{fmt.initial(item.name)}}</view>
+        <view class="match-card__body">
+          <text class="match-card__name">{{item.name}}</text>
+          <text class="match-card__meta">{{item.title}} · {{item.company}}</text>
+        </view>
+        <text class="match-card__score">{{item.matchScore}}%</text>
+      </view>
+    </view>
+  </block>
+  <empty-state wx:else title="暂无推荐" desc="完善画像后将获得 AI 推荐"/>
+</view>

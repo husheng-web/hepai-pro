@@ -1,0 +1,1 @@
+<page-header title="{{title}}" showBack="{{showBack}}" showScan="{{showScan}}" dark="{{dark}}"/><view class="container page-body"><view class="card" wx:for="{{topics}}" wx:key="*this"><text>{{item}}</text><button size="mini" class="btn-primary" bindtap="copyTopic" data-text="{{item}}">一键复制</button></view></view>

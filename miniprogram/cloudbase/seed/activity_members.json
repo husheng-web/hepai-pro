@@ -1,0 +1,10 @@
+[
+  { "_id": "am_act1_u0", "activityId": "act1", "userId": "u0", "openid": "", "role": "guest", "joinedAt": "2026-05-01T08:00:00.000Z" },
+  { "_id": "am_act1_u1", "activityId": "act1", "userId": "u1", "openid": "seed_openid_u1", "role": "guest", "joinedAt": "2026-05-01T08:00:00.000Z" },
+  { "_id": "am_act1_u2", "activityId": "act1", "userId": "u2", "openid": "seed_openid_u2", "role": "guest", "joinedAt": "2026-05-01T08:00:00.000Z" },
+  { "_id": "am_act1_u3", "activityId": "act1", "userId": "u3", "openid": "seed_openid_u3", "role": "guest", "joinedAt": "2026-05-01T08:00:00.000Z" },
+  { "_id": "am_act1_u4", "activityId": "act1", "userId": "u4", "openid": "seed_openid_u4", "role": "guest", "joinedAt": "2026-05-01T08:00:00.000Z" },
+  { "_id": "am_act1_u5", "activityId": "act1", "userId": "u5", "openid": "seed_openid_u5", "role": "guest", "joinedAt": "2026-05-01T08:00:00.000Z" },
+  { "_id": "am_act1_u6", "activityId": "act1", "userId": "u6", "openid": "seed_openid_u6", "role": "guest", "joinedAt": "2026-05-01T08:00:00.000Z" },
+  { "_id": "am_act1_u7", "activityId": "act1", "userId": "u7", "openid": "seed_openid_u7", "role": "guest", "joinedAt": "2026-05-01T08:00:00.000Z" }
+]

@@ -1,0 +1,1 @@
+<page-header title="{{title}}" showBack="{{showBack}}" showScan="{{showScan}}" dark="{{dark}}"/><view class="container page-body"><view class="card"><text class="text-muted">轻量留言演示</text><input placeholder="输入留言"/><button class="btn-primary" bindtap="send">发送</button></view></view>

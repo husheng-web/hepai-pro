@@ -1,0 +1,1 @@
+<page-header title="{{title}}" showBack="{{showBack}}" showScan="{{showScan}}" dark="{{dark}}"/><view class="container page-body"><view class="card"><text class="section-title">开启提醒</text><button class="btn-primary" bindtap="auth">开启服务通知</button></view></view>

@@ -1,0 +1,62 @@
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  background: #F2F2F2;
+}
+
+.header--dark {
+  background: #1B154D;
+}
+
+.header--dark .header__title,
+.header--dark .header__icon {
+  color: #fff;
+}
+
+.header__bar {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 0 24rpx;
+}
+
+.header__title {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #1B154D;
+  letter-spacing: 0.5rpx;
+}
+
+.header__left,
+.header__right {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  min-width: 88rpx;
+}
+
+.header__left { left: 8rpx; }
+.header__right { right: 8rpx; justify-content: flex-end; }
+
+.header__back,
+.header__scan {
+  padding: 12rpx 20rpx;
+}
+
+.header__icon {
+  font-size: 40rpx;
+  line-height: 1;
+  color: #1B154D;
+  font-weight: 300;
+}
+
+.header__placeholder {
+  width: 100%;
+}

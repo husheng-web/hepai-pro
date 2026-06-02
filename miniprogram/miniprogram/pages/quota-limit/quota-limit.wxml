@@ -1,0 +1,2 @@
+<page-header title="{{title}}" showBack="{{showBack}}" showScan="{{showScan}}" dark="{{dark}}"/><view class="container page-body"><view class="card center"><text class="section-title">今日约见卡已用完</text><text class="text-muted">5/5 · 明天 9:00 恢复</text></view>
+<button class="btn-primary" bindtap="goBack">返回匹配</button></view>

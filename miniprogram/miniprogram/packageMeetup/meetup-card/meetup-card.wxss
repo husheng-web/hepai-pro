@@ -1,0 +1,13 @@
+@import '../../styles/tokens.wxss';
+
+.point-item {
+  display: block;
+  padding: 20rpx 0;
+  font-size: 28rpx;
+  color: #1B154D;
+  border-bottom: 1rpx solid #E8E8ED;
+}
+
+.point-item:last-child {
+  border-bottom: none;
+}

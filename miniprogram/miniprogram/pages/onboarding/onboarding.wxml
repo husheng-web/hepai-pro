@@ -1,0 +1,20 @@
+<page-header title="{{title}}" showBack="{{showBack}}" showScan="{{showScan}}" dark="{{dark}}"/>
+<view class="container page-body page-body--no-tab">
+  <view class="card">
+    <text class="section-title">欢迎来到和拍 Pro</text>
+    <text class="section-sub">完善职业档案，开启 AI 匹配</text>
+  </view>
+  <view class="card">
+    <text class="section-title">我能提供</text>
+    <view class="tags">
+      <text wx:for="{{supplyTags}}" wx:key="*this" class="tag tag--accent" data-tag="{{item}}" bindtap="toggleSupply">{{item}}</text>
+    </view>
+  </view>
+  <view class="card">
+    <text class="section-title">我正在寻找</text>
+    <view class="tags">
+      <text wx:for="{{demandTags}}" wx:key="*this" class="tag" data-tag="{{item}}" bindtap="toggleDemand">{{item}}</text>
+    </view>
+  </view>
+  <button class="btn-primary" bindtap="onNext">下一步</button>
+</view>

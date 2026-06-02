@@ -1,0 +1,25 @@
+<wxs module="fmt">
+module.exports.initial = function(name) {
+  return name ? name.substring(0, 1) : '?'
+}
+</wxs>
+<page-header title="{{title}}" showBack="{{showBack}}" showScan="{{showScan}}" dark="{{dark}}"/>
+<view class="container page-body">
+  <view class="crm-tabs">
+    <text wx:for="{{crmTabs}}" wx:key="key" class="crm-tab {{filterKey===item.key?'active':''}}" data-key="{{item.key}}" bindtap="onFilter">{{item.label}}</text>
+  </view>
+  <block wx:if="{{contacts.length}}">
+    <view class="crm-task-card" wx:for="{{contacts}}" wx:key="id" bindtap="goDetail" data-id="{{item.id}}">
+      <view class="crm-task-card__row">
+        <view class="avatar">{{fmt.initial(item.name)}}</view>
+        <view class="match-card__body">
+          <text class="match-card__name">{{item.name}}</text>
+          <text class="match-card__meta">{{item.company}} · {{item.title}}</text>
+          <text class="status-tag {{item.statusClass}}">{{item.statusLabel}}</text>
+        </view>
+      </view>
+      <text class="match-card__reason" wx:if="{{item.nextAction}}">下一步：{{item.nextAction}}</text>
+    </view>
+  </block>
+  <empty-state wx:else title="暂无人脉" desc="完成约见并填写备忘后，联系人会出现在这里"/>
+</view>

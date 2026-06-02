@@ -1,0 +1,62 @@
+[
+  {
+    "_id": "m1",
+    "activityId": "act1",
+    "fromUserId": "u1",
+    "toUserId": "u0",
+    "fromOpenid": "seed_openid_u1",
+    "toOpenid": "",
+    "status": "accepted",
+    "time": "今天 14:30",
+    "pointId": "p1",
+    "point": "A区咖啡吧立牌旁",
+    "code": "A-27",
+    "createdAt": 1716631200000,
+    "updatedAt": "2026-05-26T06:00:00.000Z"
+  },
+  {
+    "_id": "m2",
+    "activityId": "act1",
+    "fromUserId": "u6",
+    "toUserId": "u0",
+    "fromOpenid": "seed_openid_u6",
+    "toOpenid": "",
+    "status": "pending",
+    "time": "今天 15:30",
+    "pointId": "p3",
+    "point": "C区展商交流区",
+    "code": "C-05",
+    "createdAt": 1716627600000,
+    "updatedAt": "2026-05-26T05:00:00.000Z"
+  },
+  {
+    "_id": "m3",
+    "activityId": "act1",
+    "fromUserId": "u0",
+    "toUserId": "u2",
+    "fromOpenid": "",
+    "toOpenid": "seed_openid_u2",
+    "status": "pending",
+    "time": "今天 16:00",
+    "pointId": "p2",
+    "point": "B区主论坛签到处",
+    "code": "B-13",
+    "createdAt": 1716634800000,
+    "updatedAt": "2026-05-26T07:00:00.000Z"
+  },
+  {
+    "_id": "m4",
+    "activityId": "act1",
+    "fromUserId": "u3",
+    "toUserId": "u0",
+    "fromOpenid": "seed_openid_u3",
+    "toOpenid": "",
+    "status": "finding",
+    "time": "今天 17:00",
+    "pointId": "p1",
+    "point": "A区咖啡吧立牌旁",
+    "code": "A-31",
+    "createdAt": 1716638400000,
+    "updatedAt": "2026-05-26T08:00:00.000Z"
+  }
+]

@@ -1,0 +1,94 @@
+{
+  "pages": [
+    "pages/login/login",
+    "pages/onboarding/onboarding",
+    "pages/profile-confirm/profile-confirm",
+    "pages/home/home",
+    "pages/match-radar/match-radar",
+    "pages/card-detail/card-detail",
+    "pages/inbox/inbox",
+    "pages/crm-all/crm-all",
+    "pages/profile/profile",
+    "pages/icebreaker/icebreaker",
+    "pages/quota-limit/quota-limit"
+  ],
+  "subPackages": [
+    {
+      "root": "packageMeetup",
+      "pages": [
+        "meetup-card/meetup-card",
+        "meetup-detail/meetup-detail",
+        "find-mode/find-mode",
+        "memo/memo",
+        "meet-fail/meet-fail",
+        "reschedule/reschedule",
+        "reschedule-state/reschedule-state"
+      ]
+    },
+    {
+      "root": "packageCrm",
+      "pages": [
+        "crm-tab/crm-tab",
+        "contact-detail/contact-detail",
+        "followups/followups",
+        "activity-list/activity-list",
+        "activity-detail/activity-detail"
+      ]
+    },
+    {
+      "root": "packageExtra",
+      "pages": [
+        "chat/chat",
+        "material-send/material-send",
+        "material-sheet/material-sheet",
+        "activity-switch/activity-switch",
+        "scan-result/scan-result",
+        "edit-profile/edit-profile",
+        "privacy/privacy",
+        "notify-auth/notify-auth",
+        "notify-fallback/notify-fallback",
+        "enterprise-dashboard/enterprise-dashboard",
+        "organizer-config/organizer-config",
+        "empty-states/empty-states"
+      ]
+    }
+  ],
+  "window": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "和拍 Pro",
+    "navigationBarBackgroundColor": "#F2F2F2",
+    "backgroundColor": "#F2F2F2"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#1B154D",
+    "selectedColor": "#F2059F",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/home/home",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/match-radar/match-radar",
+        "text": "匹配"
+      },
+      {
+        "pagePath": "pages/inbox/inbox",
+        "text": "约见"
+      },
+      {
+        "pagePath": "pages/crm-all/crm-all",
+        "text": "人脉"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

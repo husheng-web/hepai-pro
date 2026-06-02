@@ -1,0 +1,18 @@
+@import '../../styles/tokens.wxss';
+
+.page-find .code-block {
+  background: rgba(255,255,255,0.08);
+  margin: 32rpx 0;
+}
+
+.page-find .code-block__label {
+  color: rgba(255,255,255,0.6);
+}
+
+.page-find .btn-primary {
+  margin-top: 24rpx;
+}
+
+.page-find .btn-outline {
+  margin-top: 16rpx;
+}

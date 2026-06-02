@@ -1,0 +1,22 @@
+<wxs module="fmt">
+module.exports.initial = function(name) {
+  return name ? name.substring(0, 1) : '?'
+}
+</wxs>
+<page-header title="{{title}}" showBack="{{showBack}}" showScan="{{showScan}}" dark="{{dark}}"/>
+<view class="container page-body">
+  <view class="profile-identity">
+    <view class="avatar avatar--lg">{{fmt.initial(user.name)}}</view>
+    <text class="profile-identity__name">{{user.name}}</text>
+    <text class="profile-identity__meta">{{user.company}} · {{user.title}}</text>
+    <text class="profile-identity__score">靠谱度 {{user.creditScore}}</text>
+  </view>
+  <view class="menu-group">
+    <view class="menu-item" bindtap="goEdit">编辑名片</view>
+    <view class="menu-item" bindtap="goActivity">参会足迹</view>
+    <view class="menu-item" bindtap="goPrivacy">隐私与防打扰</view>
+    <view class="menu-item" bindtap="goNotify">通知设置</view>
+    <view class="menu-item" bindtap="goEnterprise">企业看板</view>
+    <view class="menu-item" bindtap="goEmpty">空状态演示</view>
+  </view>
+</view>

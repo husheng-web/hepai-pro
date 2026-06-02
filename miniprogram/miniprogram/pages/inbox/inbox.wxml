@@ -1,0 +1,38 @@
+<wxs module="fmt">
+module.exports.initial = function(name) {
+  return name ? name.substring(0, 1) : '?'
+}
+</wxs>
+<page-header title="{{title}}" showBack="{{showBack}}" showScan="{{showScan}}" dark="{{dark}}"/>
+<view class="container page-body">
+  <view class="tabs">
+    <text class="tab {{tab==='received'?'active':''}}" data-tab="received" bindtap="switchTab">收到的</text>
+    <text class="tab {{tab==='sent'?'active':''}}" data-tab="sent" bindtap="switchTab">发出的</text>
+  </view>
+  <block wx:if="{{list.length}}">
+    <view class="meet-card" wx:for="{{list}}" wx:key="id">
+      <view class="meet-card__head">
+        <view class="avatar">{{fmt.initial(item.targetName)}}</view>
+        <view class="match-card__body" bindtap="goDetail" data-id="{{item.id}}">
+          <text class="match-card__name">{{item.targetName}}</text>
+          <text class="status-tag {{item.statusClass}}">{{item.statusLabel}}</text>
+          <text class="text-muted">{{item.time}}</text>
+          <text class="text-muted">{{item.point}}</text>
+        </view>
+      </view>
+      <view class="meet-card__actions" wx:if="{{item.status === 'pending' && tab === 'received'}}">
+        <button class="btn-primary btn-sm" data-id="{{item.id}}" catchtap="onAccept">同意</button>
+        <button class="btn-outline btn-sm" data-id="{{item.id}}" catchtap="onReject">拒绝</button>
+        <button class="btn-outline btn-sm" data-id="{{item.id}}" catchtap="onReschedule">改约</button>
+      </view>
+      <view class="meet-card__actions" wx:elif="{{item.status === 'accepted' || item.status === 'finding'}}">
+        <button class="btn-outline btn-sm" data-id="{{item.id}}" catchtap="goDetail">查看详情</button>
+        <button class="btn-primary btn-sm" data-id="{{item.id}}" catchtap="goFind">进入找人模式</button>
+      </view>
+      <view class="meet-card__actions" wx:elif="{{item.status === 'rejected' || item.status === 'cancelled' || item.status === 'expired' || item.status === 'missed'}}">
+        <button class="btn-outline btn-sm" data-id="{{item.id}}" catchtap="goDetail">查看详情</button>
+      </view>
+    </view>
+  </block>
+  <empty-state wx:else title="暂无约见" desc="{{tab === 'received' ? '还没有收到约见请求' : '还没有发出约见请求'}}"/>
+</view>

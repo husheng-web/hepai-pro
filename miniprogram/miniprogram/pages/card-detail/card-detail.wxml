@@ -1,0 +1,23 @@
+<wxs module="fmt">
+module.exports.initial = function(name) {
+  return name ? name.substring(0, 1) : '?'
+}
+</wxs>
+<page-header title="{{title}}" showBack="{{showBack}}" showScan="{{showScan}}" dark="{{dark}}"/>
+<view class="container page-body page-body--no-tab" wx:if="{{user}}">
+  <view class="card">
+    <view class="profile-hero">
+      <view class="avatar avatar--lg">{{fmt.initial(user.name)}}</view>
+      <text class="profile-hero__name">{{user.name}}</text>
+      <text class="profile-hero__meta">{{user.company}} · {{user.title}}</text>
+      <text class="profile-hero__score">{{user.matchScore}}% 匹配</text>
+      <text wx:if="{{contactStatusLabel}}" class="status-tag {{contactStatusClass}}">{{contactStatusLabel}}</text>
+    </view>
+    <view class="tags">
+      <text wx:for="{{user.supply}}" wx:key="*this" class="tag tag--accent">供 · {{item}}</text>
+    </view>
+  </view>
+  <button class="btn-outline" bindtap="onFavorite">{{favorited ? '已收藏' : '收藏人脉'}}</button>
+  <button class="btn-primary" bindtap="sendMeetup">发送约见卡</button>
+  <button class="btn-outline" bindtap="goIcebreaker">AI 破冰话题</button>
+</view>

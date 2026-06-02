@@ -1,0 +1,32 @@
+<page-header title="{{title}}" showBack="{{showBack}}" showScan="{{showScan}}" dark="{{dark}}"/>
+<view class="container page-body page-body--no-tab">
+  <view class="card">
+    <text class="section-title">填写商业备忘</text>
+    <text class="section-sub">碰面后记录合作意向，解锁后续跟进</text>
+    <view class="form-field">
+      <text class="form-label">意向等级 *</text>
+      <radio-group class="form-radio-group" bindchange="onIntent">
+        <label><radio value="hot" checked="{{intent==='hot'}}"/>迫切合作</label>
+        <label><radio value="follow" checked="{{intent==='follow'}}"/>保持跟进</label>
+        <label><radio value="none" checked="{{intent==='none'}}"/>暂无需求</label>
+      </radio-group>
+    </view>
+    <view class="form-field">
+      <text class="form-label">对方需求 *</text>
+      <input class="form-input" placeholder="记录对方需求" value="{{demand}}" bindinput="onDemandInput"/>
+    </view>
+    <view class="form-field">
+      <text class="form-label">我能提供什么 *</text>
+      <input class="form-input" placeholder="记录你能提供的价值" value="{{supply}}" bindinput="onSupplyInput"/>
+    </view>
+    <view class="form-field">
+      <text class="form-label">下一步动作 *</text>
+      <input class="form-input" placeholder="例如：发送合作方案" value="{{nextAction}}" bindinput="onNextActionInput"/>
+    </view>
+    <view class="form-field">
+      <text class="form-label">跟进时间 *</text>
+      <input class="form-input" placeholder="例如：2026-05-28" value="{{followUpAt}}" bindinput="onFollowUpAtInput"/>
+    </view>
+  </view>
+  <button class="btn-primary" bindtap="onSave">保存并解锁微信</button>
+</view>

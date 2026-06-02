@@ -1,0 +1,27 @@
+<wxs module="fmt">
+module.exports.initial = function(name) {
+  return name ? name.substring(0, 1) : '?'
+}
+</wxs>
+<page-header title="{{title}}" showBack="{{showBack}}" showScan="{{showScan}}" dark="{{dark}}"/>
+<view class="container page-body page-body--no-tab">
+  <view class="card" wx:if="{{target}}">
+    <view class="match-card__row">
+      <view class="avatar">{{fmt.initial(target.name)}}</view>
+      <view class="match-card__body">
+        <text class="match-card__name">{{target.name}}</text>
+        <text class="match-card__meta">{{target.title}} · {{target.company}}</text>
+      </view>
+    </view>
+  </view>
+  <view class="card">
+    <text class="section-title">选择会合点</text>
+    <text class="section-sub">请选择官方会合点发送约见卡</text>
+    <radio-group bindchange="onPoint">
+      <label wx:for="{{points}}" wx:key="id" class="point-item">
+        <radio value="{{item.id}}" color="#F2059F"/>{{item.name}}
+      </label>
+    </radio-group>
+  </view>
+  <button class="btn-primary" bindtap="onSend">发送约见卡</button>
+</view>

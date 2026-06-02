@@ -1,0 +1,16 @@
+<view class="header {{dark ? 'header--dark' : ''}}" style="padding-top: {{statusBarHeight}}px;">
+  <view class="header__bar">
+    <view class="header__left">
+      <view wx:if="{{showBack}}" class="header__back" bindtap="onBack">
+        <text class="header__icon">←</text>
+      </view>
+    </view>
+    <text class="header__title">{{title}}</text>
+    <view class="header__right">
+      <view wx:if="{{showScan}}" class="header__scan" bindtap="onScan">
+        <text class="header__icon">⌗</text>
+      </view>
+    </view>
+  </view>
+</view>
+<view class="header__placeholder" style="height: {{statusBarHeight + navBarHeight}}px;"></view>

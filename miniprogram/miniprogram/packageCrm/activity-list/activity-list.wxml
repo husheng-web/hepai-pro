@@ -1,0 +1,2 @@
+<page-header title="{{title}}" showBack="{{showBack}}" showScan="{{showScan}}" dark="{{dark}}"/><view class="container page-body"><view class="card stats"><text>已参加 8 场 · 交换 126 人</text></view>
+<view class="card" bindtap="goDetail"><text>{{activity.name}}</text><text class="text-muted">{{activity.location}}</text></view></view>

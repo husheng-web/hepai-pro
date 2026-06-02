@@ -1,0 +1,1 @@
+<page-header title="{{title}}" showBack="{{showBack}}" showScan="{{showScan}}" dark="{{dark}}"/><view class="container page-body"><view class="card"><text class="section-title">空状态合集</text><text>暂无推荐 / 暂无约见 / 网络异常 / AI解析失败 等</text></view></view>

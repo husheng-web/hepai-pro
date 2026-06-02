@@ -1,0 +1,11 @@
+<page-header title="{{title}}" showBack="{{showBack}}" showScan="{{showScan}}" dark="{{dark}}"/>
+<view class="container page-body">
+  <block wx:if="{{list.length}}">
+    <view class="card" wx:for="{{list}}" wx:key="id" bindtap="goDetail" data-id="{{item.contactId}}">
+      <text>{{item.targetName}}</text>
+      <text class="text-muted">{{item.action}} · {{item.dueAt}}</text>
+      <text class="status-tag">{{item.statusLabel}}</text>
+    </view>
+  </block>
+  <empty-state wx:else title="暂无跟进任务" desc="填写商业备忘后将生成跟进任务"/>
+</view>

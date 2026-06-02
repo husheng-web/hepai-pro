@@ -1,0 +1,1 @@
+<page-header title="{{title}}" showBack="{{showBack}}" showScan="{{showScan}}" dark="{{dark}}"/><view class="container page-body"><view class="grid-2"><view class="stat-card"><text class="stat-num">48</text><text>团队 Leads</text></view><view class="stat-card"><text class="stat-num">12</text><text>推进中</text></view></view></view>

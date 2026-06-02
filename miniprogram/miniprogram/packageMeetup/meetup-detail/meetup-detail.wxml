@@ -1,0 +1,51 @@
+<wxs module="fmt">
+module.exports.initial = function(name) {
+  return name ? name.substring(0, 1) : '?'
+}
+</wxs>
+<page-header title="{{title}}" showBack="{{showBack}}" showScan="{{showScan}}" dark="{{dark}}"/>
+<view class="container page-body page-body--no-tab" wx:if="{{meetup}}">
+  <view class="card">
+    <view class="meet-card__head">
+      <view class="avatar avatar--lg">{{fmt.initial(meetup.targetName)}}</view>
+      <view class="match-card__body">
+        <text class="match-card__name">{{meetup.targetName}}</text>
+        <text class="status-tag {{meetup.statusClass}}">{{meetup.statusLabel}}</text>
+      </view>
+    </view>
+    <view class="info-row">
+      <text class="info-row__label">约见时间</text>
+      <text class="info-row__value">{{meetup.time}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-row__label">会合地点</text>
+      <text class="info-row__value">{{meetup.point}}</text>
+    </view>
+    <view class="code-block" wx:if="{{meetup.code}}">
+      <text class="code-block__label">相认码</text>
+      <text class="code-block__code">{{meetup.code}}</text>
+    </view>
+  </view>
+  <view wx:if="{{meetup.status === 'pending' && meetup.direction === 'received'}}">
+    <button class="btn-primary" bindtap="onAccept">同意约见</button>
+    <button class="btn-outline" bindtap="onReject">拒绝</button>
+    <button class="btn-outline" bindtap="onReschedule">改约</button>
+  </view>
+  <view wx:elif="{{meetup.status === 'pending' && meetup.direction === 'sent'}}">
+    <text class="text-muted">等待对方确认中</text>
+    <button class="btn-outline" bindtap="onReschedule">申请改约</button>
+  </view>
+  <view wx:elif="{{meetup.status === 'accepted'}}">
+    <button class="btn-primary" bindtap="goFind">进入找人模式</button>
+  </view>
+  <view wx:elif="{{meetup.status === 'finding'}}">
+    <button class="btn-primary" bindtap="goFind">继续找人</button>
+  </view>
+  <view wx:elif="{{meetup.status === 'met'}}">
+    <button class="btn-primary" bindtap="goMemo">查看商业备忘</button>
+    <button class="btn-outline" bindtap="goContact">查看人脉</button>
+  </view>
+  <view wx:elif="{{meetup.status === 'rejected' || meetup.status === 'cancelled' || meetup.status === 'expired' || meetup.status === 'missed'}}">
+    <text class="text-muted">该约见已结束，无法进入找人模式</text>
+  </view>
+</view>

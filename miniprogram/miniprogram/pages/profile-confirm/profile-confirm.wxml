@@ -1,0 +1,21 @@
+<page-header title="{{title}}" showBack="{{showBack}}" showScan="{{showScan}}" dark="{{dark}}"/>
+<view class="container page-body page-body--no-tab">
+  <view class="card">
+    <text class="section-title">AI 已为你生成商务画像</text>
+    <text class="section-sub">请确认后开始匹配</text>
+  </view>
+  <view class="card">
+    <view class="info-row">
+      <text class="info-row__label">公司</text>
+      <text class="info-row__value">和拍科技</text>
+    </view>
+    <view class="info-row">
+      <text class="info-row__label">职位</text>
+      <text class="info-row__value">产品经理</text>
+    </view>
+    <view class="tags">
+      <text wx:for="{{supply}}" wx:key="*this" class="tag tag--accent">{{item}}</text>
+    </view>
+  </view>
+  <button class="btn-primary" bindtap="onConfirm">确认并开始匹配</button>
+</view>

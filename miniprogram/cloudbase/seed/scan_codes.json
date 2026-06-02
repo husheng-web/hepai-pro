@@ -1,0 +1,38 @@
+[
+  {
+    "_id": "sc_meetup_m1",
+    "code": "A-27",
+    "type": "meetup",
+    "activityId": "act1",
+    "meetupId": "m1",
+    "route": "/packageMeetup/meetup-detail/meetup-detail?id=m1",
+    "label": "约见相认码",
+    "status": "active"
+  },
+  {
+    "_id": "sc_card_u1",
+    "code": "CARD_U1",
+    "type": "card",
+    "activityId": "act1",
+    "targetUserId": "u1",
+    "route": "/pages/card-detail/card-detail?id=u1",
+    "label": "电子名片",
+    "status": "active"
+  },
+  {
+    "_id": "sc_invalid",
+    "code": "__invalid__",
+    "type": "invalid",
+    "route": "/packageExtra/scan-result/scan-result?type=invalid",
+    "label": "无效码",
+    "status": "active"
+  },
+  {
+    "_id": "sc_expired",
+    "code": "__expired__",
+    "type": "expired",
+    "route": "/packageExtra/scan-result/scan-result?type=expired",
+    "label": "已过期",
+    "status": "expired"
+  }
+]

@@ -1,0 +1,57 @@
+<wxs module="fmt">
+module.exports.initial = function(name) {
+  return name ? name.substring(0, 1) : '?'
+}
+</wxs>
+<page-header title="{{title}}" showBack="{{showBack}}" showScan="{{showScan}}" dark="{{dark}}"/>
+<view class="container page-body page-body--no-tab" wx:if="{{contact}}">
+  <view class="card">
+    <view class="profile-hero">
+      <view class="avatar avatar--lg">{{fmt.initial(contact.name)}}</view>
+      <text class="profile-hero__name">{{contact.name}}</text>
+      <text class="profile-hero__meta">{{contact.company}} · {{contact.title}}</text>
+      <text class="status-tag {{contact.statusClass}}">{{contact.statusLabel}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-row__label">来源活动</text>
+      <text class="info-row__value">{{contact.activityName}}</text>
+    </view>
+    <view class="info-row" wx:if="{{contact.lastMeetAt}}">
+      <text class="info-row__label">最近碰面</text>
+      <text class="info-row__value">{{contact.lastMeetAt}}</text>
+    </view>
+  </view>
+  <view class="card" wx:if="{{contact.memo || contact.demand}}">
+    <text class="section-title">商业备忘</text>
+    <view class="info-row" wx:if="{{contact.demand}}">
+      <text class="info-row__label">对方需求</text>
+      <text class="info-row__value">{{contact.demand}}</text>
+    </view>
+    <view class="info-row" wx:if="{{contact.supply}}">
+      <text class="info-row__label">我能提供</text>
+      <text class="info-row__value">{{contact.supply}}</text>
+    </view>
+    <view class="info-row" wx:if="{{contact.nextAction}}">
+      <text class="info-row__label">下一步</text>
+      <text class="info-row__value">{{contact.nextAction}}</text>
+    </view>
+  </view>
+  <view class="card" wx:if="{{contact.followUps && contact.followUps.length}}">
+    <text class="section-title">跟进任务</text>
+    <view wx:for="{{contact.followUps}}" wx:key="id" class="info-row">
+      <text class="info-row__label">{{item.action}}</text>
+      <text class="info-row__value">{{item.dueAt}}</text>
+    </view>
+  </view>
+  <view wx:if="{{contact.status === 'follow_pending'}}">
+    <button class="btn-outline" bindtap="markDone">标记已跟进</button>
+    <button class="btn-primary" bindtap="markProgressing">标记推进中</button>
+    <button class="btn-outline" bindtap="markClosed">标记已成交</button>
+    <button class="btn-outline" bindtap="markNoNeed">暂无需求</button>
+  </view>
+  <view wx:elif="{{contact.status === 'progressing'}}">
+    <button class="btn-primary" bindtap="markClosed">标记已成交</button>
+    <button class="btn-outline" bindtap="markNoNeed">暂无需求</button>
+  </view>
+  <button class="btn-outline" bindtap="goChat">发消息</button>
+</view>

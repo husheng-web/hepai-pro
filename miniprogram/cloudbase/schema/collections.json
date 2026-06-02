@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "description": "和拍 Pro CloudBase 集合定义（13 个）",
+  "collections": [
+    {
+      "name": "users",
+      "description": "微信用户主表（openid、配额、当前活动、入驻状态）",
+      "clientRead": false,
+      "clientWrite": false
+    },
+    {
+      "name": "user_profiles",
+      "description": "活动内业务画像（姓名、公司、供需标签）",
+      "clientRead": false,
+      "clientWrite": false
+    },
+    {
+      "name": "activities",
+      "description": "活动空间",
+      "clientRead": true,
+      "clientWrite": false
+    },
+    {
+      "name": "activity_members",
+      "description": "活动成员关系",
+      "clientRead": false,
+      "clientWrite": false
+    },
+    {
+      "name": "matches",
+      "description": "匹配推荐记录",
+      "clientRead": false,
+      "clientWrite": false
+    },
+    {
+      "name": "meetups",
+      "description": "约见卡",
+      "clientRead": false,
+      "clientWrite": false
+    },
+    {
+      "name": "meeting_points",
+      "description": "会合点",
+      "clientRead": true,
+      "clientWrite": false
+    },
+    {
+      "name": "memos",
+      "description": "商业备忘",
+      "clientRead": false,
+      "clientWrite": false
+    },
+    {
+      "name": "contacts",
+      "description": "人脉 CRM",
+      "clientRead": false,
+      "clientWrite": false
+    },
+    {
+      "name": "follow_ups",
+      "description": "跟进任务",
+      "clientRead": false,
+      "clientWrite": false
+    },
+    {
+      "name": "scan_codes",
+      "description": "扫码解析映射（仅云函数读）",
+      "clientRead": false,
+      "clientWrite": false
+    },
+    {
+      "name": "notifications",
+      "description": "通知记录",
+      "clientRead": false,
+      "clientWrite": false
+    },
+    {
+      "name": "ai_jobs",
+      "description": "AI 任务记录（Phase 3）",
+      "clientRead": false,
+      "clientWrite": false
+    }
+  ],
+  "optionalCollections": [
+    {
+      "name": "notification_prefs",
+      "description": "订阅消息偏好（notification 云函数读写）"
+    }
+  ]
+}

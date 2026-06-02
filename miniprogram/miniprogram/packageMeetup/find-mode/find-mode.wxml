@@ -1,0 +1,24 @@
+<wxs module="fmt">
+module.exports.initial = function(name) {
+  return name ? name.substring(0, 1) : '?'
+}
+</wxs>
+<view class="page-find">
+  <page-header title="{{title}}" showBack="{{showBack}}" showScan="{{showScan}}" dark="{{true}}"/>
+  <view class="container page-body">
+    <view class="find-screen">
+      <view class="avatar avatar--lg">{{fmt.initial(target ? target.name : '')}}</view>
+      <text class="find-screen__title">{{target ? target.name : '等待加载'}}</text>
+      <text class="find-screen__outfit">今日穿着：{{target && target.outfitDesc ? target.outfitDesc : '未填写'}}</text>
+      <text class="find-screen__title">线下约见进行中</text>
+      <view class="code-block">
+        <text class="code-block__label">相认码</text>
+        <text class="code-block__code">{{code}}</text>
+      </view>
+      <text class="find-screen__point">会合点：{{point}}</text>
+      <button class="btn-outline btn-outline--light" bindtap="onArrived">我已到达</button>
+      <button class="btn-primary" bindtap="onConfirmMet">确认已碰面</button>
+      <button class="btn-outline btn-outline--light" bindtap="onMissed">没有找到对方</button>
+    </view>
+  </view>
+</view>
