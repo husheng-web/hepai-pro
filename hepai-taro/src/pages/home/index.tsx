@@ -1,23 +1,60 @@
-import { View, Text, ScrollView } from '@tarojs/components'
+import { View, Text, Image, ScrollView } from '@tarojs/components'
+import Taro from '@tarojs/taro'
+import { useCallback, useEffect, useState } from 'react'
 import { PageShell } from '../../components/layout/PageShell'
-import { MatchCard } from '../../components/business/MatchCard'
+import { StatCard } from '../../components/ui/StatCard'
+import { FigmaIcon } from '../../components/ui/FigmaIcon'
+import { assets } from '../../constants/assets'
+import { getHomeStats, getFollowUps, getMeetupsInbox, getRecommendations } from '../../store/selectors'
 import { useAppStore } from '../../store/appStore'
-import {
-  getHomeStats,
-  getRecommendations,
-  getFollowUps,
-  getMeetupsInbox,
-  getDisplayMatchReason,
-  getDisplayMatchScore,
-} from '../../store/selectors'
+import { formatMatchScore } from '../../utils/helpers'
 import { MEETUP_STATUS } from '../../constants/status'
 import { navigateTo } from '../../utils/navigation'
+import { showToast } from '../../utils/toast'
 import styles from './index.module.scss'
+
+type ScrollBarState = { canScroll: boolean; thumbWidth: number; thumbLeft: number }
 
 export default function HomePage() {
   const state = useAppStore()
+  const [scrollBar, setScrollBar] = useState<ScrollBarState>({
+    canScroll: false,
+    thumbWidth: 100,
+    thumbLeft: 0,
+  })
+  const [scrollClientWidth, setScrollClientWidth] = useState(0)
+
   const stats = getHomeStats(state)
   const recommendations = getRecommendations(state)
+
+  const updateScrollBar = useCallback(
+    (scrollLeft: number, scrollWidth: number) => {
+      const clientWidth = scrollClientWidth
+      if (!clientWidth || scrollWidth <= clientWidth + 2) {
+        setScrollBar({ canScroll: false, thumbWidth: 100, thumbLeft: 0 })
+        return
+      }
+      const thumbWidth = Math.max(18, (clientWidth / scrollWidth) * 100)
+      const maxScroll = scrollWidth - clientWidth
+      const thumbLeft = maxScroll > 0 ? (scrollLeft / maxScroll) * (100 - thumbWidth) : 0
+      setScrollBar({ canScroll: true, thumbWidth, thumbLeft })
+    },
+    [scrollClientWidth],
+  )
+
+  useEffect(() => {
+    if (recommendations.length === 0) return
+    Taro.nextTick(() => {
+      Taro.createSelectorQuery()
+        .select('#home-rec-scroll')
+        .boundingClientRect((rect) => {
+          if (rect && !Array.isArray(rect) && rect.width) {
+            setScrollClientWidth(rect.width)
+          }
+        })
+        .exec()
+    })
+  }, [recommendations.length])
   const followUps = getFollowUps(state).filter(
     (f) => f.status === 'todo' || f.status === 'progressing',
   )
@@ -28,65 +65,179 @@ export default function HomePage() {
   )
 
   return (
-    <PageShell showTabBar tabKey="home">
-      <View className={styles.page}>
-        <Text className={styles.greeting}>你好，{state.currentUser?.name ?? '参会者'}</Text>
+    <PageShell
+      showTabBar
+      tabKey="home"
+      headerProps={{
+        title: '和拍 Pro',
+        onScan: () => {},
+        onBell: () => {
+          showToast('跟进提醒演示版暂未开放')
+        },
+      }}
+    >
+      <View className={styles.main}>
+        <View className={styles.bento}>
+          <View className={styles.hero}>
+            <View className={styles.heroGlow} />
+            <View className={styles.heroTop}>
+              <View className={styles.heroText}>
+                <Text className={styles.heroLabel}>今日剩余约见卡</Text>
+                <View className={styles.heroQuota}>
+                  <Text className={styles.heroQuotaMain}>{stats.quotaRemaining}</Text>
+                  <Text className={styles.heroQuotaSub}>/{stats.quotaTotal}</Text>
+                </View>
+              </View>
+              <View className={styles.heroIcon}>
+                <FigmaIcon src={assets.icons.heroCalendar} width={23} height={25} />
+              </View>
+            </View>
+            <View className={styles.ctaBtn} onClick={() => navigateTo('/pages/match/index')}>
+              <Text>立即发送约见邀请</Text>
+              <FigmaIcon src={assets.icons.ctaArrowSmall} width={14} height={14} />
+            </View>
+          </View>
 
-        <View className={styles.stats}>
-          <View className={styles.stat}>
-            <Text className={styles.statNum}>{stats.pendingMeetups}</Text>
-            <Text className={styles.statLabel}>待确认约见</Text>
+          <StatCard
+            layout="bento"
+            iconSrc={assets.icons.bentoClock}
+            label="待确认约见"
+            value={String(stats.pendingMeetups)}
+            sub="需尽快回复"
+          />
+          <StatCard
+            layout="bento"
+            iconSrc={assets.icons.bentoTarget}
+            label="进行中任务"
+            value={String(stats.activeTasks)}
+            sub="找人 & 合作"
+          />
+        </View>
+
+        <View className={`${styles.section} ${styles.sectionCards}`}>
+          <View className={styles.sectionHead}>
+            <Text className={styles.sectionTitle}>今日高价值人脉</Text>
+            <Text className={styles.link} onClick={() => navigateTo('/pages/match/index')}>
+              查看全部
+            </Text>
           </View>
-          <View className={styles.stat}>
-            <Text className={styles.statNum}>{stats.followPending}</Text>
-            <Text className={styles.statLabel}>今日待跟进</Text>
-          </View>
-          <View className={styles.stat}>
-            <Text className={styles.statNum}>{stats.activeTasks}</Text>
-            <Text className={styles.statLabel}>推进中合作</Text>
+          <View className={styles.scrollWrap}>
+            <ScrollView
+              id="home-rec-scroll"
+              scrollX
+              className={styles.scroll}
+              enableFlex
+              onScroll={(e) => {
+                const { scrollLeft = 0, scrollWidth = 0 } = e.detail
+                updateScrollBar(scrollLeft, scrollWidth)
+              }}
+            >
+              {recommendations.map((user) => (
+                <View key={user.id} className={styles.homeCard}>
+                  <View className={styles.homeCardAccent} />
+                  <View className={styles.cardRow}>
+                    <View
+                      className={styles.cardProfile}
+                      onClick={() => navigateTo(`/packageCrm/pages/card-detail/index?id=${user.id}`)}
+                    >
+                      <Image src={user.avatar ?? ''} className={styles.cardAvatar} mode="aspectFill" />
+                      <View className={styles.cardBody}>
+                        <Text className={styles.cardName}>{user.name}</Text>
+                        <Text className={styles.cardMeta}>{user.title} @ {user.company}</Text>
+                      </View>
+                    </View>
+                    <View className={styles.scoreBadge}>
+                      <FigmaIcon src={assets.icons.starMatch} width={12} height={12} />
+                      <Text>{formatMatchScore(user.matchScore)}</Text>
+                    </View>
+                  </View>
+                  <View className={styles.cardTags}>
+                    <Text className={styles.cardTagDemand}>需求: {user.demand[0] ?? '—'}</Text>
+                    <Text className={styles.cardTagSupply}>提供: {user.supply[0] ?? '—'}</Text>
+                  </View>
+                  <View
+                    className={`${styles.cardBtn} ${styles.cardBtnPrimary}`}
+                    onClick={() => navigateTo(`/packageMeetup/pages/meetup-send/index?id=${user.id}`)}
+                  >
+                    <Text>发送名片</Text>
+                  </View>
+                </View>
+              ))}
+            </ScrollView>
+            {scrollBar.canScroll && (
+              <View className={styles.scrollBar}>
+                <View
+                  className={styles.scrollThumb}
+                  style={{
+                    width: `${scrollBar.thumbWidth}%`,
+                    left: `${scrollBar.thumbLeft}%`,
+                  }}
+                />
+              </View>
+            )}
           </View>
         </View>
 
-        {nextMeetup && (
-          <View
-            className={styles.banner}
-            onClick={() => navigateTo(`/packageMeetup/pages/meetup-detail/index?id=${nextMeetup.id}`)}
-          >
-            <Text className={styles.bannerTitle}>下一场约见</Text>
-            <Text className={styles.bannerMeta}>{nextMeetup.targetName} · {nextMeetup.time}</Text>
-          </View>
-        )}
-
-        <Text className={styles.sectionTitle}>为你推荐</Text>
-        <ScrollView scrollX className={styles.scroll}>
-          <View className={styles.scrollInner}>
-            {recommendations.map((user) => (
-              <View key={user.id} className={styles.cardWrap}>
-                <MatchCard
-                  user={{
-                    ...user,
-                    matchScore: getDisplayMatchScore(state, user),
-                    reason: getDisplayMatchReason(state, user),
-                  }}
-                  compact
-                  onClick={(id) => navigateTo(`/packageCrm/pages/card-detail/index?id=${id}`)}
-                />
+        <View className={styles.section}>
+          <Text className={styles.sectionTitle}>待跟进任务</Text>
+          <View className={styles.tasks}>
+            {nextMeetup && (
+              <View
+                className={`${styles.task} ${styles.taskActive}`}
+                onClick={() => navigateTo(`/packageMeetup/pages/meetup-detail/index?id=${nextMeetup.id}`)}
+              >
+                <View className={styles.taskLeft}>
+                  <View className={`${styles.taskIcon} ${styles.taskIconAccent}`}>
+                    <FigmaIcon src={assets.icons.taskHandshake} width={22} height={20} />
+                  </View>
+                  <View>
+                    <Text className={styles.taskTitle}>与 {nextMeetup.targetName} 的商务洽谈</Text>
+                    <Text className={styles.taskSub}>
+                      {nextMeetup.time}
+                      {nextMeetup.point ? ` · ${nextMeetup.point}` : ''}
+                    </Text>
+                  </View>
+                </View>
+                <View className={styles.taskDot} />
+              </View>
+            )}
+            {followUps.slice(0, nextMeetup ? 1 : 2).map((fu) => (
+              <View
+                key={fu.id}
+                className={`${styles.task} ${styles.taskMuted}`}
+                onClick={() => navigateTo(`/packageCrm/pages/contact-detail/index?id=${fu.contactId}`)}
+              >
+                <View className={styles.taskLeft}>
+                  <View className={`${styles.taskIcon} ${styles.taskIconGray}`}>
+                    <FigmaIcon src={assets.icons.taskDocument} width={16} height={20} />
+                  </View>
+                  <View>
+                    <Text className={styles.taskTitle}>{fu.action}</Text>
+                    <Text className={styles.taskSub}>
+                      {fu.targetName} · 截止 {fu.dueAt}
+                    </Text>
+                  </View>
+                </View>
               </View>
             ))}
-          </View>
-        </ScrollView>
-
-        {followUps.length > 0 && (
-          <>
-            <Text className={styles.sectionTitle}>待跟进</Text>
-            {followUps.slice(0, 3).map((f) => (
-              <View key={f.id} className={styles.followItem}>
-                <Text className={styles.followTitle}>{f.contactName}</Text>
-                <Text className={styles.followMeta}>{f.summary}</Text>
+            {!nextMeetup && followUps.length === 0 && (
+              <View className={`${styles.task} ${styles.taskMuted}`}>
+                <View className={styles.taskLeft}>
+                  <View className={`${styles.taskIcon} ${styles.taskIconGray}`}>
+                    <FigmaIcon src={assets.icons.taskDocument} width={16} height={20} />
+                  </View>
+                  <View>
+                    <Text className={styles.taskTitle}>完善个人供给侧信息</Text>
+                    <Text className={styles.taskSub}>提升匹配精准度</Text>
+                  </View>
+                </View>
+                <View className={styles.taskAction} onClick={() => navigateTo('/pages/profile/index')}>
+                  <Text>去完善</Text>
+                </View>
               </View>
-            ))}
-          </>
-        )}
+            )}
+          </View>
+        </View>
       </View>
     </PageShell>
   )

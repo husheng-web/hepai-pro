@@ -1,0 +1,36 @@
+// 小程序 <Image> 渲染为 <image>。
+// 1) icon-box：className 直接写在 Image 上，必须设 width/height
+// 2) icon-child：className 写在包裹 Image 的 View 上
+// 勿写「.parent image, img」——逗号会使 img 变成全局选择器。
+
+@mixin icon-box($width, $height: null) {
+  $h: if($height == null, $width, $height);
+  width: $width;
+  height: $h;
+  max-width: $width;
+  max-height: $h;
+  display: block;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+@mixin icon-child($width, $height: null) {
+  $h: if($height == null, $width, $height);
+  & > image,
+  & > img,
+  image,
+  img {
+    width: $width;
+    height: $h;
+    max-width: $width;
+    max-height: $h;
+    display: block;
+    flex-shrink: 0;
+    object-fit: contain;
+  }
+}
+
+/** @deprecated 用在 Image 自身 class 上无效，请用 icon-box */
+@mixin wx-image-child($width, $height: null) {
+  @include icon-child($width, $height);
+}

@@ -4,20 +4,20 @@ import { reLaunch, tabPath } from '../../../utils/navigation'
 import { FigmaIcon } from '../../ui/FigmaIcon'
 import styles from './BottomTabBar.module.scss'
 
-const TAB_ICON_DIMS: Record<string, { width: number; height: number }> = {
-  home: { width: 20, height: 22 },
-  match: { width: 22, height: 22 },
-  meetup: { width: 20, height: 22 },
-  crm: { width: 24, height: 16 },
-  profile: { width: 18, height: 20 },
-}
-
 const TAB_PATHS: Record<string, string> = {
   home: tabPath('home'),
   match: tabPath('match'),
   meetup: tabPath('inbox'),
   crm: tabPath('crm'),
   profile: tabPath('profile'),
+}
+
+const TAB_ICON_DIMS: Record<string, { width: number; height: number }> = {
+  home: { width: 20, height: 22 },
+  match: { width: 22, height: 22 },
+  meetup: { width: 20, height: 22 },
+  crm: { width: 24, height: 16 },
+  profile: { width: 18, height: 20 },
 }
 
 export interface BottomTabBarProps {
@@ -35,11 +35,7 @@ export function BottomTabBar({ activeKey }: BottomTabBarProps) {
           const taroPath = TAB_PATHS[tab.key] ?? tabPath('home')
 
           return (
-            <View
-              key={tab.key}
-              className={styles.item}
-              onClick={() => reLaunch(taroPath)}
-            >
+            <View key={tab.key} className={styles.item} onClick={() => reLaunch(taroPath)}>
               <View className={[styles.link, isActive ? styles.linkActive : ''].filter(Boolean).join(' ')}>
                 <View className={styles.iconWrap}>
                   <FigmaIcon

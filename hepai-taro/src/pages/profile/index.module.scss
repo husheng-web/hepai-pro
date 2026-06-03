@@ -1,51 +1,325 @@
 @import '../../styles/tokens.scss';
+@import '../../styles/wx-image';
 
 .page {
-  padding: $space-page-x;
-}
-
-.hero {
+  padding: 24px $space-page-x 32px;
   display: flex;
   flex-direction: column;
+  gap: $space-section;
+  background: #f2f2f2;
+}
+
+.headerIconBtn {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.identityCard {
+  padding: $space-card-inner;
+  border-radius: $radius-card-lg;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: $shadow-card;
+  display: flex;
+  flex-direction: column;
+  gap: $space-section;
+}
+
+.identityRow {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: $radius-pill;
+  border: 2px solid rgba(222, 0, 145, 0.2);
+  flex-shrink: 0;
+}
+
+.identityMeta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nameRow {
+  display: flex;
   align-items: center;
   gap: 8px;
-  padding: $space-section 0;
+  flex-wrap: wrap;
 }
 
-.name {
+.nameRow text {
   font-size: $font-h2-size;
+  line-height: $font-h2-line;
   font-weight: $font-weight-semibold;
+  color: $color-text-primary;
 }
 
-.meta {
-  font-size: $font-body-s-size;
-  color: $color-text-secondary;
+.guestTag {
+  padding: 2px 8px;
+  border-radius: $radius-pill;
+  background: $color-accent-tint-10;
+  color: $color-accent;
+  font-size: $font-caption-size;
+  line-height: $font-caption-line;
+  letter-spacing: 0.6px;
+  font-weight: $font-weight-medium;
+  flex-shrink: 0;
 }
 
-.stats {
+.titleLine {
+  font-size: $font-body-m-size;
+  line-height: $font-body-m-line;
+  color: $color-text-muted;
+  font-weight: $font-weight-medium;
+}
+
+.metrics {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding-top: 4px;
+}
+
+.metrics > view {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.metricLabel {
+  font-size: $font-caption-size;
+  line-height: $font-caption-line;
+  letter-spacing: 0.6px;
+  color: #8d6f7b;
+  font-weight: $font-weight-medium;
+}
+
+.metrics text {
+  font-size: $font-h3-size;
+  line-height: $font-h3-line;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.metricDivider {
+  width: 1px;
+  align-self: stretch;
+  background: $color-border-neutral;
+}
+
+.identityActions {
   display: flex;
   gap: 12px;
-  margin: $space-section 0;
 }
 
-.stat {
+.btnGhost,
+.btnPrimary {
   flex: 1;
-  padding: 16px;
-  border-radius: $radius-card-md;
-  background: $color-surface-card;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  border-radius: $radius-chip;
+  font-size: $font-body-m-size;
+  line-height: $font-body-m-line;
+  font-weight: $font-weight-medium;
 }
 
-.statNum {
-  display: block;
-  font-size: $font-h2-size;
-  font-weight: $font-weight-bold;
-  color: $color-accent-bright;
+.btnGhost {
+  background: #f3f3f3;
+  color: $color-text-primary;
+}
+
+.btnPrimary {
+  background: $color-accent;
+  color: #fff;
+}
+
+.statGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.statCard {
+  min-height: 120px;
+  padding: 16px;
+  border-radius: $radius-card-lg;
+  background: #fff;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.statIconWrap {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  margin-bottom: 8px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.statIconBadge {
+  width: 24px;
+  height: 24px;
+}
+
+.statIconBadge::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 8px;
+  height: 8px;
+  border-radius: $radius-pill;
+  background: $color-accent;
+}
+
+.statValue {
+  margin: 0 0 4px;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.statValueAccent {
+  color: $color-accent;
 }
 
 .statLabel {
-  display: block;
-  margin-top: 4px;
   font-size: $font-caption-size;
-  color: $color-text-secondary;
+  line-height: $font-caption-line;
+  letter-spacing: 0.6px;
+  color: $color-text-muted;
+  font-weight: $font-weight-medium;
+}
+
+.menuCard {
+  border-radius: $radius-card-lg;
+  background: #fff;
+  box-shadow: $shadow-card;
+  overflow: hidden;
+}
+
+.menuHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px 13px;
+  border-bottom: 1px solid $color-border-neutral;
+}
+
+.menuHeaderTitle {
+  font-size: $font-body-m-size;
+  line-height: $font-body-m-line;
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+}
+
+.menuItem {
+  width: 100%;
+  padding: 16px;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-sizing: border-box;
+}
+
+.menuItemLabel {
+  flex: 1;
+  min-width: 0;
+  font-size: $font-body-m-size;
+  line-height: $font-body-m-line;
+  font-weight: $font-weight-medium;
+  color: $color-text-heading-alt;
+}
+
+.menuChevron {
+  flex-shrink: 0;
+}
+
+.logoutItem {
+  justify-content: flex-start;
+}
+
+.logoutItem .menuItemLabel {
+  color: $color-error;
+}
+
+.enterpriseCard {
+  position: relative;
+  overflow: hidden;
+  padding: 20px;
+  border-radius: $radius-card-lg;
+  background: $color-primary;
+  box-shadow: $shadow-card;
+  color: #fff;
+}
+
+.enterpriseGlow {
+  position: absolute;
+  top: -40px;
+  right: -40px;
+  width: 128px;
+  height: 128px;
+  border-radius: $radius-pill;
+  background: rgba(178, 0, 115, 0.2);
+  pointer-events: none;
+}
+
+.enterpriseHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.enterpriseTitle {
+  font-size: $font-h2-size;
+  line-height: $font-h2-line;
+  font-weight: $font-weight-semibold;
+  color: #fff;
+}
+
+.enterpriseDesc {
+  display: block;
+  margin-bottom: 16px;
+  font-size: $font-body-m-size;
+  line-height: $font-body-m-line;
+  color: rgba(241, 241, 241, 0.8);
+}
+
+.enterpriseBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 24px;
+  border-radius: $radius-pill;
+  background: $color-accent;
+  color: #fff;
+  font-size: $font-body-m-size;
+  line-height: $font-body-m-line;
+  font-weight: $font-weight-medium;
+  align-self: flex-start;
 }

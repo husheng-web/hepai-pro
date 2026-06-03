@@ -1,37 +1,532 @@
 @import '../../../styles/tokens.scss';
 
-.page {
-  padding: $space-page-x;
+.shellContent {
+  padding-bottom: 140px;
 }
 
-.hero {
+.page {
+  padding: 24px $space-page-x 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  color: #ffffff;
+}
+
+.statusHero {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  padding: $space-section 0;
+  padding: 32px 0 16px;
+  text-align: center;
 }
 
-.name {
+.statusIconWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 16px;
+  border-radius: $radius-pill;
+  background: rgba(178, 0, 115, 0.2);
+}
+
+.statusIconGlow {
+  position: absolute;
+  inset: 0;
+  border-radius: $radius-pill;
+  box-shadow: 0 0 20px 2px rgba(178, 0, 115, 0.4);
+}
+
+.statusIcon {
+  position: relative;
+  width: 30px;
+  height: 30px;
+}
+
+.statusTitle {
+  margin: 0;
+  font-size: $font-display-size;
+  line-height: $font-display-line;
+  font-weight: $font-weight-semibold;
+  letter-spacing: -0.68px;
+  color: #ffffff;
+}
+
+.statusSub {
+  margin: 8px 0 0;
+  font-size: $font-body-m-size;
+  line-height: $font-body-m-line;
+  font-weight: $font-weight-medium;
+  color: #e2e2e2;
+}
+
+.profileCard {
+  position: relative;
+  overflow: hidden;
+  padding: 21px;
+  border-radius: $radius-card-sm;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.profileGlow {
+  position: absolute;
+  top: -40px;
+  right: -40px;
+  width: 128px;
+  height: 128px;
+  border-radius: $radius-pill;
+  background: $color-accent;
+  opacity: 0.2;
+  
+  
+}
+
+.profileRow {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.avatarWrap {
+  position: relative;
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+}
+
+.avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: $radius-pill;
+  border: 2px solid $color-accent;
+  box-shadow: 0 0 20px 2px rgba(178, 0, 115, 0.4);
+  object-fit: cover;
+}
+
+.avatarOnline {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 16px;
+  height: 16px;
+  border-radius: $radius-pill;
+  border: 2px solid $color-primary;
+  background: $color-surface-page;
+  box-sizing: border-box;
+}
+
+.avatarOnline::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: $radius-pill;
+  background: $color-accent;
+}
+
+.profileInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.profileTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.profileName {
+  margin: 0;
   font-size: $font-h2-size;
+  line-height: $font-h2-line;
   font-weight: $font-weight-semibold;
 }
 
-.info {
-  padding: $space-card-inner;
-  margin-bottom: $space-section;
-  border-radius: $radius-card-md;
-  background: $color-surface-card;
-}
-
-.row {
-  display: block;
-  margin-bottom: 8px;
+.matchBadge {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 2px;
+  background: rgba(178, 0, 115, 0.2);
   font-size: $font-body-m-size;
+  line-height: $font-body-m-line;
+  color: #ffd8e6;
 }
 
-.actions {
+.profileRole {
+  margin: 0;
+  font-size: $font-body-m-size;
+  line-height: $font-body-m-line;
+  color: #c5c0ff;
+}
+
+.outfitRow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 16px;
+  padding-top: 13px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.outfitIcon {
+  width: 12.231px;
+  height: 10.5px;
+  flex-shrink: 0;
+}
+
+.outfitText {
+  margin: 0;
+  font-size: $font-body-m-size;
+  line-height: $font-body-m-line;
+  font-weight: $font-weight-medium;
+  color: #e2e2e2;
+}
+
+.infoCard {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 21px;
+  border-radius: $radius-card-sm;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.timeRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.infoLeft {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.infoIconCircle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: $radius-pill;
+  background: rgba(92, 88, 146, 0.3);
+}
+
+.infoIconCircle image,
+.infoIconCircle img {
+  width: 20px;
+  height: 20px;
+}
+
+.pinIcon {
+  width: 16px;
+  height: 20px;
+}
+
+.infoLabel {
+  margin: 0 0 4px;
+  font-size: $font-caption-size;
+  line-height: $font-caption-line;
+  font-weight: $font-weight-medium;
+  letter-spacing: 0.6px;
+  color: #e2e2e2;
+}
+
+.infoValue {
+  margin: 0;
+  font-size: $font-h2-size;
+  line-height: $font-h2-line;
+  font-weight: $font-weight-semibold;
+}
+
+.countdownBlock {
+  text-align: right;
+}
+
+.countdownValue {
+  margin: 0;
+  font-size: 24px;
+  line-height: 36px;
+  font-weight: $font-weight-semibold;
+  color: $color-accent;
+}
+
+.locationRow {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.locationValue {
+  margin: 0 0 3.5px;
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: $font-weight-medium;
+}
+
+.walkRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: $font-body-m-size;
+  line-height: $font-body-m-line;
+  font-weight: $font-weight-medium;
+  color: #e2e2e2;
+}
+
+.walkIcon {
+  width: 7.583px;
+  height: 12.542px;
+}
+
+.statusGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.statusCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 17px;
+  border-radius: $radius-card-sm;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  opacity: 0.8;
+}
+
+.statusCardActive {
+  border-color: rgba(178, 0, 115, 0.5);
+  background: rgba(255, 255, 255, 0.1);
+  opacity: 1;
+}
+
+.statusCardActive::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(178, 0, 115, 0.1);
+  
+}
+
+.statusCard {
+  position: relative;
+}
+
+.statusCardIconAccent,
+.statusCardIconMuted {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 8px;
+  border-radius: $radius-pill;
+}
+
+.statusCardIconAccent {
+  background: $color-accent;
+}
+
+.statusCardIconAccent image,
+.statusCardIconAccent img {
+  width: 9.333px;
+  height: 9.333px;
+}
+
+.statusCardIconMuted {
+  background: rgba(226, 226, 226, 0.2);
+}
+
+.statusCardIconMuted image,
+.statusCardIconMuted img {
+  width: 7.583px;
+  height: 12.542px;
+}
+
+.statusCardWho {
+  margin: 0 0 4px;
+  font-size: $font-caption-size;
+  line-height: $font-caption-line;
+  font-weight: $font-weight-medium;
+  letter-spacing: 0.6px;
+  color: #ffd8e6;
+}
+
+.statusCardWhoMuted {
+  margin: 0 0 4px;
+  font-size: $font-caption-size;
+  line-height: $font-caption-line;
+  font-weight: $font-weight-medium;
+  letter-spacing: 0.6px;
+  color: #e2e2e2;
+}
+
+.statusCardState {
+  margin: 0;
+  font-size: $font-body-m-size;
+  line-height: $font-body-m-line;
+  font-weight: $font-weight-medium;
+}
+
+.iceSection {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+.iceHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.iceIcon {
+  width: 22px;
+  height: 19px;
+}
+
+.iceTitle {
+  margin: 0;
+  font-size: $font-h2-size;
+  line-height: $font-h2-line;
+  font-weight: $font-weight-semibold;
+}
+
+.iceList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.iceCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 17px;
+  border-radius: $radius-card-sm;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.iceCardSelected {
+  border-color: rgba(242, 5, 159, 0.5);
+  background: rgba(242, 5, 159, 0.08);
+}
+
+.openingTopicBanner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: $radius-card-sm;
+  background: rgba(242, 5, 159, 0.12);
+  border: 1px solid rgba(242, 5, 159, 0.25);
+  font-size: $font-body-s-size;
+  line-height: $font-body-s-line;
+  color: #fff;
+}
+
+.iceQuote {
+  margin: 0;
+  font-size: $font-body-m-size;
+  line-height: $font-body-m-line;
+  font-weight: $font-weight-medium;
+}
+
+.iceAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: $font-body-s-size;
+  line-height: $font-body-s-line;
+  font-weight: $font-weight-medium;
+  color: #ffd8e6;
+  
+}
+
+.iceAction image,
+.iceAction img {
+  width: 11.667px;
+  height: 11.667px;
+}
+
+.iceActionSelected {
+  color: $color-accent-bright;
+}
+
+.bottomBar {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: $layout-width;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 21px $space-page-x 32px;
+  background: rgba(27, 21, 77, 0.9);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  z-index: 90;
+}
+
+.quickMsg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: $font-body-m-size;
+  line-height: $font-body-m-line;
+  font-weight: $font-weight-medium;
+  color: #e2e2e2;
+  
+}
+
+.quickMsg image,
+.quickMsg img {
+  width: 10.5px;
+  height: 9.333px;
+}
+
+.findBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 54px;
+  border: none;
+  border-radius: $radius-pill;
+  background: $color-accent;
+  box-shadow: 0 0 10px rgba(242, 5, 159, 0.4);
+  font-family: inherit;
+  font-size: $font-h2-size;
+  line-height: $font-h2-line;
+  font-weight: $font-weight-semibold;
+  color: #ffffff;
+  
+}
+
+.findBtn image,
+.findBtn img {
+  width: 20px;
+  height: 20px;
 }

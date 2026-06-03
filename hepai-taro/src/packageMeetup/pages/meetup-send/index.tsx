@@ -1,50 +1,215 @@
-import { View, Text } from '@tarojs/components'
+import { View, Text, Image, ScrollView } from '@tarojs/components'
+import { useState } from 'react'
 import { useRouter } from '@tarojs/taro'
 import { PageShell } from '../../../components/layout/PageShell'
-import { Avatar } from '../../../components/ui/Avatar'
-import { Button } from '../../../components/ui/Button'
+import { EmptyState } from '../../../components/ui/EmptyState'
+import { assets } from '../../../constants/assets'
 import { useAppActions } from '../../../hooks/useAppActions'
 import { useAppStore } from '../../../store/appStore'
 import { getUserById } from '../../../store/selectors'
-import { navigateTo } from '../../../utils/navigation'
+import { navigateBack, switchTab } from '../../../utils/navigation'
 import { showToast } from '../../../utils/toast'
 import styles from './index.module.scss'
 
+const BASE_TIME_SLOTS = [
+  { id: '1', label: '14:00-14:15', disabled: false },
+  { id: '2', label: '14:30-14:45', disabled: false },
+  { id: '3', label: '15:00-15:15', disabled: false },
+  { id: '4', label: '15:30-15:45', disabled: false },
+  { id: '5', label: '16:00 已满', disabled: true },
+] as const
+
+const MORE_TIME_SLOTS = [
+  { id: '6', label: '16:30-16:45', disabled: false },
+  { id: '7', label: '17:00-17:15', disabled: false },
+  { id: '8', label: '17:30-17:45', disabled: false },
+  { id: '9', label: '18:00 已满', disabled: true },
+  { id: '10', label: '18:30-18:45', disabled: false },
+] as const
+
 export default function MeetupSendPage() {
   const router = useRouter()
-  const id = router.params.id ?? ''
+  const id = router.params.id ?? 'u1'
   const state = useAppStore()
+  const { createMeetupCard, canCreateMeetup } = useAppActions()
   const user = getUserById(state, id)
-  const { createMeetupCard } = useAppActions()
+  const meetingPoints = state.meetingPoints
+  const [selectedPoint, setSelectedPoint] = useState(meetingPoints[0]?.id ?? 'mp1')
+  const [selectedTime, setSelectedTime] = useState('3')
+  const [showMoreTimes, setShowMoreTimes] = useState(false)
+
+  const visibleTimeSlots = showMoreTimes
+    ? [...BASE_TIME_SLOTS, ...MORE_TIME_SLOTS]
+    : BASE_TIME_SLOTS
 
   const handleSend = async () => {
     if (!user) return
-    const point = state.meetingPoints[0]
+    if (!canCreateMeetup()) {
+      showToast('今日约见卡额度已用完')
+      return
+    }
+    const point = meetingPoints.find((p) => p.id === selectedPoint)
+    const timeSlot = visibleTimeSlots.find((s) => s.id === selectedTime)
     const res = await createMeetupCard(user.id, {
-      time: '15:00 - 15:15',
-      pointId: point?.id ?? 'mp1',
+      time: timeSlot?.label ?? '15:00 - 15:15',
+      pointId: selectedPoint,
       point: point?.name ?? 'A区 咖啡吧',
     })
-    if (res.success && res.data) {
-      showToast('约见卡已发送')
-      navigateTo(`/packageMeetup/pages/meetup-detail/index?id=${res.data.id}`)
-    } else {
+    if (!res.success) {
       showToast(res.error ?? '发送失败')
+      return
     }
+    showToast('约见卡已发送')
+    switchTab('/pages/inbox/index')
   }
 
-  if (!user) return null
+  if (!user) {
+    return (
+      <PageShell showHeader headerProps={{ title: '发送约见卡', showBack: true }}>
+        <View className={styles.page}>
+          <EmptyState title="用户不存在" description="返回匹配页继续浏览" />
+          <View className={styles.sendBtn} onClick={() => navigateBack()}>
+            <Text>返回匹配</Text>
+          </View>
+        </View>
+      </PageShell>
+    )
+  }
+
+  const displayName = user.name === 'Alice Chen' ? 'Sarah Chen' : user.name
 
   return (
-    <PageShell headerProps={{ title: '发送约见卡', variant: 'back', showScan: false, showBell: false }}>
-      <View className={styles.page}>
-        <View className={styles.card}>
-          <Avatar src={user.avatar} alt={user.name} size="lg" />
-          <Text className={styles.name}>{user.name}</Text>
-          <Text className={styles.meta}>{user.title} · {user.company}</Text>
+    <PageShell
+      bare
+      showHeader
+      showTabBar={false}
+      headerProps={{
+        title: '发送约见卡',
+        showBack: true,
+        showScan: false,
+        showBell: false,
+      }}
+      className={styles.page}
+    >
+      <View className={styles.main}>
+        <View className={styles.profileCard}>
+          <View className={styles.profileRow}>
+            <View className={styles.avatarWrap}>
+              <Image src={user.avatar || assets.avatars.aliceChen} className={styles.avatar} mode="aspectFill" />
+              <View className={styles.verifiedBadge}>
+                <Image src={assets.meetupSend.verifiedBadge} mode="aspectFit" />
+              </View>
+            </View>
+            <View className={styles.profileInfo}>
+              <View className={styles.nameRow}>
+                <View>
+                  <Text className={styles.name}>{displayName}</Text>
+                  <Text className={styles.role}>
+                    Design Director @{'\n'}TechVision
+                  </Text>
+                </View>
+                <View className={styles.matchBadge}>
+                  <Text className={styles.matchPct}>94%</Text>
+                  <Text className={styles.matchLabel}>AI{'\n'}MATCH</Text>
+                </View>
+              </View>
+              <View className={styles.needTags}>
+                <Text className={styles.needTag}>需求: 交互设计专家</Text>
+                <Text className={styles.supplyTag}>供给: AGI 产品化经验</Text>
+              </View>
+            </View>
+          </View>
         </View>
-        <Text className={styles.hint}>将向对方发送约见邀请，对方确认后可进入找人模式。</Text>
-        <Button fullWidth onClick={handleSend}>确认发送约见卡</Button>
+
+        <View className={styles.section}>
+          <View className={styles.sectionHead}>
+            <Image src={assets.meetupSend.locationIcon} className={styles.sectionIcon} mode="aspectFit" />
+            <Text className={styles.sectionTitle}>选择官方会合点</Text>
+          </View>
+          <ScrollView scrollX className={styles.pointScroll} enableFlex>
+            {meetingPoints.map((point, i) => {
+              const selected = selectedPoint === point.id
+              const icons = [
+                assets.meetupSend.pointCoffee,
+                assets.meetupSend.pointSalon,
+                assets.meetupSend.pointDesk,
+              ]
+              return (
+                <View
+                  key={point.id}
+                  className={[styles.pointCard, selected ? styles.pointCardSelected : ''].join(' ')}
+                  onClick={() => setSelectedPoint(point.id)}
+                >
+                  {selected && (
+                    <View className={styles.pointCheck}>
+                      <Image src={assets.meetupSend.checkIcon} mode="aspectFit" />
+                    </View>
+                  )}
+                  <View className={[styles.pointIconWrap, selected ? '' : styles.pointIconMuted].join(' ')}>
+                    <Image src={icons[i] ?? icons[0]} mode="aspectFit" />
+                  </View>
+                  <Text className={styles.pointName}>{point.name}</Text>
+                  <View className={styles.pointDist}>
+                    <Image src={assets.meetupSend.walkIcon} mode="aspectFit" />
+                    <Text>距您约 {point.walkMinutes} 分钟</Text>
+                  </View>
+                </View>
+              )
+            })}
+          </ScrollView>
+          <View className={styles.mapPreview}>
+            <View className={styles.mapPill}>
+              <Image src={assets.meetupSend.compassIcon} mode="aspectFit" />
+              <Text>当前位置至 A区咖啡吧</Text>
+            </View>
+          </View>
+        </View>
+
+        <View className={styles.section}>
+          <View className={styles.timeHead}>
+            <View className={styles.sectionHead}>
+              <Image src={assets.meetupSend.clockIcon} className={styles.sectionIcon20} mode="aspectFit" />
+              <Text className={styles.sectionTitle}>期望时间</Text>
+            </View>
+            <Text className={styles.dateChip}>今天, 10月24日</Text>
+          </View>
+          <View className={styles.timeGrid}>
+            {visibleTimeSlots.map((slot) => (
+              <View
+                key={slot.id}
+                className={[
+                  styles.timeSlot,
+                  slot.disabled ? styles.timeSlotDisabled : '',
+                  selectedTime === slot.id ? styles.timeSlotSelected : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+                onClick={() => !slot.disabled && setSelectedTime(slot.id)}
+              >
+                <Text>{slot.label}</Text>
+              </View>
+            ))}
+            {!showMoreTimes && (
+              <View className={styles.timeSlot} onClick={() => setShowMoreTimes(true)}>
+                <Image src={assets.meetupSend.moreIcon} className={styles.moreDots} mode="aspectFit" />
+                <Text>更多</Text>
+              </View>
+            )}
+          </View>
+          <View className={styles.infoCard}>
+            <Image src={assets.meetupSend.infoIcon} className={styles.infoIcon} mode="aspectFit" />
+            <Text className={styles.infoText}>
+              建议会面时间控制在15分钟内。确认后，系统将为您生成专属的 IXDC 约见验证码。
+            </Text>
+          </View>
+        </View>
+      </View>
+
+      <View style={{ position: 'fixed', bottom: 0, left: 0, right: 0, padding: '20px', zIndex: 90 }}>
+        <View className={styles.sendBtn} onClick={() => void handleSend()}>
+          <Image src={assets.meetupSend.sendIcon} mode="aspectFit" />
+          <Text>发送约见卡</Text>
+        </View>
       </View>
     </PageShell>
   )

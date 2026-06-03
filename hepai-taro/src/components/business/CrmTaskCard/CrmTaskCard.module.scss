@@ -1,0 +1,727 @@
+@import '../../../styles/tokens.scss';
+
+.clickable {
+  
+}
+
+/* —— Meetup (待见面) —— */
+.meetupCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 21px;
+  border: 1px solid $color-border-tint;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
+}
+
+.meetupDimmed {
+  opacity: 0.9;
+}
+
+.urgency {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.urgencyDot {
+  width: 12px;
+  height: 12px;
+  border-radius: $radius-pill;
+  background: $color-accent;
+  box-shadow: 0 0 0 4px rgba(178, 0, 115, 0.2);
+}
+
+.urgencyDotMuted {
+  background: #5c5892;
+  box-shadow: none;
+}
+
+.urgencyText {
+  font-size: $font-caption-size;
+  font-weight: $font-weight-medium;
+  line-height: $font-caption-line;
+  letter-spacing: 0.6px;
+  color: $color-accent;
+}
+
+.urgencyTextMuted {
+  color: #5c5892;
+}
+
+.meetupProfile {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding-right: 96px;
+}
+
+.meetupAvatar {
+  width: 56px;
+  height: 56px;
+  border-radius: $radius-pill;
+  object-fit: cover;
+  background: #e2e2e2;
+}
+
+.meetupName {
+  margin: 0;
+  font-size: $font-h3-size;
+  font-weight: $font-weight-semibold;
+  line-height: $font-h3-line;
+  color: $color-text-primary;
+}
+
+.meetupRole {
+  margin: 0;
+  font-size: $font-body-s-size;
+  font-weight: $font-weight-medium;
+  line-height: $font-body-s-line;
+  color: $color-text-muted;
+}
+
+.meetupTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.meetupTag {
+  padding: 3px 9px;
+  border: 1px solid rgba(92, 88, 146, 0.2);
+  border-radius: $radius-pill;
+  background: #f9f9f9;
+  font-size: $font-caption-size;
+  font-weight: $font-weight-medium;
+  line-height: $font-caption-line;
+  letter-spacing: 0.6px;
+  color: $color-text-primary;
+}
+
+.meetupTagAccent {
+  border-color: rgba(173, 86, 145, 0.2);
+  background: #ffd8ed;
+  color: $color-accent-tag-fill;
+}
+
+.meetupDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 17px;
+  border: 1px solid #e8e8e8;
+  border-radius: $radius-card-sm;
+  background: #f9f9f9;
+}
+
+.detailRow {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.detailIconWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: $radius-pill;
+  background: $color-accent-tint-10;
+}
+
+.detailLabel {
+  margin: 0;
+  font-size: $font-caption-size;
+  font-weight: $font-weight-medium;
+  line-height: $font-caption-line;
+  letter-spacing: 0.6px;
+  color: $color-text-muted;
+}
+
+.detailValue {
+  margin: 0;
+  font-size: $font-body-s-size;
+  font-weight: $font-weight-medium;
+  line-height: $font-body-s-line;
+  color: $color-text-primary;
+}
+
+.btnPrimaryFull {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  border: none;
+  border-radius: $radius-pill;
+  background: $color-accent;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  font-family: inherit;
+  font-size: $font-body-m-size;
+  font-weight: $font-weight-semibold;
+  line-height: $font-body-m-line;
+  color: #fff;
+  
+}
+
+.meetupActions {
+  display: flex;
+  gap: 12px;
+}
+
+.btnGhost {
+  flex: 1;
+  min-height: 44px;
+  border: none;
+  border-radius: $radius-pill;
+  background: #eee;
+  font-family: inherit;
+  font-size: $font-body-s-size;
+  font-weight: $font-weight-medium;
+  line-height: $font-body-s-line;
+  color: $color-text-primary;
+  
+}
+
+.btnPrimary {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border: none;
+  border-radius: $radius-pill;
+  background: $color-accent;
+  font-family: inherit;
+  font-size: $font-body-m-size;
+  font-weight: $font-weight-semibold;
+  line-height: $font-body-m-line;
+  color: #fffbff;
+  
+}
+
+/* —— Progress (推进中) —— */
+.progressCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 21px;
+  overflow: hidden;
+  border: 1px solid $color-border-tint;
+  border-radius: $radius-card-lg;
+  background: #fff;
+  box-shadow: $shadow-card;
+}
+
+.progressGlow {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 128px;
+  height: 128px;
+  border-bottom-left-radius: $radius-pill;
+  background: linear-gradient(135deg, rgba(222, 0, 145, 0.1) 0%, rgba(222, 0, 145, 0) 100%);
+  pointer-events: none;
+}
+
+.progressHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.progressProfile {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.progressAvatar {
+  width: 48px;
+  height: 48px;
+  padding: 2px;
+  border: 2px solid #fff;
+  border-radius: $radius-pill;
+  object-fit: cover;
+  background: #e8e8e8;
+  box-shadow: $shadow-card;
+}
+
+.progressName {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: $font-h3-size;
+  font-weight: $font-weight-semibold;
+  line-height: $font-h3-line;
+  color: $color-text-primary;
+}
+
+.pulseDot {
+  width: 8px;
+  height: 8px;
+  border-radius: $radius-pill;
+  background: $color-accent-bright;
+}
+
+.progressRole {
+  margin: 0;
+  font-size: $font-body-m-size;
+  line-height: $font-body-m-line;
+  color: $color-text-muted;
+}
+
+.intentBadge {
+  flex-shrink: 0;
+  padding: 5px 9px;
+  border-radius: 4px;
+  font-size: $font-caption-size;
+  font-weight: $font-weight-medium;
+  line-height: $font-caption-line;
+  letter-spacing: 0.6px;
+}
+
+.intentHigh {
+  border: 1px solid rgba(173, 86, 145, 0.2);
+  background: rgba(173, 86, 145, 0.1);
+  color: #ad5691;
+}
+
+.intentMid {
+  border: 1px solid #e1bdca;
+  background: #e2e2e2;
+  color: $color-text-secondary;
+}
+
+.progressBody {
+  padding: 16px;
+  border-radius: $radius-card-sm;
+  background: #f9f9f9;
+}
+
+.lastComm {
+  margin: 0;
+  font-size: $font-body-m-size;
+  line-height: $font-body-m-line;
+  color: $color-text-secondary;
+}
+
+.lastCommLabel {
+  color: $color-text-primary;
+}
+
+.progressDivider {
+  margin: 12px 0;
+  border: none;
+  border-top: 1px solid rgba(225, 189, 202, 0.5);
+}
+
+.progressFooter {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.footerLabel {
+  margin: 0 0 4px;
+  font-size: $font-caption-size;
+  font-weight: $font-weight-medium;
+  line-height: $font-caption-line;
+  letter-spacing: 0.6px;
+  color: $color-text-muted;
+}
+
+.footerAction {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  font-size: $font-body-m-size;
+  font-weight: $font-weight-medium;
+  line-height: $font-body-m-line;
+  color: $color-text-primary;
+}
+
+.followBlock {
+  text-align: right;
+}
+
+.followTime {
+  margin: 0;
+  font-size: $font-body-m-size;
+  font-weight: $font-weight-semibold;
+  line-height: $font-body-m-line;
+  color: $color-text-primary;
+}
+
+.followTimeHot {
+  color: $color-accent-bright;
+}
+
+.progressActions {
+  display: flex;
+  gap: 12px;
+}
+
+.btnOutline {
+  flex: 1;
+  min-height: 40px;
+  border: 1px solid #e1bdca;
+  border-radius: $radius-pill;
+  background: transparent;
+  font-family: inherit;
+  font-size: $font-body-s-size;
+  font-weight: $font-weight-medium;
+  line-height: $font-body-s-line;
+  color: $color-text-primary;
+  
+}
+
+.btnPrimarySm {
+  flex: 1;
+  min-height: 40px;
+  border: none;
+  border-radius: $radius-pill;
+  background: $color-accent;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+  font-family: inherit;
+  font-size: $font-body-s-size;
+  font-weight: $font-weight-medium;
+  line-height: $font-body-s-line;
+  color: #fff;
+  
+}
+
+/* —— Simple fallback —— */
+.simpleCard {
+  padding: 21px;
+  border: 1px solid $color-border-tint;
+  border-radius: $radius-card-lg;
+  background: #fff;
+  box-shadow: $shadow-card;
+}
+
+.simpleRow {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.simpleAvatar {
+  width: 48px;
+  height: 48px;
+  border-radius: $radius-pill;
+  object-fit: cover;
+}
+
+.simpleBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.simpleName {
+  margin: 0;
+  font-size: $font-h2-size;
+  font-weight: $font-weight-semibold;
+  line-height: $font-h2-line;
+  color: $color-text-primary;
+}
+
+.simpleMeta {
+  margin: 4px 0 0;
+  font-size: $font-caption-size;
+  color: $color-text-muted;
+}
+
+.simpleStatus {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: $color-accent-tint-5;
+  font-size: $font-caption-size;
+  color: $color-accent;
+}
+
+.simpleNext {
+  margin: 16px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid $color-border-neutral;
+  font-size: $font-caption-size;
+  color: $color-text-secondary;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.simpleDue {
+  color: $color-accent-bright;
+  font-weight: $font-weight-medium;
+}
+
+/* —— Closed (已成交) —— */
+.closedCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid $color-border-tint;
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(178, 0, 115, 0.04) 0%, #fff 28%);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
+  overflow: hidden;
+}
+
+.closedTopGlow {
+  position: absolute;
+  top: -20px;
+  right: -20px;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: rgba(178, 0, 115, 0.08);
+  pointer-events: none;
+}
+
+.closedHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.closedAvatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.closedIdentity {
+  flex: 1;
+  min-width: 0;
+}
+
+.closedNameRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.closedName {
+  margin: 0;
+  font-size: $font-h3-size;
+  font-weight: $font-weight-semibold;
+  line-height: $font-h3-line;
+  color: $color-text-primary;
+}
+
+.closedStatusTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: $font-caption-size;
+  font-weight: $font-weight-medium;
+  color: $color-accent;
+}
+
+.closedStatusDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: $color-accent;
+}
+
+.closedSubtitle {
+  margin: 4px 0 0;
+  font-size: $font-caption-size;
+  color: $color-text-muted;
+}
+
+.closedDateBlock {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  font-size: $font-caption-size;
+  color: $color-text-muted;
+}
+
+.closedBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  background: #f7f7f8;
+}
+
+.closedSection p {
+  margin: 6px 0 0;
+  font-size: $font-body-s-size;
+  line-height: $font-body-s-line;
+  color: $color-text-secondary;
+}
+
+.closedSectionHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: $font-caption-size;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.closedSectionIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(178, 0, 115, 0.1);
+}
+
+.closedHighlight {
+  color: $color-accent;
+  font-weight: $font-weight-semibold;
+}
+
+.closedActions {
+  display: flex;
+  gap: 12px;
+}
+
+.closedActions .btnOutline,
+.closedActions .btnPrimarySm {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* —— None (暂无需求) —— */
+.noneCard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid $color-border-tint;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+}
+
+.noneHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.noneAvatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.noneAvatarInitials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #f3eef1;
+  font-size: $font-caption-size;
+  font-weight: $font-weight-semibold;
+  color: $color-text-muted;
+  flex-shrink: 0;
+}
+
+.noneName {
+  margin: 0;
+  font-size: $font-h3-size;
+  font-weight: $font-weight-semibold;
+  line-height: $font-h3-line;
+  color: $color-text-primary;
+}
+
+.noneRole {
+  margin: 2px 0 0;
+  font-size: $font-body-s-size;
+  line-height: $font-body-s-line;
+  color: $color-text-muted;
+}
+
+.noneTag {
+  margin-left: auto;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #f3f4f6;
+  font-size: $font-micro-size;
+  line-height: $font-micro-line;
+  color: $color-text-muted;
+  flex-shrink: 0;
+}
+
+.noneDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.noneDetailRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  font-size: $font-body-s-size;
+  line-height: $font-body-s-line;
+  color: $color-text-secondary;
+}
+
+.noneActions {
+  display: flex;
+  gap: 10px;
+}
+
+.btnOutlineAccent {
+  flex: 1;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid rgba(178, 0, 115, 0.35);
+  border-radius: 999px;
+  background: #fff;
+  font-family: inherit;
+  font-size: $font-body-s-size;
+  font-weight: $font-weight-medium;
+  line-height: $font-body-s-line;
+  color: $color-accent;
+  
+}
+
+.noneActions .btnOutline {
+  flex: 1;
+  min-height: 40px;
+  font-size: $font-body-s-size;
+  line-height: $font-body-s-line;
+}

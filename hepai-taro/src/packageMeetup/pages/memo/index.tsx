@@ -1,53 +1,164 @@
-import { View, Text, Textarea } from '@tarojs/components'
+import { View, Text, Image, Picker, Textarea } from '@tarojs/components'
 import { useState } from 'react'
 import { useRouter } from '@tarojs/taro'
 import { PageShell } from '../../../components/layout/PageShell'
-import { Button } from '../../../components/ui/Button'
+import { EmptyState } from '../../../components/ui/EmptyState'
+import { assets } from '../../../constants/assets'
+import { useAppActions } from '../../../hooks/useAppActions'
 import { useAppStore } from '../../../store/appStore'
 import { getMeetupById } from '../../../store/selectors'
-import { useAppActions } from '../../../hooks/useAppActions'
-import { reLaunch } from '../../../utils/navigation'
+import { formatTodayIsoDate } from '../../../utils/helpers'
+import { navigateBack, switchTab } from '../../../utils/navigation'
 import { showToast } from '../../../utils/toast'
 import styles from './index.module.scss'
+
+const INTENTS = ['迫切', '跟进', '暂无'] as const
+const ACTION_TAGS = ['发送 Deck', '安排线上会', '引荐资源', '加微信群'] as const
 
 export default function MemoPage() {
   const router = useRouter()
   const id = router.params.id ?? ''
   const state = useAppStore()
-  const meetup = getMeetupById(state, id)
   const { saveMemo } = useAppActions()
-  const [memo, setMemo] = useState('')
+  const meetup = getMeetupById(state, id)
+  const [intent, setIntent] = useState<string>('迫切')
+  const [actions, setActions] = useState<string[]>(['发送 Deck'])
+  const [followUpAt, setFollowUpAt] = useState(() => formatTodayIsoDate())
+  const [note, setNote] = useState('')
 
-  const handleSave = async () => {
-    if (!memo.trim()) {
-      showToast('请填写备忘内容')
+  const handleSubmit = async () => {
+    if (!intent || !note.trim()) {
+      showToast('请填写意向评级和备注')
       return
     }
-    const res = await saveMemo(meetup.id, {
-      intent: '跟进',
-      actions: ['安排线上会'],
-      followUpAt: new Date(Date.now() + 86400000 * 3).toISOString().slice(0, 10),
-      note: memo.trim(),
-    })
-    if (res.success) {
-      showToast('备忘已保存')
-      reLaunch('/pages/crm/index')
+    if (!followUpAt) {
+      showToast('请选择下次跟进时间')
+      return
     }
+    const res = await saveMemo(id, {
+      intent,
+      actions,
+      followUpAt,
+      note: note.trim(),
+    })
+    if (!res.success) {
+      showToast(res.error ?? '保存失败')
+      return
+    }
+    showToast('备忘已保存')
+    switchTab('/pages/crm/index')
   }
 
-  if (!meetup) return null
+  if (!meetup) {
+    return (
+      <PageShell headerProps={{ title: '确认碰面', showBack: true, showScan: false, showBell: false }}>
+        <View className={styles.page}>
+          <EmptyState title="约见不存在" description="返回收件箱查看其他约见" />
+          <View className={styles.submitBtn} onClick={() => navigateBack()}>
+            <Text>返回收件箱</Text>
+          </View>
+        </View>
+      </PageShell>
+    )
+  }
+
+  const peerName = meetup.peer?.name ?? meetup.targetName
+
+  const toggleAction = (value: string) => {
+    setActions((prev) =>
+      prev.includes(value) ? prev.filter((x) => x !== value) : [...prev, value],
+    )
+  }
 
   return (
-    <PageShell headerProps={{ title: '商业备忘', variant: 'back', showScan: false }}>
+    <PageShell
+      headerProps={{
+        title: '确认碰面',
+        showScan: false,
+        showBell: false,
+        showBack: false,
+        leftSlot: (
+          <View className={styles.closeBtn} onClick={() => navigateBack()}>
+            <Image src={assets.memo.iconClose} mode="aspectFit" />
+          </View>
+        ),
+      }}
+    >
       <View className={styles.page}>
-        <Text className={styles.heading}>记录与 {meetup.targetName} 的会面要点</Text>
-        <Textarea
-          className={styles.textarea}
-          placeholder="合作意向、下一步行动、关键信息…"
-          value={memo}
-          onInput={(e) => setMemo(String(e.detail.value))}
-        />
-        <Button fullWidth onClick={handleSave}>保存到 CRM</Button>
+        <View className={styles.hero}>
+          <View className={styles.heroIcon}>
+            <Image src={assets.memo.iconHandshake} mode="aspectFit" />
+          </View>
+          <Text className={styles.heroTitle}>添加商业备忘</Text>
+          <Text className={styles.heroSub}>
+            与 <Text className={styles.heroName}>{peerName}</Text> 的会面记录
+          </Text>
+        </View>
+
+        <View className={styles.formCard}>
+          <View className={styles.formGlow} />
+
+          <View className={styles.field}>
+            <Text className={styles.label}>意向评级</Text>
+            <View className={styles.intentGrid}>
+              {INTENTS.map((item) => (
+                <View
+                  key={item}
+                  className={`${styles.intentBtn} ${intent === item ? styles.intentBtnActive : ''}`}
+                  onClick={() => setIntent(item)}
+                >
+                  <Text>{item}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+
+          <View className={styles.field}>
+            <Text className={styles.label}>行动标签 (可多选)</Text>
+            <View className={styles.tagGrid}>
+              {ACTION_TAGS.map((tag) => (
+                <View
+                  key={tag}
+                  className={`${styles.tagBtn} ${actions.includes(tag) ? styles.tagBtnActive : ''}`}
+                  onClick={() => toggleAction(tag)}
+                >
+                  <Text>{tag}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+
+          <View className={styles.field}>
+            <Text className={styles.label}>下次跟进时间</Text>
+            <View className={styles.datePicker}>
+              <Picker
+                mode="date"
+                value={followUpAt}
+                onChange={(e) => setFollowUpAt(String(e.detail.value))}
+              >
+                <View className={styles.inputWrap}>
+                  <Image src={assets.memo.iconCalendar} className={styles.inputIcon} mode="aspectFit" />
+                  <Text className={styles.dateValue}>{followUpAt}</Text>
+                </View>
+              </Picker>
+            </View>
+          </View>
+
+          <View className={styles.field}>
+            <Text className={styles.label}>一句话备注</Text>
+            <Textarea
+              className={styles.textarea}
+              placeholder="记录关键信息..."
+              value={note}
+              onInput={(e) => setNote(String(e.detail.value))}
+            />
+          </View>
+
+          <View className={styles.submitBtn} onClick={() => void handleSubmit()}>
+            <Image src={assets.memo.iconSave} mode="aspectFit" />
+            <Text>保存并生成任务</Text>
+          </View>
+        </View>
       </View>
     </PageShell>
   )

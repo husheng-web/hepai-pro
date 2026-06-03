@@ -1,27 +1,61 @@
 @import '../../../styles/tokens.scss';
 
 .avatar {
+  display: block;
   flex-shrink: 0;
+  object-fit: cover;
   overflow: hidden;
+  background: linear-gradient(135deg, rgba(242, 5, 159, 0.15), rgba(27, 21, 77, 0.1));
+}
+
+.placeholder {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: linear-gradient(135deg, rgba(242, 5, 159, 0.15), rgba(27, 21, 77, 0.1));
+}
+
+.sm {
+  width: 40px;
+  height: 40px;
+}
+
+.md {
+  width: 56px;
+  height: 56px;
+}
+
+.lg {
+  width: 80px;
+  height: 80px;
+}
+
+.rounded {
+  border-radius: $radius-card-md;
 }
 
 .circle {
   border-radius: $radius-pill;
 }
 
-.rounded {
-  border-radius: $radius-card-sm;
-}
-
-.placeholder {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: $color-accent-tint-10;
+.bordered {
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: $shadow-card;
 }
 
 .initials {
-  font-size: $font-body-s-size;
+  font-size: $font-h3-size;
+  line-height: 1;
   font-weight: $font-weight-semibold;
   color: $color-accent;
+}
+
+.sm .initials {
+  font-size: $font-body-s-size;
+}
+
+.lg .initials {
+  font-size: $font-h1-size;
 }

@@ -1,14 +1,20 @@
 @import '../../styles/tokens.scss';
+@import '../../styles/wx-image';
 
 .page {
   position: relative;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding: 0 $space-page-x;
+  justify-content: flex-start;
+  padding: 0;
   overflow: hidden;
   background-color: #100b2b;
+  background-image:
+    radial-gradient(ellipse 140% 90% at 50% 50%, rgba(42, 27, 77, 1) 0%, rgba(29, 19, 60, 0.85) 45%, rgba(16, 11, 43, 0) 72%),
+    linear-gradient(180deg, #2a1b4d 0%, #1d133c 50%, #100b2b 100%);
+  background-size: cover;
+  background-position: center;
 }
 
 .motif {
@@ -25,13 +31,14 @@
   position: relative;
   width: 390px;
   height: 390px;
+  flex: 1 0 0;
   overflow: hidden;
 }
 
+.motifInner image,
 .motif1 {
   position: absolute;
-  top: 12.5%;
-  left: 12.5%;
+  inset: 12.5%;
   width: 75%;
   height: 75%;
 }
@@ -55,17 +62,25 @@
 .content {
   position: relative;
   z-index: 1;
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   width: 100%;
+  max-width: 393px;
+  margin: 0 auto;
+  padding: 16px $space-page-x 32px;
+  padding-bottom: calc(32px + constant(safe-area-inset-bottom));
+  padding-bottom: calc(32px + env(safe-area-inset-bottom));
+  box-sizing: border-box;
 }
 
 .brandWrap {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 15px;
+  gap: 15.185px;
   padding: 0 5px 24px;
 }
 
@@ -77,23 +92,28 @@
 }
 
 .brand {
+  margin: 0;
   font-size: 18px;
   line-height: 42px;
   font-weight: $font-weight-semibold;
   color: $color-accent;
   letter-spacing: -0.85px;
+  text-align: center;
 }
 
 .slogan {
+  margin: 0;
   font-size: 14px;
   line-height: 22px;
   font-weight: $font-weight-medium;
   color: #dadada;
   opacity: 0.8;
   text-align: center;
+  white-space: nowrap;
 }
 
 .panel {
+  position: relative;
   width: 100%;
   padding: 21px;
   border-radius: $radius-card-md;
@@ -104,27 +124,37 @@
   gap: 16px;
 }
 
+.panel::before {
+  content: '';
+  position: absolute;
+  inset: -1px -1px -0.5px;
+  border-radius: $radius-card-md;
+  box-shadow: $shadow-tabbar;
+  pointer-events: none;
+}
+
 .wechatBtn {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 12px;
   width: 100%;
   height: 56px;
+  border: none;
   border-radius: $radius-pill;
   background: $color-accent;
+  color: #fff;
+  font-size: $font-body-l-size;
+  line-height: $font-body-l-line;
+  font-weight: $font-weight-medium;
+  font-family: inherit;
+  
   box-shadow: $shadow-btn-login;
 }
 
 .wechatIcon {
-  width: 20px;
-  height: 20px;
-}
-
-.wechatText {
-  color: #fff;
-  font-size: $font-body-l-size;
-  font-weight: $font-weight-medium;
+  @include icon-box(20px);
 }
 
 .divider {
@@ -136,20 +166,22 @@
 
 .dividerLine {
   flex: 1;
-  height: 1px;
+  height: 0.5px;
   background: rgba(255, 255, 255, 0.1);
 }
 
 .dividerText {
   font-size: $font-tabbar-size;
+  line-height: $font-tabbar-line;
   letter-spacing: 1px;
   color: rgba(255, 255, 255, 0.3);
+  font-weight: $font-weight-regular;
 }
 
 .label {
-  margin-bottom: 12px;
-  margin-left: 4px;
-  font-size: 11px;
+  margin: 0 0 12px 4px;
+  font-size: $font-micro-size;
+  line-height: $font-micro-line;
   letter-spacing: 0.55px;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.4);
@@ -161,26 +193,32 @@
 }
 
 .inputIcon {
+  @include icon-box(18px);
   position: absolute;
   left: 16px;
   top: 50%;
   transform: translateY(-50%);
-  width: 18px;
-  height: 18px;
   z-index: 1;
 }
 
 .input {
   width: 100%;
   height: 54px;
-  padding: 13px 17px 14px 49px;
+  padding: 13.5px 17px 14.5px 49px;
   border-radius: $radius-card-sm;
   border: 1px solid rgba(255, 255, 255, 0.1);
   background: rgba(255, 255, 255, 0.05);
   color: #fff;
   font-size: 22px;
   font-weight: $font-weight-semibold;
-  letter-spacing: 4px;
+  letter-spacing: 4.4px;
+  text-transform: uppercase;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.input::placeholder {
+  color: rgba(255, 255, 255, 0.2);
 }
 
 .verifyWrap {
@@ -188,27 +226,29 @@
 }
 
 .verifyBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   height: 54px;
   border-radius: $radius-card-sm;
   border: 1px solid rgba(255, 255, 255, 0.1);
   background: rgba(255, 255, 255, 0.05);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.verifyText {
   color: #fff;
   font-size: $font-body-l-size;
+  line-height: $font-body-l-line;
   font-weight: $font-weight-medium;
+  font-family: inherit;
 }
 
 .demoHint {
-  margin-top: 10px;
-  font-size: 11px;
+  margin: 10px 0 0;
+  font-size: $font-micro-size;
+  line-height: $font-micro-line;
+  letter-spacing: 0.2px;
   color: rgba(255, 255, 255, 0.45);
   text-align: center;
+  font-weight: $font-weight-medium;
 }
 
 .footer {
@@ -216,11 +256,14 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 7.5px;
 }
 
 .footerText {
-  font-size: 11px;
+  margin: 0;
+  font-size: $font-micro-size;
+  line-height: $font-micro-line;
+  letter-spacing: 0.275px;
   color: rgba(255, 255, 255, 0.3);
   font-weight: $font-weight-medium;
   text-align: center;
@@ -229,10 +272,11 @@
 .support {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
+  width: 100%;
 }
 
 .supportIcon {
-  width: 14px;
-  height: 12px;
+  @include icon-box(13px, 12px);
 }

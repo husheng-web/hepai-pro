@@ -1,4 +1,5 @@
 import Taro from '@tarojs/taro'
+import { canUseWxCloud } from '../utils/wxCloud'
 import { clearAuthToken } from './httpClient'
 import type { ApiResponse } from './types'
 
@@ -13,7 +14,7 @@ export class CloudBaseError extends Error {
 }
 
 export function hasWxCloud(): boolean {
-  if (process.env.TARO_ENV !== 'weapp') return false
+  if (!canUseWxCloud()) return false
   return typeof Taro.cloud?.callFunction === 'function'
 }
 

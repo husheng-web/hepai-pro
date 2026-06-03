@@ -21,6 +21,7 @@ $color-tabbar-bg: rgba(249, 249, 249, 0.95);
 $color-viewport-bg: #e8e8e8;
 
 $font-display-size: 34px;
+$font-display-line: 42px;
 $font-h1-size: 24px;
 $font-h1-line: 32px;
 $font-h2-size: 20px;
@@ -33,12 +34,13 @@ $font-body-m-size: 15px;
 $font-body-m-line: 22px;
 $font-body-s-size: 14px;
 $font-body-s-line: 20px;
-$font-caption-size: 12px;
-$font-caption-line: 16px;
-$font-micro-size: 11px;
-$font-micro-line: 16.5px;
-$font-tabbar-size: 10px;
-$font-tabbar-line: 15px;
+// 小程序端最小字号整体上移 1px，提升 caption / micro / tabbar 可读性
+$font-caption-size: 13px;
+$font-caption-line: 18px;
+$font-micro-size: 12px;
+$font-micro-line: 18px;
+$font-tabbar-size: 11px;
+$font-tabbar-line: 16px;
 
 $font-weight-regular: 400;
 $font-weight-medium: 500;
@@ -74,4 +76,10 @@ $tabbar-height: 80px;
 @mixin safe-area-bottom($extra: 0px) {
   padding-bottom: calc(#{$extra} + constant(safe-area-inset-bottom));
   padding-bottom: calc(#{$extra} + env(safe-area-inset-bottom));
+}
+
+/** custom 导航栏页面请优先用 StatusBarSpacer；此为 CSS 兜底 */
+@mixin safe-area-top-fallback {
+  padding-top: constant(safe-area-inset-top);
+  padding-top: env(safe-area-inset-top);
 }

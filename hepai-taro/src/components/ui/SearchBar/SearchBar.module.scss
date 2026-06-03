@@ -1,0 +1,47 @@
+@import '../../../styles/tokens.scss';
+
+.wrap {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.icon {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  pointer-events: none;
+}
+
+.icon image,
+.icon img {
+  display: block;
+  width: 15px;
+  height: 15px;
+}
+
+.input {
+  width: 100%;
+  min-height: 44px;
+  padding: 13px 16px 12px 48px;
+  border: none;
+  border-radius: $radius-pill;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  font-family: inherit;
+  font-size: $font-body-s-size;
+  font-weight: $font-weight-medium;
+  line-height: normal;
+  color: $color-text-primary;
+  outline: none;
+}
+
+.input::placeholder {
+  color: rgba(75, 75, 75, 0.4);
+}
+
+.input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}

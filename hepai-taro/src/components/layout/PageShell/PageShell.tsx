@@ -41,7 +41,15 @@ export function PageShell({
         .join(' ')}
     >
       {showHeader && <AppHeader {...headerProps} variant={isDark ? 'dark' : headerProps?.variant} />}
-      <View className={[styles.content, contentClassName].filter(Boolean).join(' ')}>
+      <View
+        className={[
+          styles.content,
+          showHeader ? styles.contentBelowHeader : '',
+          contentClassName,
+        ]
+          .filter(Boolean)
+          .join(' ')}
+      >
         {children}
       </View>
       {showTabBar && <BottomTabBar activeKey={tabKey} />}

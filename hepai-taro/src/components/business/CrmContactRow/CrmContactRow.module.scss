@@ -1,0 +1,147 @@
+@import '../../../styles/tokens.scss';
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 12px;
+  border-radius: $radius-card-lg;
+  background: #fff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+}
+
+.clickable {
+  
+  border: none;
+  font-family: inherit;
+  text-align: left;
+}
+
+.avatarWrap {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border: 1px solid #f3f4f6;
+  border-radius: $radius-pill;
+  overflow: hidden;
+}
+
+.avatarWrap image,
+.avatarWrap img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.initials {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid #f3f4f6;
+  border-radius: $radius-pill;
+  background: #e4dfff;
+  font-size: $font-body-s-size;
+  font-weight: $font-weight-semibold;
+  line-height: $font-body-s-line;
+  color: $color-text-primary;
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.topRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.name {
+  margin: 0;
+  font-size: $font-body-l-size;
+  font-weight: $font-weight-semibold;
+  line-height: $font-body-l-line;
+  color: $color-text-primary;
+}
+
+.meta {
+  margin: 0;
+  font-size: $font-caption-size;
+  font-weight: $font-weight-medium;
+  line-height: $font-caption-line;
+  color: $color-text-muted;
+}
+
+.activity {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 2px 0 0;
+  font-size: $font-tabbar-size;
+  line-height: $font-tabbar-line;
+  color: rgba(75, 75, 75, 0.6);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.tag {
+  padding: 2px 8px;
+  border-radius: $radius-pill;
+  background: #f3f3f3;
+  font-size: 9px;
+  font-weight: $font-weight-medium;
+  line-height: 13.5px;
+  color: $color-text-muted;
+}
+
+.badge {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: $font-tabbar-size;
+  font-weight: $font-weight-medium;
+  line-height: $font-tabbar-line;
+}
+
+.badgeExchanged {
+  border: 1px solid rgba(242, 5, 159, 0.1);
+  background: rgba(242, 5, 159, 0.05);
+  color: $color-accent-bright;
+}
+
+.badgeFollowup {
+  border: 1px solid $color-accent-bright;
+  background: #fff;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+  color: $color-accent-bright;
+}
+
+.badgeClosed {
+  background: #f3f4f6;
+  color: $color-text-muted;
+}
+
+.badgeDot {
+  width: 4px;
+  height: 4px;
+  border-radius: $radius-pill;
+  background: $color-accent-bright;
+}

@@ -3,36 +3,32 @@
 .tag {
   display: inline-flex;
   align-items: center;
-  padding: 4px 10px;
-  border-radius: $radius-chip;
-}
-
-.text {
-  font-size: $font-micro-size;
-  line-height: $font-micro-line;
+  max-width: 100%;
+  padding: 6px 12px;
+  border-radius: $radius-pill;
+  font-size: $font-caption-size;
+  line-height: $font-caption-line;
   font-weight: $font-weight-medium;
+  white-space: nowrap;
 }
 
-.need {
-  background: rgba(242, 5, 159, 0.1);
-
-  .text {
-    color: $color-accent;
-  }
+.demand {
+  background: $color-accent-tint-10;
+  color: $color-accent;
 }
 
 .supply {
-  background: rgba(27, 21, 77, 0.08);
-
-  .text {
-    color: $color-primary;
-  }
+  background: #eeeeee;
+  color: $color-primary;
 }
 
-.neutral {
-  background: rgba(0, 0, 0, 0.05);
+.need {
+  background: $color-accent-tag-fill;
+  color: #ffffff;
+}
 
-  .text {
-    color: $color-text-secondary;
-  }
+.supplyOutline {
+  background: transparent;
+  color: #ffffff;
+  border: 1px solid $color-primary;
 }

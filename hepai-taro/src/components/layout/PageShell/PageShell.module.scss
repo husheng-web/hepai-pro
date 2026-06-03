@@ -20,6 +20,11 @@
 }
 
 .content {
-  min-height: calc(100vh - #{$header-height});
+  min-height: 100vh;
   overflow-x: hidden;
+}
+
+.contentBelowHeader {
+  /* 顶栏在 content 外，勿用 calc(100vh - inset) 内联样式（小程序兼容性差） */
+  min-height: auto;
 }

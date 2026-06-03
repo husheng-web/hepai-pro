@@ -1,0 +1,39 @@
+@import '../../../styles/tokens.scss';
+
+.root {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 48px 24px;
+}
+
+.icon {
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+  margin-bottom: 16px;
+  opacity: 0.9;
+}
+
+.title {
+  margin: 0 0 8px;
+  font-size: $font-body-l-size;
+  line-height: $font-body-l-line;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.desc {
+  margin: 0;
+  max-width: 280px;
+  font-size: $font-caption-size;
+  line-height: $font-caption-line;
+  color: $color-text-muted;
+}
+
+.action {
+  margin-top: 20px;
+  width: 100%;
+  max-width: 240px;
+}

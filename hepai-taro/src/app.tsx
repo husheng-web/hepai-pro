@@ -1,17 +1,14 @@
 import { PropsWithChildren } from 'react'
 import { useLaunch } from '@tarojs/taro'
 import { AppStoreProvider } from './store/appStore'
+import { applyLightStatusBar } from './utils/systemLayout'
+import { safeInitWxCloud } from './utils/wxCloud'
 import './app.scss'
 
 function App({ children }: PropsWithChildren) {
   useLaunch(() => {
-    if (process.env.TARO_ENV === 'weapp') {
-      const envId = process.env.TARO_APP_CLOUD_ENV
-      wx.cloud.init({
-        ...(envId ? { env: envId } : {}),
-        traceUser: true,
-      })
-    }
+    applyLightStatusBar()
+    safeInitWxCloud()
   })
 
   return <AppStoreProvider>{children}</AppStoreProvider>

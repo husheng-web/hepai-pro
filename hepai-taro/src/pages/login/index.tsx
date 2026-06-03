@@ -1,5 +1,8 @@
 import { View, Text, Image, Input } from '@tarojs/components'
+import { useDidShow } from '@tarojs/taro'
 import { useState } from 'react'
+import { StatusBarSpacer } from '../../components/layout/StatusBarSpacer'
+import { applyDarkStatusBar } from '../../utils/systemLayout'
 import { DEMO_TOAST } from '../../constants/demoCopy'
 import { assets } from '../../constants/assets'
 import { PageShell } from '../../components/layout/PageShell'
@@ -11,6 +14,10 @@ import styles from './index.module.scss'
 export default function LoginPage() {
   const { login } = useAppActions()
   const [code, setCode] = useState('')
+
+  useDidShow(() => {
+    applyDarkStatusBar()
+  })
 
   const enterApp = async () => {
     const res = await login()
@@ -27,6 +34,7 @@ export default function LoginPage() {
   return (
     <PageShell showHeader={false} bare>
       <View className={styles.page}>
+        <StatusBarSpacer background="#100b2b" />
         <View className={styles.motif}>
           <View className={styles.motifInner}>
             <Image src={assets.login.aiMotif1} className={styles.motif1} mode="aspectFit" />
@@ -46,7 +54,7 @@ export default function LoginPage() {
           <View className={styles.panel}>
             <View className={styles.wechatBtn} onClick={enterApp}>
               <Image src={assets.login.wechat} className={styles.wechatIcon} mode="aspectFit" />
-              <Text className={styles.wechatText}>微信一键登录</Text>
+              <Text>微信一键登录</Text>
             </View>
 
             <View className={styles.divider}>
@@ -68,7 +76,7 @@ export default function LoginPage() {
               </View>
               <View className={styles.verifyWrap}>
                 <View className={styles.verifyBtn} onClick={enterApp}>
-                  <Text className={styles.verifyText}>验证并进入</Text>
+                  <Text>验证并进入</Text>
                 </View>
               </View>
               <Text className={styles.demoHint}>演示版任意邀请码可进入</Text>

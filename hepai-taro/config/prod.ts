@@ -4,7 +4,10 @@ export default {
     TARO_APP_MOCK_MODE: '"true"',
     TARO_APP_CLOUDBASE_ENABLED: '"false"',
   },
-  defineConstants: {},
+  defineConstants: {
+    TARO_APP_MOCK_MODE: 'true',
+    TARO_APP_CLOUDBASE_ENABLED: 'false',
+  },
   mini: {},
   h5: {},
 }

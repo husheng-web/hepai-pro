@@ -1,101 +1,449 @@
 @import '../../styles/tokens.scss';
+@import '../../styles/wx-image';
 
-.page {
-  padding: $space-page-x;
-}
-
-.greeting {
-  display: block;
-  font-size: $font-h1-size;
-  font-weight: $font-weight-semibold;
-  margin-bottom: $space-section;
-}
-
-.stats {
+.main {
+  padding: 24px $space-page-x 32px;
   display: flex;
-  gap: 12px;
-  margin-bottom: $space-section;
+  flex-direction: column;
+  gap: $space-section;
+  min-width: 0;
 }
 
-.stat {
-  flex: 1;
-  padding: 16px;
-  border-radius: $radius-card-md;
-  background: $color-surface-card;
-  box-shadow: $shadow-card;
+.bento {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 184px 130px;
+  gap: 16px;
 }
 
-.statNum {
-  display: block;
-  font-size: $font-h2-size;
-  font-weight: $font-weight-bold;
-  color: $color-accent-bright;
+.hero {
+  grid-column: 1 / -1;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: $space-card-inner;
+  border-radius: $radius-card-lg;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 0 20px rgba(178, 0, 115, 0.08);
 }
 
-.statLabel {
-  display: block;
-  margin-top: 4px;
+.heroGlow {
+  position: absolute;
+  top: -40px;
+  right: -40px;
+  width: 160px;
+  height: 160px;
+  border-radius: $radius-pill;
+  background: rgba(178, 0, 115, 0.05);
+  filter: blur(32px);
+  pointer-events: none;
+}
+
+.heroTop {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.heroText {
+  display: flex;
+  flex-direction: column;
+  gap: 3.5px;
+}
+
+.heroLabel {
+  margin: 0;
   font-size: $font-caption-size;
+  line-height: $font-caption-line;
+  letter-spacing: 0.6px;
+  color: $color-text-secondary;
+  font-weight: $font-weight-medium;
+}
+
+.heroQuota {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin: 0;
+  font-weight: $font-weight-semibold;
+}
+
+.heroQuotaMain {
+  font-size: $font-display-size;
+  line-height: $font-display-line;
+  color: $color-text-primary;
+  letter-spacing: -0.68px;
+}
+
+.heroQuotaSub {
+  font-size: $font-h1-size;
+  line-height: $font-h1-line;
   color: $color-text-secondary;
 }
 
-.banner {
-  padding: 16px;
-  margin-bottom: $space-section;
+.heroIcon {
+  position: relative;
+  width: 56px;
+  height: 56px;
   border-radius: $radius-card-md;
-  background: $color-primary;
+  background: $color-accent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    0 10px 15px -3px rgba(178, 0, 115, 0.2),
+    0 4px 6px -4px rgba(178, 0, 115, 0.2);
 }
 
-.bannerTitle {
-  display: block;
+.ctaBtn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: $radius-pill;
+  background: $color-accent;
   color: #fff;
-  font-weight: $font-weight-semibold;
+  font-size: $font-body-l-size;
+  line-height: $font-body-l-line;
+  font-weight: $font-weight-medium;
+  font-family: inherit;
+  
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 2px 4px -2px rgba(0, 0, 0, 0.1);
 }
 
-.bannerMeta {
-  display: block;
-  margin-top: 4px;
-  color: rgba(255, 255, 255, 0.8);
-  font-size: $font-body-s-size;
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.sectionCards {
+  overflow: visible;
+}
+
+.sectionHead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
 }
 
 .sectionTitle {
-  display: block;
-  margin-bottom: 12px;
-  font-size: $font-h3-size;
+  margin: 0;
+  font-size: $font-h2-size;
+  line-height: $font-h2-line;
   font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.link {
+  border: none;
+  background: none;
+  padding: 0;
+  font-size: $font-caption-size;
+  line-height: $font-caption-line;
+  letter-spacing: 0.6px;
+  color: $color-accent;
+  font-weight: $font-weight-medium;
+  font-family: inherit;
+  
+}
+
+.scrollWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
 }
 
 .scroll {
-  width: 100%;
-  white-space: nowrap;
-  margin-bottom: $space-section;
-}
-
-.scrollInner {
-  display: inline-flex;
+  display: flex;
+  flex-direction: row;
   gap: 12px;
-  padding-bottom: 8px;
+  width: 100%;
+  padding-bottom: 2px;
 }
 
-.cardWrap {
-  width: 280px;
+.scrollBar {
+  position: relative;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(225, 189, 202, 0.5);
+  margin-top: 10px;
+}
+
+.scrollThumb {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, $color-accent 0%, $color-accent-bright 100%);
+  box-shadow: 0 0 6px rgba(242, 5, 159, 0.35);
+}
+
+.homeCard {
+  position: relative;
+  flex: 0 0 82%;
+  flex-shrink: 0;
+  width: 82%;
+  max-width: 82%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: $space-card-inner;
+  padding-left: calc($space-card-inner + 6px);
+  border-radius: $radius-card-lg;
+  background: $color-surface-card;
+  border: 1px solid $color-border-tint;
+  box-shadow: $shadow-card;
+  overflow: hidden;
+  
+}
+
+.homeCardAccent {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  background: linear-gradient(180deg, $color-accent 0%, rgba(92, 88, 146, 0.4) 100%);
+  
+}
+
+.cardRow {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cardProfile {
+  flex: 1;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-width: 0;
+}
+
+.cardAvatar {
+  width: 56px;
+  height: 56px;
+  border-radius: $radius-card-md;
+  object-fit: cover;
+  border: 1px solid rgba(225, 189, 202, 0.5);
   flex-shrink: 0;
 }
 
-.followItem {
-  padding: 14px;
-  margin-bottom: 8px;
-  border-radius: $radius-card-sm;
-  background: $color-surface-card;
+.cardAvatarPlain {
+  border: none;
 }
 
-.followTitle {
+.cardBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.cardName {
+  margin: 0;
+  font-size: $font-body-l-size;
+  line-height: $font-body-l-line;
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cardMeta {
+  margin: 0;
+  font-size: $font-caption-size;
+  line-height: $font-caption-line;
+  color: $color-text-secondary;
+  font-weight: $font-weight-medium;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scoreBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: $radius-pill;
+  background: $color-accent-tint-5;
+  font-size: $font-caption-size;
+  line-height: $font-caption-line;
   font-weight: $font-weight-semibold;
+  color: $color-accent;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
-.followMeta {
-  margin-top: 4px;
+.scoreBadgeMuted {
+  background: #eee;
+  color: $color-text-secondary;
+}
+
+.scoreBadge image,
+.scoreBadge img {
+  width: 11px;
+  height: 11px;
+  max-width: 11px;
+  max-height: 11px;
+}
+
+.cardTags {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.cardTagDemand,
+.cardTagSupply {
+  flex-shrink: 0;
+  padding: 5px 11px;
+  border-radius: $radius-chip;
+  font-size: $font-micro-size;
+  line-height: $font-micro-line;
+  font-weight: $font-weight-medium;
+  white-space: nowrap;
+}
+
+.cardTagDemand {
+  background: $color-accent-tint-5;
+  border: 1px solid $color-accent-tint-10;
+  color: $color-accent;
+}
+
+.cardTagSupply {
+  background: #eee;
+  border: 1px solid rgba(225, 189, 202, 0.5);
+  color: $color-text-primary;
+}
+
+.cardBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: $radius-card-sm;
   font-size: $font-body-s-size;
-  color: $color-text-muted;
+  line-height: $font-body-s-line;
+  font-weight: $font-weight-medium;
+  font-family: inherit;
+  background: transparent;
+  box-sizing: border-box;
+}
+
+.cardBtnPrimary {
+  border: 1px solid $color-accent;
+  color: $color-accent;
+}
+
+.cardBtnMuted {
+  border: 1px solid #8d6f7b;
+  color: $color-text-secondary;
+}
+
+.tasks {
+  display: flex;
+  flex-direction: column;
+  gap: $space-list-gap;
+}
+
+.task {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 17px;
+  border-radius: $radius-card-md;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+.taskActive {
+  padding-left: 20px;
+  border-color: $color-accent;
+  border-left-width: 4px;
+}
+
+.taskMuted {
+  opacity: 0.8;
+}
+
+.taskLeft {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.taskIcon {
+  width: 48px;
+  height: 48px;
+  border-radius: $radius-card-md;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.taskIconAccent {
+  background: rgba(178, 0, 115, 0.1);
+}
+
+.taskIconGray {
+  background: #e2e2e2;
+}
+
+.taskTitle {
+  margin: 0;
+  font-size: $font-body-s-size;
+  line-height: $font-body-s-line;
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+}
+
+.taskSub {
+  margin: 4px 0 0;
+  font-size: $font-caption-size;
+  line-height: $font-caption-line;
+  color: $color-text-secondary;
+  font-weight: $font-weight-regular;
+}
+
+.taskDot {
+  width: 10px;
+  height: 10px;
+  border-radius: $radius-pill;
+  background: $color-accent;
+  box-shadow: 0 1px 2px rgba(178, 0, 115, 0.5);
+  flex-shrink: 0;
+}
+
+.taskAction {
+  padding: 6px 12px;
+  border-radius: $radius-pill;
+  background: $color-accent-tint-5;
+  border: none;
+  color: $color-accent;
+  font-size: $font-caption-size;
+  line-height: $font-caption-line;
+  font-weight: $font-weight-medium;
+  font-family: inherit;
+  
 }

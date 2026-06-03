@@ -1,17 +1,40 @@
 {
   "miniprogramRoot": "dist/",
-  "cloudfunctionRoot": "../miniprogram/cloudfunctions/",
+  "cloudfunctionRoot": "miniprogram/cloudfunctions/",
   "setting": {
     "urlCheck": true,
     "es6": false,
     "enhance": true,
     "postcss": true,
     "minified": true,
-    "minifyWXML": true
+    "minifyWXML": true,
+    "compileWorklet": false,
+    "uglifyFileName": false,
+    "uploadWithSourceMap": true,
+    "packNpmManually": false,
+    "packNpmRelationList": [],
+    "minifyWXSS": true,
+    "localPlugins": false,
+    "disableUseStrict": false,
+    "useCompilerPlugins": false,
+    "condition": false,
+    "swc": false,
+    "disableSWC": true,
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    }
   },
-  "appid": "touristappid",
+  "appid": "wxc33d5188a7c6cc9c",
   "projectname": "hepai-taro",
   "compileType": "miniprogram",
   "libVersion": "3.5.5",
-  "description": "和拍 Pro Taro 小程序"
+  "description": "和拍 Pro Taro 小程序",
+  "simulatorPluginLibVersion": {},
+  "packOptions": {
+    "ignore": [],
+    "include": []
+  },
+  "editorSetting": {}
 }

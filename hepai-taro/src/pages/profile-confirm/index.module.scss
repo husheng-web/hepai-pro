@@ -1,42 +1,401 @@
 @import '../../styles/tokens.scss';
+@import '../../styles/wx-image';
 
+/* Figma 51:2 ??AI ??????*/
 .page {
-  padding: $space-page-x;
+  background: $color-surface-page;
+  min-height: 100vh;
+  padding-bottom: 135.5px;
 }
 
-.heading {
-  display: block;
-  margin-bottom: $space-section;
-  font-size: $font-h2-size;
-  font-weight: $font-weight-semibold;
-}
-
-.card {
+.header {
+  padding: 24px 20px 16px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  padding: $space-section;
-  margin-bottom: $space-section;
-  border-radius: $radius-card-lg;
-  background: $color-surface-card;
-  box-shadow: $shadow-card;
+  gap: 8px;
 }
 
-.name {
-  font-size: $font-h2-size;
-  font-weight: $font-weight-semibold;
+.headerTitle {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 32px;
+  color: $color-primary;
 }
 
-.meta {
-  font-size: $font-body-s-size;
+.headerSub {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 22px;
   color: $color-text-secondary;
 }
 
-.tags {
+.main {
+  padding: 0 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* AI Confidence ??51:9 */
+.confidenceBanner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: rgba(255, 216, 230, 0.3);
+  border-radius: 8px;
+  box-shadow: 0 0 15px rgba(178, 0, 115, 0.1);
+}
+
+.sparkleIcon {
+  @include icon-box(22px);
+}
+
+.confidenceText {
+  flex: 1;
+}
+
+.confidenceLine {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+}
+
+.confidenceLabel {
+  font-size: $font-caption-size;
+  font-weight: 500;
+  line-height: $font-caption-line;
+  letter-spacing: 0.6px;
+  color: $color-accent;
+}
+
+.confidenceValue {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: $font-caption-line;
+  color: $color-accent;
+}
+
+.confidenceHint {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 19.5px;
+  color: $color-text-secondary;
+}
+
+.hintBanner {
+  padding: 12px 14px;
+  background: rgba(255, 216, 230, 0.2);
+  border-radius: 8px;
+  border: 1px solid rgba(225, 189, 202, 0.35);
+}
+
+.hintText {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  color: $color-accent;
+}
+
+.hintText + .hintText {
+  margin-top: 6px;
+}
+
+/* iOS List Card ??51:18 */
+.listCard {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(225, 189, 202, 0.2);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.04);
+}
+
+.listHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 16px 17px;
+  background: rgba(255, 255, 255, 0.5);
+  border-bottom: 1px solid #e2e2e2;
+}
+
+.listTitle {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+  color: $color-primary;
+}
+
+.editBtn {
+  padding: 4px;
+  background: none;
+  border: none;
+  @include icon-child(15px);
+}
+
+.listBody {
+  background: #fff;
+  padding: 0 16px;
+}
+
+.listRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0 13px;
+  border-bottom: 1px solid rgba(226, 226, 226, 0.5);
+}
+
+.rowLabel {
+  display: block;
+  flex-shrink: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: $color-text-secondary;
+}
+
+.rowValue {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: $color-primary;
+  text-align: right;
+}
+
+.purposeBlock {
+  padding: 12px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.purposeText {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: $color-primary;
+}
+
+.fieldRow {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 0 13px;
+  border-bottom: 1px solid rgba(226, 226, 226, 0.5);
+}
+
+.fieldInput {
+  width: 100%;
+  height: 48px;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1px solid rgba(225, 189, 202, 0.4);
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 48px;
+  color: $color-primary;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.summaryTextarea {
+  width: 100%;
+  min-height: 96px;
+  padding: 12px;
+  border: 1px solid rgba(225, 189, 202, 0.4);
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: $color-primary;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.chipRemoveBtn {
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: none;
+  
+  display: inline-flex;
+  align-items: center;
+}
+
+.tagInputWrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tagInput {
+  min-width: 88px;
+  padding: 6px 10px;
+  border: 1px dashed #e1bdca;
+  border-radius: $radius-pill;
+  font-size: $font-caption-size;
+  font-weight: 500;
+  font-family: inherit;
+  color: $color-primary;
+}
+
+/* Tag Cards ??51:56, 51:86 */
+.tagCard {
+  background: #fff;
+  border: 1px solid rgba(225, 189, 202, 0.2);
+  border-radius: 12px;
+  padding: 17px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+}
+
+.tagCardHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.tagCardIcon {
+  @include icon-box(19px, 18px);
+}
+
+.tagCardIconDemand {
+  @include icon-box(20px, 16px);
+}
+
+.tagCardTitle {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+  color: $color-primary;
+}
+
+.tagGrid {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  align-items: flex-start;
+  min-height: 68px;
+}
+
+.supplyChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #fff;
+  border: 1px solid rgba(27, 21, 77, 0.2);
+  border-radius: $radius-pill;
+  padding: 7px 13px;
+  font-size: $font-caption-size;
+  font-weight: 500;
+  line-height: $font-caption-line;
+  letter-spacing: 0.6px;
+  color: $color-primary;
+}
+
+.demandChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255, 173, 224, 0.3);
+  border-radius: $radius-pill;
+  padding: 6px 12px;
+  font-size: $font-caption-size;
+  font-weight: 500;
+  line-height: $font-caption-line;
+  letter-spacing: 0.6px;
+  color: $color-accent-tag-fill;
+}
+
+.chipClose {
+  @include icon-box(10px);
+}
+
+.addChip {
+  display: flex;
+  align-items: center;
   justify-content: center;
-  margin-top: 8px;
+  background: #eee;
+  border: 1px dashed #e1bdca;
+  border-radius: $radius-pill;
+  padding: 7px 13px;
+}
+
+.addChipIcon {
+  width: 10px;
+  height: 10px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.confirmBar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 20px;
+  z-index: 90;
+  box-sizing: border-box;
+}
+
+.confirmBtn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #b20173;
+  border: none;
+  border-radius: $radius-pill;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+.confirmBtn text {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: #fff;
+}
+
+.confirmArrow {
+  @include icon-box(16px);
+  filter: brightness(0) invert(1);
+}
+
+.secondaryActions {
+  display: flex;
+  align-items: stretch;
+  padding: 0 8px;
+  margin-top: 12px;
+}
+
+.secondaryBtn {
+  flex: 1;
+  background: none;
+  border: none;
+  padding: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 21px;
+  color: $color-text-secondary;
+  font-family: inherit;
+  
+  text-align: center;
+}
+
+.divider {
+  width: 1px;
+  background: rgba(225, 189, 202, 0.3);
+  align-self: stretch;
 }

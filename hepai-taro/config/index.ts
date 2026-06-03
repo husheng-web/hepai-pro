@@ -16,7 +16,11 @@ const config = {
   sourceRoot: 'src',
   outputRoot: 'dist',
   plugins: ['@tarojs/plugin-framework-react'],
-  defineConstants: {},
+  defineConstants: {
+    /** 编译期注入；运行时代码请读 services/config.ts，勿用 process.env */
+    TARO_APP_MOCK_MODE: 'true',
+    TARO_APP_CLOUDBASE_ENABLED: 'false',
+  },
   copy: {
     patterns: [{ from: 'src/assets/figma', to: 'dist/assets/figma' }],
     options: {},

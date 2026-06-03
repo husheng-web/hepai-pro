@@ -1,60 +1,316 @@
 @import '../../../styles/tokens.scss';
 
-.page {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: $space-page-x;
-  min-height: 60vh;
+.shellContent {
+  padding-bottom: 96px;
 }
 
-.radar {
-  position: relative;
-  width: 200px;
-  height: 200px;
+.page {
+  padding: 24px $space-page-x 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  color: #ffffff;
+}
+
+.headerBtn {
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 48px 0 24px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: $radius-pill;
+  background: transparent;
+  
 }
 
-.pulse {
+.headerBtn image,
+.headerBtn img {
+  width: 16px;
+  height: 16px;
+}
+
+.timerSection {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 40px;
+  text-align: center;
+}
+
+.statusPill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 24px;
+  padding: 7px 21px;
+  border-radius: $radius-pill;
+  border: 1px solid rgba(178, 0, 115, 0.3);
+  background: rgba(178, 0, 115, 0.15);
+  box-shadow: 0 0 20px rgba(178, 0, 115, 0.4);
+  font-size: $font-caption-size;
+  line-height: $font-caption-line;
+  font-weight: $font-weight-medium;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: #ffafd1;
+}
+
+.statusDot {
+  width: 8px;
+  height: 8px;
+  border-radius: $radius-pill;
+  background: $color-accent;
+}
+
+.timer {
+  margin: 0;
+  font-size: 60px;
+  line-height: 60px;
+  font-weight: $font-weight-semibold;
+  letter-spacing: -3px;
+  color: #ffffff;
+}
+
+.timerHint {
+  margin: 8px 0 0;
+  font-size: $font-body-m-size;
+  line-height: $font-body-m-line;
+  font-weight: $font-weight-medium;
+  color: rgba(226, 226, 226, 0.6);
+}
+
+.profileCard {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 32px 32px 0;
+  border-radius: 32px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.2);
+}
+
+.profileGlowAccent {
+  position: absolute;
+  top: -64px;
+  right: -64px;
+  width: 192px;
+  height: 192px;
+  border-radius: $radius-pill;
+  background: rgba(178, 0, 115, 0.1);
+  
+  
+}
+
+.profileGlowMuted {
+  position: absolute;
+  bottom: -64px;
+  left: -64px;
+  width: 192px;
+  height: 192px;
+  border-radius: $radius-pill;
+  background: rgba(92, 88, 146, 0.1);
+  
+  
+}
+
+.avatarBlock {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  margin-bottom: 24px;
+}
+
+.avatarRing {
   position: absolute;
   inset: 0;
   border-radius: $radius-pill;
-  border: 2px solid $color-accent-bright;
-  box-shadow: $shadow-radar;
-  animation: pulse 2s ease-out infinite;
+  background: $color-accent;
 }
 
-@keyframes pulse {
-  0% {
-    transform: scale(0.85);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(1.15);
-    opacity: 0.2;
-  }
+.avatar {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: $radius-pill;
+  border: 2px solid $color-accent;
+  box-shadow:
+    0 10px 15px -3px rgba(0, 0, 0, 0.1),
+    0 4px 6px -4px rgba(0, 0, 0, 0.1);
+  object-fit: cover;
 }
 
-.target {
-  font-size: $font-h2-size;
-  font-weight: $font-weight-semibold;
-  color: #fff;
-  z-index: 1;
-}
-
-.code {
+.name {
+  margin: 0 0 4px;
   font-size: $font-h1-size;
-  font-weight: $font-weight-bold;
-  color: $color-accent-bright;
-  letter-spacing: 4px;
+  line-height: $font-h1-line;
+  font-weight: $font-weight-semibold;
+  text-align: center;
 }
 
-.hint {
-  margin: 12px 0 32px;
-  font-size: $font-body-s-size;
-  color: rgba(255, 255, 255, 0.7);
+.role {
+  margin: 0 0 32px;
+  font-size: $font-body-m-size;
+  line-height: $font-body-m-line;
+  color: rgba(226, 226, 226, 0.8);
   text-align: center;
+}
+
+.detailsBox {
+  width: 100%;
+  margin: 0 0 0;
+  padding: 21px;
+  border-radius: 20px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.detailItem {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.detailIconShirt {
+  width: 20.967px;
+  height: 20px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.detailIconPin {
+  width: 14px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.detailLabel {
+  margin: 0 0 3.19px;
+  font-size: $font-caption-size;
+  line-height: $font-caption-line;
+  font-weight: $font-weight-medium;
+  letter-spacing: 0.6px;
+  color: rgba(226, 226, 226, 0.5);
+}
+
+.detailValue {
+  margin: 0;
+  font-size: $font-body-m-size;
+  line-height: 24.38px;
+  font-weight: $font-weight-medium;
+  color: #ffffff;
+}
+
+.detailDivider {
+  height: 1px;
+  margin: 16px 0;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.codeCard {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 33px;
+  border-radius: 20px;
+  background: $color-accent;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    0 10px 15px -3px rgba(0, 0, 0, 0.1),
+    0 4px 6px -4px rgba(0, 0, 0, 0.1);
+}
+
+.codePattern {
+  position: absolute;
+  inset: 0;
+  opacity: 0.1;
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 1) 1.6%, transparent 1.6%);
+  background-size: 24px 24px;
+  
+}
+
+.codeLabel {
+  position: relative;
+  margin: 0 0 12px;
+  font-size: $font-caption-size;
+  line-height: $font-caption-line;
+  font-weight: $font-weight-medium;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.codeDigits {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.codePart {
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: $font-weight-semibold;
+  letter-spacing: 5.6px;
+}
+
+.codeDot {
+  width: 12px;
+  height: 12px;
+  border-radius: $radius-pill;
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.bottomBar {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: $layout-width;
+  max-width: 100%;
+  height: 96px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 0 $space-page-x;
+  background: linear-gradient(
+    to top,
+    $color-primary 0%,
+    rgba(27, 21, 77, 0.95) 50%,
+    rgba(27, 21, 77, 0) 100%
+  );
+  z-index: 90;
+}
+
+.confirmBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 448px;
+  height: 60px;
+  margin-top: 0;
+  border: none;
+  border-radius: $radius-pill;
+  background: $color-accent;
+  box-shadow: 0 0 10px rgba(178, 0, 115, 0.4);
+  font-family: inherit;
+  font-size: $font-h2-size;
+  line-height: $font-h2-line;
+  font-weight: $font-weight-semibold;
+  color: #ffffff;
+  
+}
+
+.confirmBtn image,
+.confirmBtn img {
+  width: 21.9px;
+  height: 19.375px;
 }

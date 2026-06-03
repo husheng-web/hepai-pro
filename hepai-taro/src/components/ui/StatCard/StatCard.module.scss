@@ -1,0 +1,111 @@
+@import '../../../styles/tokens.scss';
+@import '../../../styles/wx-image';
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+  padding: 16px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: $radius-card-md;
+  background: $color-surface-glass;
+  box-shadow: $shadow-card;
+  text-align: center;
+}
+
+.bento {
+  align-items: stretch;
+  justify-content: space-between;
+  min-height: 120px;
+  padding: 21px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: $radius-card-lg;
+  background: rgba(255, 255, 255, 0.7);
+  text-align: left;
+}
+
+.bentoHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 8px;
+}
+
+.bentoIconWrap {
+  display: inline-flex;
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.bentoIcon {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+}
+
+.bentoLabel {
+  font-size: $font-caption-size;
+  line-height: $font-caption-line;
+  letter-spacing: 0.6px;
+  color: $color-text-secondary;
+  font-weight: $font-weight-medium;
+}
+
+.bentoFoot {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bentoValue {
+  font-size: $font-h1-size;
+  line-height: $font-h1-line;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.bentoSub {
+  font-size: $font-caption-size;
+  line-height: $font-caption-line;
+  color: rgba(90, 63, 74, 0.8);
+  font-weight: $font-weight-medium;
+}
+
+.interactive {
+  font-family: inherit;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.iconWrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-bottom: 4px;
+}
+
+.value {
+  font-size: $font-h2-size;
+  line-height: $font-h2-line;
+  font-weight: $font-weight-bold;
+  color: $color-accent;
+}
+
+.label {
+  font-size: $font-micro-size;
+  line-height: $font-micro-line;
+  color: $color-text-muted;
+}
+
+.sub {
+  margin-top: 2px;
+  font-size: $font-micro-size;
+  line-height: $font-micro-line;
+  color: $color-text-secondary;
+}

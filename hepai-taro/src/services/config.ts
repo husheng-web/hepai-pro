@@ -1,11 +1,10 @@
-function envBool(value: string | undefined, defaultValue: boolean): boolean {
-  if (value === undefined || value === '') return defaultValue
-  return value !== 'false'
-}
-
+/**
+ * 小程序运行时配置（勿使用 process.env — 微信环境无 Node process）。
+ * 编译期覆盖：在 config/dev.ts、config/prod.ts 的 defineConstants 中扩展。
+ */
 export const apiConfig = {
-  mockMode: envBool(process.env.TARO_APP_MOCK_MODE, true),
-  cloudbaseEnabled: envBool(process.env.TARO_APP_CLOUDBASE_ENABLED, false),
+  mockMode: true,
+  cloudbaseEnabled: false,
   apiBaseUrl: 'http://localhost:3000/api/v1',
   mockFallback: true,
 } as const

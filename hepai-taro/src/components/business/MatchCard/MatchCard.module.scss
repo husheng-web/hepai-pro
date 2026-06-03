@@ -1,18 +1,25 @@
 @import '../../../styles/tokens.scss';
 
 .card {
+  flex: 0 0 82%;
+  width: 82%;
+  max-width: 82%;
+  scroll-snap-align: start;
   padding: $space-card-inner;
   border-radius: $radius-card-lg;
   background: $color-surface-card;
   box-shadow: $shadow-match-card;
+  border: 1px solid $color-border-tint;
 }
 
 .compact {
-  padding: $space-card-gap;
+  width: 260px;
+  padding: 16px;
 }
 
 .row {
   display: flex;
+  align-items: flex-start;
   gap: 12px;
 }
 
@@ -23,33 +30,40 @@
 
 .nameRow {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
 }
 
 .name {
-  font-size: $font-h3-size;
+  margin: 0;
+  font-size: $font-body-l-size;
+  line-height: $font-body-l-line;
   font-weight: $font-weight-semibold;
   color: $color-text-primary;
 }
 
+.meta {
+  margin: 4px 0 0;
+  font-size: $font-caption-size;
+  line-height: $font-caption-line;
+  color: $color-text-muted;
+}
+
 .score {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 4px;
+  flex-shrink: 0;
+  font-size: $font-caption-size;
+  line-height: $font-caption-line;
+  font-weight: $font-weight-bold;
+  color: $color-accent;
 }
 
-.scoreText {
-  font-size: $font-body-s-size;
-  font-weight: $font-weight-semibold;
-  color: $color-accent-bright;
-}
-
-.meta {
-  margin-top: 4px;
-  font-size: $font-body-s-size;
-  color: $color-text-secondary;
+.scoreIcon {
+  width: 14px;
+  height: 14px;
 }
 
 .tags {
@@ -60,14 +74,20 @@
 }
 
 .reason {
-  margin-top: 12px;
-  font-size: $font-body-s-size;
-  line-height: $font-body-s-line;
+  margin: 12px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid $color-border-neutral;
+  font-size: $font-caption-size;
+  line-height: 1.5;
   color: $color-text-muted;
 }
 
 .actions {
   display: flex;
   gap: 8px;
-  margin-top: 16px;
+  margin-top: 14px;
+}
+
+.actions > * {
+  flex: 1;
 }

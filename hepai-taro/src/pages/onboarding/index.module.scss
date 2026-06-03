@@ -1,73 +1,337 @@
 @import '../../styles/tokens.scss';
+@import '../../styles/wx-image';
 
+/* Figma 48:2 — 极简入驻页 */
 .page {
-  padding: $space-page-x;
-  padding-bottom: 100px;
+  background: #fff;
 }
 
-.heading {
-  display: block;
-  font-size: $font-h2-size;
-  font-weight: $font-weight-semibold;
-  color: $color-text-primary;
-}
-
-.sub {
-  display: block;
-  margin-top: 8px;
-  font-size: $font-body-s-size;
-  color: $color-text-secondary;
-}
-
-.section {
-  margin-top: $space-section;
-}
-
-.label {
-  display: block;
-  margin-bottom: 12px;
-  font-size: $font-body-s-size;
-  font-weight: $font-weight-medium;
-  color: $color-text-primary;
-}
-
-.chips {
+.main {
+  padding: 32px 20px 116px;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
   gap: 8px;
 }
 
-.chip {
-  padding: 8px 14px;
-  border-radius: $radius-pill;
-  background: $color-surface-card;
-  border: 1px solid $color-border-neutral;
-  font-size: $font-body-s-size;
-  color: $color-text-secondary;
+.title {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 42px;
+  letter-spacing: -0.68px;
+  color: $color-primary;
 }
 
-.chipActive {
-  border-color: $color-accent;
-  background: $color-accent-tint-5;
+.subtitle {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 24px;
+  color: $color-text-muted;
+}
+
+.formSection {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.basicCard {
+  background: $color-surface-page;
+  border: 1px solid rgba(225, 189, 202, 0.2);
+  border-radius: 12px;
+  padding: 21px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+}
+
+.cardHeading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+  color: $color-primary;
+}
+
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fieldLabel {
+  display: block;
+  flex-shrink: 0;
+  font-size: $font-caption-size;
+  font-weight: 500;
+  line-height: $font-caption-line;
+  letter-spacing: 0.6px;
+  color: $color-text-muted;
+}
+
+.selectWrap {
+  position: relative;
+  width: 100%;
+}
+
+.select {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 50px;
+  box-sizing: border-box;
+  background: #fff;
+  border: 1px solid #e1bdca;
+  border-radius: 8px;
+  padding: 12px 40px 12px 17px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: #1a1c1c;
+}
+
+.select text {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: #1a1c1c;
+}
+
+.chevron {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.levelGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+  min-height: 92px;
+}
+
+.levelPill {
+  background: #fff;
+  border: 1px solid #e1bdca;
+  border-radius: $radius-pill;
+  padding: 9px 17px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: $color-text-muted;
+  white-space: nowrap;
+}
+
+.levelPillActive {
+  border-color: $color-primary;
+  color: $color-primary;
+}
+
+.radarCard {
+  position: relative;
+  background: $color-surface-page;
+  border: 1px solid rgba(178, 0, 115, 0.2);
+  border-radius: 12px;
+  padding: 21px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.04);
+}
+
+.radarGlow {
+  position: absolute;
+  top: -40px;
+  right: -40px;
+  width: 128px;
+  height: 128px;
+  border-radius: $radius-pill;
+  background: rgba(178, 0, 115, 0.1);
+  pointer-events: none;
+}
+
+.tagSection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tagRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.supplyTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #fff;
+  border: 1px solid $color-primary;
+  border-radius: $radius-pill;
+  padding: 7px 13px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: $color-primary;
+}
+
+.demandTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #ffd8ed;
+  border: none;
+  border-radius: $radius-pill;
+  padding: 6px 12px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: #762861;
+}
+
+.customTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px dashed #8d6f7b;
+  border-radius: $radius-pill;
+  padding: 7px 13px;
+  background: transparent;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: $color-text-muted;
+}
+
+.uploadCard {
+  width: 100%;
+  background: $color-surface-page;
+  border: 1px dashed rgba(225, 189, 202, 0.2);
+  border-radius: 12px;
+  padding: 21px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.uploadIconWrap {
+  width: 48px;
+  height: 48px;
+  border-radius: $radius-pill;
+  background: rgba(222, 0, 145, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.uploadTitle {
+  margin: 8px 0 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+  color: $color-primary;
+}
+
+.uploadDesc {
+  margin: 0;
+  font-size: $font-caption-size;
+  font-weight: 500;
+  line-height: $font-caption-line;
+  letter-spacing: 0.6px;
+  color: $color-text-muted;
+}
+
+.aiParseCard {
+  background: $color-surface-page;
+  border: 1px solid rgba(225, 189, 202, 0.2);
+  border-radius: 12px;
+  padding: 21px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.introTextarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 12px 14px;
+  border: 1px solid rgba(225, 189, 202, 0.4);
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: $color-primary;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.aiParseBtn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(178, 1, 115, 0.08);
+  border: 1px solid $color-accent;
+  border-radius: $radius-pill;
+  padding: 14px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
   color: $color-accent;
 }
 
-.textarea {
-  width: 100%;
-  min-height: 120px;
-  padding: 14px;
-  border-radius: $radius-card-sm;
-  border: 1px solid $color-border-neutral;
-  background: $color-surface-card;
-  font-size: $font-body-m-size;
-}
-
-.footer {
+.ctaBar {
   position: fixed;
+  bottom: 0;
   left: 0;
   right: 0;
-  bottom: 0;
-  padding: 16px $space-page-x;
-  @include safe-area-bottom(16px);
-  background: $color-surface-page;
+  padding: 20px;
+  z-index: 90;
+  box-sizing: border-box;
+}
+
+.ctaBtn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: $color-accent;
+  border: none;
+  border-radius: $radius-pill;
+  padding: 16px;
+  box-shadow: $shadow-btn-primary;
+  box-sizing: border-box;
+}
+
+.ctaBtn text {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+  color: #fff;
+}
+
+.ctaArrow {
+  filter: brightness(0) invert(1);
 }
