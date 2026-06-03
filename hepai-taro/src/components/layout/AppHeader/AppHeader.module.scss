@@ -1,0 +1,72 @@
+@import '../../../styles/tokens.scss';
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: $header-height;
+  padding: 0 $space-page-x;
+  padding-top: constant(safe-area-inset-top);
+  padding-top: env(safe-area-inset-top);
+  background: $color-header-bg;
+  border-bottom: 1px solid $color-border-tint;
+}
+
+.headerDark {
+  background: $color-primary;
+  border-bottom-color: rgba(242, 5, 159, 0.2);
+
+  .title {
+    color: #ffffff;
+  }
+}
+
+.side {
+  display: flex;
+  align-items: center;
+  min-width: 36px;
+}
+
+.iconBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+  border-radius: $radius-pill;
+}
+
+.title {
+  font-size: $font-h3-size;
+  line-height: $font-h3-line;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  text-align: center;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bellWrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.dot {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: $radius-pill;
+  background: $color-accent;
+}
+
+.headerDark .dot {
+  background: $color-accent-bright;
+}

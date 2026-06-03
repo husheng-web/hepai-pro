@@ -1,0 +1,23 @@
+@import '../../../styles/tokens.scss';
+
+.page {
+  padding: $space-page-x;
+}
+
+.heading {
+  display: block;
+  margin-bottom: 16px;
+  font-size: $font-h3-size;
+  font-weight: $font-weight-semibold;
+}
+
+.textarea {
+  width: 100%;
+  min-height: 200px;
+  padding: 16px;
+  margin-bottom: $space-section;
+  border-radius: $radius-card-md;
+  border: 1px solid $color-border-neutral;
+  background: $color-surface-card;
+  font-size: $font-body-m-size;
+}

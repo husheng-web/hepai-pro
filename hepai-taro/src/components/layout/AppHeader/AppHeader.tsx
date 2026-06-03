@@ -1,0 +1,75 @@
+import { View, Text } from '@tarojs/components'
+import { assets } from '../../../constants/assets'
+import { navigateBack } from '../../../utils/navigation'
+import { FigmaIcon } from '../../ui/FigmaIcon'
+import styles from './AppHeader.module.scss'
+
+export type AppHeaderVariant = 'default' | 'back' | 'dark'
+
+export interface AppHeaderProps {
+  title?: string
+  variant?: AppHeaderVariant
+  showScan?: boolean
+  showBell?: boolean
+  showBack?: boolean
+  showNotificationDot?: boolean
+  onBack?: () => void
+  onScan?: () => void
+  onBell?: () => void
+  rightSlot?: React.ReactNode
+  leftSlot?: React.ReactNode
+}
+
+export function AppHeader({
+  title = '和拍 Pro',
+  variant = 'default',
+  showScan = true,
+  showBell = true,
+  showBack = false,
+  showNotificationDot = true,
+  onBack,
+  onScan,
+  onBell,
+  rightSlot,
+  leftSlot,
+}: AppHeaderProps) {
+  const isDark = variant === 'dark'
+  const isBack = variant === 'back' || showBack
+
+  const handleBack = () => {
+    if (onBack) onBack()
+    else navigateBack()
+  }
+
+  return (
+    <View className={[styles.header, isDark ? styles.headerDark : ''].filter(Boolean).join(' ')}>
+      <View className={styles.side}>
+        {leftSlot}
+        {!leftSlot && isBack && (
+          <View className={styles.iconBtn} onClick={handleBack}>
+            <FigmaIcon src={assets.icons.back} width={12} height={20} />
+          </View>
+        )}
+        {!leftSlot && !isBack && showScan && (
+          <View className={styles.iconBtn} onClick={onScan}>
+            <FigmaIcon src={assets.icons.scan} size={20} />
+          </View>
+        )}
+      </View>
+
+      <Text className={styles.title}>{title}</Text>
+
+      <View className={styles.side}>
+        {rightSlot}
+        {!rightSlot && showBell && (
+          <View className={styles.iconBtn} onClick={onBell}>
+            <View className={styles.bellWrap}>
+              <FigmaIcon src={assets.icons.bell} width={16} height={20} />
+              {showNotificationDot && !isDark && <View className={styles.dot} />}
+            </View>
+          </View>
+        )}
+      </View>
+    </View>
+  )
+}

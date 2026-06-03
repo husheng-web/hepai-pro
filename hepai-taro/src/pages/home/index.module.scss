@@ -1,0 +1,101 @@
+@import '../../styles/tokens.scss';
+
+.page {
+  padding: $space-page-x;
+}
+
+.greeting {
+  display: block;
+  font-size: $font-h1-size;
+  font-weight: $font-weight-semibold;
+  margin-bottom: $space-section;
+}
+
+.stats {
+  display: flex;
+  gap: 12px;
+  margin-bottom: $space-section;
+}
+
+.stat {
+  flex: 1;
+  padding: 16px;
+  border-radius: $radius-card-md;
+  background: $color-surface-card;
+  box-shadow: $shadow-card;
+}
+
+.statNum {
+  display: block;
+  font-size: $font-h2-size;
+  font-weight: $font-weight-bold;
+  color: $color-accent-bright;
+}
+
+.statLabel {
+  display: block;
+  margin-top: 4px;
+  font-size: $font-caption-size;
+  color: $color-text-secondary;
+}
+
+.banner {
+  padding: 16px;
+  margin-bottom: $space-section;
+  border-radius: $radius-card-md;
+  background: $color-primary;
+}
+
+.bannerTitle {
+  display: block;
+  color: #fff;
+  font-weight: $font-weight-semibold;
+}
+
+.bannerMeta {
+  display: block;
+  margin-top: 4px;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: $font-body-s-size;
+}
+
+.sectionTitle {
+  display: block;
+  margin-bottom: 12px;
+  font-size: $font-h3-size;
+  font-weight: $font-weight-semibold;
+}
+
+.scroll {
+  width: 100%;
+  white-space: nowrap;
+  margin-bottom: $space-section;
+}
+
+.scrollInner {
+  display: inline-flex;
+  gap: 12px;
+  padding-bottom: 8px;
+}
+
+.cardWrap {
+  width: 280px;
+  flex-shrink: 0;
+}
+
+.followItem {
+  padding: 14px;
+  margin-bottom: 8px;
+  border-radius: $radius-card-sm;
+  background: $color-surface-card;
+}
+
+.followTitle {
+  font-weight: $font-weight-semibold;
+}
+
+.followMeta {
+  margin-top: 4px;
+  font-size: $font-body-s-size;
+  color: $color-text-muted;
+}

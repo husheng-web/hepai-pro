@@ -1,0 +1,77 @@
+// Design tokens — from hepai-web/src/styles/tokens.css
+
+$color-primary: #1b154d;
+$color-accent: #b20073;
+$color-accent-bright: #f2059f;
+$color-accent-tag-fill: #903e77;
+$color-text-primary: #1b154d;
+$color-text-secondary: #5a3f4a;
+$color-text-muted: #4b4b4b;
+$color-text-heading-alt: #1a1c1c;
+$color-surface-page: #f9f9f9;
+$color-surface-card: #ffffff;
+$color-surface-glass: rgba(255, 255, 255, 0.7);
+$color-border-tint: rgba(225, 189, 202, 0.3);
+$color-border-neutral: #e2e2e2;
+$color-accent-tint-5: rgba(178, 0, 115, 0.05);
+$color-accent-tint-10: rgba(178, 0, 115, 0.1);
+$color-error: #ba1a1a;
+$color-header-bg: rgba(249, 249, 249, 0.95);
+$color-tabbar-bg: rgba(249, 249, 249, 0.95);
+$color-viewport-bg: #e8e8e8;
+
+$font-display-size: 34px;
+$font-h1-size: 24px;
+$font-h1-line: 32px;
+$font-h2-size: 20px;
+$font-h2-line: 28px;
+$font-h3-size: 18px;
+$font-h3-line: 28px;
+$font-body-l-size: 16px;
+$font-body-l-line: 24px;
+$font-body-m-size: 15px;
+$font-body-m-line: 22px;
+$font-body-s-size: 14px;
+$font-body-s-line: 20px;
+$font-caption-size: 12px;
+$font-caption-line: 16px;
+$font-micro-size: 11px;
+$font-micro-line: 16.5px;
+$font-tabbar-size: 10px;
+$font-tabbar-line: 15px;
+
+$font-weight-regular: 400;
+$font-weight-medium: 500;
+$font-weight-semibold: 600;
+$font-weight-bold: 700;
+
+$radius-pill: 9999px;
+$radius-card-lg: 24px;
+$radius-card-md: 16px;
+$radius-card-sm: 12px;
+$radius-chip: 8px;
+$radius-tabbar-top: 40px;
+
+$shadow-tabbar: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+$shadow-card: 0 1px 2px rgba(0, 0, 0, 0.05);
+$shadow-card-accent: 0 0 20px rgba(178, 0, 115, 0.08);
+$shadow-btn-primary: 0 4px 7px rgba(242, 5, 159, 0.39);
+$shadow-btn-login: 0 8px 20px -6px rgba(242, 5, 159, 0.5);
+$shadow-match-card: 0 12px 40px rgba(0, 0, 0, 0.06);
+$shadow-radar: 0 0 40px rgba(242, 5, 159, 0.5);
+
+$space-page-x: 20px;
+$space-page-x-alt: 16px;
+$space-section: 24px;
+$space-card-inner: 21px;
+$space-card-gap: 16px;
+$space-list-gap: 12px;
+
+$layout-width: 390px;
+$header-height: 56px;
+$tabbar-height: 80px;
+
+@mixin safe-area-bottom($extra: 0px) {
+  padding-bottom: calc(#{$extra} + constant(safe-area-inset-bottom));
+  padding-bottom: calc(#{$extra} + env(safe-area-inset-bottom));
+}

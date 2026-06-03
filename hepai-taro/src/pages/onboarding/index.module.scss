@@ -1,0 +1,73 @@
+@import '../../styles/tokens.scss';
+
+.page {
+  padding: $space-page-x;
+  padding-bottom: 100px;
+}
+
+.heading {
+  display: block;
+  font-size: $font-h2-size;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.sub {
+  display: block;
+  margin-top: 8px;
+  font-size: $font-body-s-size;
+  color: $color-text-secondary;
+}
+
+.section {
+  margin-top: $space-section;
+}
+
+.label {
+  display: block;
+  margin-bottom: 12px;
+  font-size: $font-body-s-size;
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  padding: 8px 14px;
+  border-radius: $radius-pill;
+  background: $color-surface-card;
+  border: 1px solid $color-border-neutral;
+  font-size: $font-body-s-size;
+  color: $color-text-secondary;
+}
+
+.chipActive {
+  border-color: $color-accent;
+  background: $color-accent-tint-5;
+  color: $color-accent;
+}
+
+.textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 14px;
+  border-radius: $radius-card-sm;
+  border: 1px solid $color-border-neutral;
+  background: $color-surface-card;
+  font-size: $font-body-m-size;
+}
+
+.footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 16px $space-page-x;
+  @include safe-area-bottom(16px);
+  background: $color-surface-page;
+}

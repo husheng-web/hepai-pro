@@ -1,0 +1,66 @@
+@import '../../../styles/tokens.scss';
+
+.page {
+  padding: $space-page-x;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: $space-section;
+}
+
+.name {
+  font-size: $font-h1-size;
+  font-weight: $font-weight-semibold;
+}
+
+.meta {
+  font-size: $font-body-m-size;
+  color: $color-text-secondary;
+}
+
+.status {
+  font-size: $font-body-s-size;
+  color: $color-accent;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: $space-section;
+}
+
+.memoBlock {
+  padding: 16px;
+  margin-bottom: 12px;
+  border-radius: $radius-card-md;
+  background: $color-surface-card;
+}
+
+.memoTitle {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: $font-weight-semibold;
+}
+
+.memo {
+  font-size: $font-body-m-size;
+  color: $color-text-secondary;
+}
+
+.action {
+  padding: 16px;
+  border-radius: $radius-card-md;
+  background: $color-accent-tint-5;
+}
+
+.actionLabel {
+  display: block;
+  margin-bottom: 4px;
+  font-size: $font-caption-size;
+  color: $color-accent;
+}

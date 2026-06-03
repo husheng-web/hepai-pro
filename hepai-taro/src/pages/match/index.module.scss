@@ -1,0 +1,25 @@
+@import '../../styles/tokens.scss';
+
+.page {
+  padding: $space-page-x;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+  margin-top: $space-section;
+}
+
+.empty {
+  padding: 48px $space-page-x;
+  text-align: center;
+  color: $color-text-muted;
+}
+
+.counter {
+  display: block;
+  margin-top: 16px;
+  text-align: center;
+  font-size: $font-caption-size;
+  color: $color-text-muted;
+}

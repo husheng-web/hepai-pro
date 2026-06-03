@@ -1,0 +1,42 @@
+@import '../../styles/tokens.scss';
+
+.page {
+  padding: $space-page-x;
+}
+
+.heading {
+  display: block;
+  margin-bottom: $space-section;
+  font-size: $font-h2-size;
+  font-weight: $font-weight-semibold;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: $space-section;
+  margin-bottom: $space-section;
+  border-radius: $radius-card-lg;
+  background: $color-surface-card;
+  box-shadow: $shadow-card;
+}
+
+.name {
+  font-size: $font-h2-size;
+  font-weight: $font-weight-semibold;
+}
+
+.meta {
+  font-size: $font-body-s-size;
+  color: $color-text-secondary;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 8px;
+}

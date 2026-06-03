@@ -1,0 +1,60 @@
+@import '../../../styles/tokens.scss';
+
+.tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 200;
+  padding-bottom: constant(safe-area-inset-bottom);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.shadow {
+  position: absolute;
+  inset: 0;
+  border-radius: $radius-tabbar-top $radius-tabbar-top 0 0;
+  background: $color-tabbar-bg;
+  box-shadow: $shadow-tabbar;
+  border-top: 1px solid $color-border-tint;
+}
+
+.list {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  height: $tabbar-height;
+  padding: 8px $space-page-x-alt 12px;
+}
+
+.item {
+  flex: 1;
+}
+
+.link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 100%;
+}
+
+.linkActive .label {
+  color: $color-accent-bright;
+  font-weight: $font-weight-semibold;
+}
+
+.iconWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+}
+
+.label {
+  font-size: $font-tabbar-size;
+  line-height: $font-tabbar-line;
+  color: $color-text-muted;
+  font-weight: $font-weight-medium;
+}
