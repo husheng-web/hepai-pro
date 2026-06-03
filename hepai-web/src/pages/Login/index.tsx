@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { DEMO_TOAST } from '../../constants/demoCopy'
 import { assets } from '../../constants/assets'
 import { PageShell } from '../../components/layout/PageShell'
 import { useToast } from '../../components/ui/Toast'
@@ -18,7 +19,7 @@ export default function LoginPage() {
       toast.show(res.error ?? '登录失败，请稍后重试')
       return
     }
-    if (res.message?.includes('本地演示')) {
+    if (res.message === DEMO_TOAST.demoLoginMode) {
       toast.show(res.message)
     }
     navigate('/onboarding')

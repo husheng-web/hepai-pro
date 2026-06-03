@@ -12,6 +12,11 @@ import { getCurrentActivity } from '../../store/selectors'
 import styles from './Onboarding.module.css'
 
 const LEVELS = ['初级/执行', '中级/骨干', '高级/管理', '高管/创始人'] as const
+const INDUSTRY_OPTIONS = [
+  { value: 'ai', label: '人工智能 / SaaS' },
+  { value: 'design', label: '设计 / 创意' },
+  { value: 'finance', label: '金融 / 投资' },
+] as const
 const SUPPLY_TAGS = ['设计咨询', 'AI 技术落地'] as const
 const DEMAND_TAGS = ['合伙人', '投资机会'] as const
 
@@ -20,6 +25,7 @@ export default function OnboardingPage() {
   const toast = useToast()
   const state = useAppStore()
   const { completeOnboarding, parseProfile, setProfileDraft } = useAppActions()
+  const [industry, setIndustry] = useState<string>(INDUSTRY_OPTIONS[0].value)
   const [level, setLevel] = useState<string>('中级/骨干')
   const [supply, setSupply] = useState<string[]>([...SUPPLY_TAGS])
   const [demand, setDemand] = useState<string[]>([...DEMAND_TAGS])
@@ -30,7 +36,9 @@ export default function OnboardingPage() {
   const showUploadToast = () => toast.show(DEMO_TOAST.uploadResume)
 
   const handleComplete = async () => {
-    const res = await completeOnboarding({ supply, demand, title: level })
+    const industryLabel =
+      INDUSTRY_OPTIONS.find((o) => o.value === industry)?.label ?? INDUSTRY_OPTIONS[0].label
+    const res = await completeOnboarding({ supply, demand, title: level, industry: industryLabel })
     if (!res.success) return
     navigate('/onboarding/confirm')
   }
@@ -133,13 +141,16 @@ export default function OnboardingPage() {
             <div className={styles.fieldGroup}>
               <label className={styles.fieldLabel}>行业领域</label>
               <div className={styles.selectWrap}>
-                <select className={styles.select} defaultValue="">
-                  <option value="" disabled>
-                    选择您的主要行业
-                  </option>
-                  <option value="ai">人工智能 / SaaS</option>
-                  <option value="design">设计 / 创意</option>
-                  <option value="finance">金融 / 投资</option>
+                <select
+                  className={styles.select}
+                  value={industry}
+                  onChange={(e) => setIndustry(e.target.value)}
+                >
+                  {INDUSTRY_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
                 </select>
                 <img src={assets.onboarding.chevronDown} alt="" className={styles.chevron} />
               </div>

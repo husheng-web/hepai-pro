@@ -1,0 +1,22 @@
+{
+  "version": "2.0",
+  "envId": "REPLACE_WITH_YOUR_ENV_ID",
+  "region": "ap-shanghai",
+  "framework": {
+    "name": "hepai-web",
+    "plugins": {
+      "client": {
+        "use": "@cloudbase/framework-plugin-website",
+        "inputs": {
+          "buildCommand": "npm run build",
+          "outputPath": "dist",
+          "cloudPath": "/"
+        }
+      }
+    }
+  },
+  "staticHosting": {
+    "publicPath": "dist",
+    "ignore": [".git", "node_modules", "src", "server", "backend"]
+  }
+}

@@ -110,6 +110,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         ...(p?.name ? { name: p.name } : {}),
         ...(p?.company ? { company: p.company } : {}),
         ...(p?.title ? { title: p.title } : {}),
+        ...(p?.industry ? { industry: p.industry } : {}),
         ...(p?.supply ? { supply: p.supply } : {}),
         ...(p?.demand ? { demand: p.demand } : {}),
       }

@@ -8,6 +8,7 @@ export const DEMO_TOAST = {
   help: '帮助中心将在产品化阶段接入。',
   logout: '演示版不清除本地状态。',
   resetDemo: '演示数据已重置，请从登录开始演示。',
+  demoLoginMode: '演示模式已开启，可体验完整流程',
   mapNav: '演示版暂不接入地图导航，请根据会合点提示寻找对方。',
   onlineMessage: '演示版暂不支持线上留言。',
   sendMaterial: '演示版暂不支持发送资料。',

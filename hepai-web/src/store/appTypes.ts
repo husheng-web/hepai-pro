@@ -59,6 +59,7 @@ export interface OnboardingPayload {
   name?: string
   company?: string
   title?: string
+  industry?: string
   supply?: string[]
   demand?: string[]
 }

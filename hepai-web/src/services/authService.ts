@@ -7,6 +7,7 @@ import { getCurrentActivity } from '../store/selectors'
 import { resetToSeed } from '../store/persistence'
 import { clearAuthToken, setAuthToken } from './httpClient'
 import { apiConfig } from './config'
+import { DEMO_TOAST } from '../constants/demoCopy'
 import { mockAdapter } from './mockAdapter'
 import { fail, ok } from './request'
 import {
@@ -43,7 +44,7 @@ export function createAuthService(deps: ServiceDepsWithRefresh) {
 
       // HTTP 写操作失败时：若开启 mockFallback，回退本地登录（仅 dev 未启 stub :3000 时）
       if (!res.success && !apiConfig.mockMode && apiConfig.mockFallback) {
-        return ok(mockLogin(), '业务 API 不可用，已使用本地演示登录')
+        return ok(mockLogin(), DEMO_TOAST.demoLoginMode)
       }
 
       return res
@@ -65,7 +66,7 @@ export function createAuthService(deps: ServiceDepsWithRefresh) {
             body: { inviteCode },
             token: true,
           },
-          allowMockFallback: false,
+          allowMockFallback: true,
         },
       )
     },
@@ -84,7 +85,7 @@ export function createAuthService(deps: ServiceDepsWithRefresh) {
             body: payload ?? {},
             token: true,
           },
-          allowMockFallback: false,
+          allowMockFallback: true,
         },
       )
     },
@@ -103,7 +104,7 @@ export function createAuthService(deps: ServiceDepsWithRefresh) {
             body: payload ?? {},
             token: true,
           },
-          allowMockFallback: false,
+          allowMockFallback: true,
         },
       )
     },
