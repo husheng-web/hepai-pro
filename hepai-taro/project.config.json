@@ -1,6 +1,6 @@
 {
   "miniprogramRoot": "dist/",
-  "cloudfunctionRoot": "miniprogram/cloudfunctions/",
+  "cloudfunctionRoot": "../miniprogram/cloudfunctions/",
   "setting": {
     "urlCheck": true,
     "es6": false,

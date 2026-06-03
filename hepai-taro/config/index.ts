@@ -20,6 +20,8 @@ const config = {
     /** 编译期注入；运行时代码请读 services/config.ts，勿用 process.env */
     TARO_APP_MOCK_MODE: 'true',
     TARO_APP_CLOUDBASE_ENABLED: 'false',
+    TARO_APP_CLOUDBASE_ENV_ID: '""',
+    TARO_APP_MOCK_FALLBACK: 'true',
   },
   copy: {
     patterns: [{ from: 'src/assets/figma', to: 'dist/assets/figma' }],

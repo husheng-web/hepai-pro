@@ -1,10 +1,12 @@
 import type {
+  AuthState,
   OnboardingPayload,
   ProfileConfirmPayload,
   ProfileUpdatePayload,
 } from '../store/appTypes'
 import { getCurrentActivity } from '../store/selectors'
 import { resetToSeed } from '../store/persistence'
+import { getWxLoginCode } from '../utils/wechatLogin'
 import { clearAuthToken, setAuthToken } from './httpClient'
 import { apiConfig } from './config'
 import { DEMO_TOAST } from '../constants/demoCopy'
@@ -18,6 +20,13 @@ import {
 } from './serverSync'
 import type { ApiResponse } from './types'
 
+type CloudLoginData = {
+  user?: unknown
+  auth?: Partial<AuthState>
+  token?: string
+  loggedIn?: boolean
+}
+
 export function createAuthService(deps: ServiceDepsWithRefresh) {
   const { getState, dispatch } = deps
 
@@ -28,26 +37,43 @@ export function createAuthService(deps: ServiceDepsWithRefresh) {
         return { loggedIn: true as const }
       }
 
+      const wxCode = await getWxLoginCode()
+
       const res = await mockAdapter(mockLogin, undefined, {
         http: {
           method: 'POST',
           path: '/auth/wechat-login',
-          body: { code: 'mock_wx_code' },
+          body: { code: wxCode ?? 'mock_wx_code' },
           token: false,
         },
-        allowMockFallback: false,
+        allowMockFallback: true,
         onHttpSuccess: (data) => {
-          const d = data as { token?: string }
+          const d = data as CloudLoginData
           if (d?.token) setAuthToken(d.token)
+          if (d?.user) {
+            dispatch({ type: 'SYNC_FROM_SERVER', payload: mapAuthMe(d) })
+          } else if (d?.auth) {
+            dispatch({
+              type: 'SYNC_FROM_SERVER',
+              payload: { auth: { ...d.auth, loggedIn: true } },
+            })
+          }
         },
       })
 
-      // HTTP 写操作失败时：若开启 mockFallback，回退本地登录（仅 dev 未启 stub :3000 时）
-      if (!res.success && !apiConfig.mockMode && apiConfig.mockFallback) {
+      if (res.success) {
+        const d = res.data as CloudLoginData | { loggedIn: true }
+        if (d && 'loggedIn' in d && d.loggedIn === true) {
+          return res as ApiResponse<{ loggedIn: true }>
+        }
+        return ok({ loggedIn: true as const }, res.message)
+      }
+
+      if (!apiConfig.mockMode && apiConfig.mockFallback) {
         return ok(mockLogin(), DEMO_TOAST.demoLoginMode)
       }
 
-      return res
+      return fail(null as { loggedIn: true }, res.error ?? '登录失败，请稍后重试')
     },
 
     async joinActivity(inviteCode: string) {
