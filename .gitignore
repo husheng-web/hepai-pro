@@ -10,3 +10,5 @@ hepai-web/node_modules/
 hepai-web/dist/
 hepai-web/.env.local
 miniprogram/cloudfunctions/**/node_modules/
+
+miniprogram/miniprogram/project.private.config.json
