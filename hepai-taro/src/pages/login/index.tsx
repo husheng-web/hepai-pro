@@ -8,8 +8,6 @@ import { assets } from '../../constants/assets'
 import { PageShell } from '../../components/layout/PageShell'
 import { useAppActions } from '../../hooks/useAppActions'
 import { showToast } from '../../utils/toast'
-import { authDebugLog } from '../../utils/authDebug'
-import { apiConfig } from '../../services/config'
 import { redirectTo, tabPath } from '../../utils/navigation'
 import styles from './index.module.scss'
 
@@ -22,8 +20,6 @@ export default function LoginPage() {
   })
 
   const enterApp = async () => {
-    authDebugLog('[auth debug] login clicked')
-    authDebugLog('[auth debug] apiConfig', { ...apiConfig })
     const res = await login()
     if (!res.success) {
       showToast(res.error ?? '登录失败，请稍后重试')

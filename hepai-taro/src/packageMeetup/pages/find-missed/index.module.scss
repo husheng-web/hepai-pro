@@ -1,0 +1,42 @@
+@import '../../../styles/tokens.scss';
+
+.page {
+  padding: 24px $space-page-x 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  color: #ffffff;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.btnPrimary,
+.btnSecondary,
+.btnGhost {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 12px 20px;
+  border-radius: $radius-pill;
+  font-size: $font-body-m-size;
+  font-weight: $font-weight-semibold;
+}
+
+.btnPrimary {
+  background: $color-accent;
+  color: #ffffff;
+}
+
+.btnSecondary {
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+}
+
+.btnGhost {
+  color: rgba(255, 255, 255, 0.7);
+}

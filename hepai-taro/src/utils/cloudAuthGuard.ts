@@ -1,6 +1,5 @@
 import Taro, { useDidShow } from '@tarojs/taro'
 import type { Dispatch } from 'react'
-import { authDebugLog } from './authDebug'
 import {
   clearCloudLoginSession,
   hasCloudLoginSession,
@@ -47,7 +46,7 @@ export async function handleCloudUnauthorized(
   dispatch: Dispatch<AppAction>,
   state: AppState,
 ): Promise<void> {
-  authDebugLog('[auth debug] unauthorized -> clear local auth and redirect login')
+  console.warn('[cloud auth] unauthorized, clearing session and redirecting to login')
   clearLocalAuthForCloud(dispatch, state)
   await redirectToLoginPage()
 }

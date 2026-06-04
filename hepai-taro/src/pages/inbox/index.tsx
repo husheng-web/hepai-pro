@@ -5,7 +5,7 @@ import { EmptyState } from '../../components/ui/EmptyState'
 import { FigmaIcon } from '../../components/ui/FigmaIcon'
 import { SimpleSheet } from '../../components/ui/SimpleSheet/SimpleSheet'
 import { assets } from '../../constants/assets'
-import { MEETUP_STATUS } from '../../constants/status'
+import { canEnterFinding, MEETUP_STATUS } from '../../constants/status'
 import { useAppActions } from '../../hooks/useAppActions'
 import { useAppStore } from '../../store/appStore'
 import { INBOX_UI_SESSION_KEY } from '../../store/persistence'
@@ -109,6 +109,11 @@ export default function InboxPage() {
   }
 
   const openFindMode = (meetupId: string) => {
+    const m = getMeetupsInbox(state).find((x) => x.id === meetupId)
+    if (!m || !canEnterFinding(m.status)) {
+      showToast('当前约见状态无法进入找人模式')
+      return
+    }
     navigateTo(`/packageMeetup/pages/find-mode/index?id=${meetupId}`)
   }
 

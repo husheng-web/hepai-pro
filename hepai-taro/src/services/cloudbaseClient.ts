@@ -1,5 +1,4 @@
 import Taro from '@tarojs/taro'
-import { authDebugLog } from '../utils/authDebug'
 import { canUseWxCloud } from '../utils/wxCloud'
 import { clearAuthToken } from './httpClient'
 import type { ApiResponse } from './types'
@@ -37,19 +36,6 @@ export function hasWxCloud(): boolean {
   return getCloudApi() != null
 }
 
-export function getWxCloudApiDebugInfo(): {
-  hasWxGlobal: boolean
-  hasWxCloudCall: boolean
-  hasTaroCloudCall: boolean
-} {
-  const wxApi = typeof wx !== 'undefined' ? wx : undefined
-  return {
-    hasWxGlobal: !!wxApi,
-    hasWxCloudCall: typeof wxApi?.cloud?.callFunction === 'function',
-    hasTaroCloudCall: typeof Taro.cloud?.callFunction === 'function',
-  }
-}
-
 function parseCloudResult<T>(raw: unknown): ApiResponse<T> {
   if (raw == null || typeof raw !== 'object') {
     throw new CloudBaseError('云函数返回格式无效')
@@ -73,11 +59,8 @@ export async function callCloudFunction<T>(
   action: string,
   payload?: unknown,
 ): Promise<ApiResponse<T>> {
-  authDebugLog('[cloud debug] callFunction name/action/payload', { name, action, payload })
-
   const cloud = getCloudApi()
   if (!cloud) {
-    authDebugLog('[cloud debug] getCloudApi null', getWxCloudApiDebugInfo())
     throw new CloudBaseError('当前环境不支持 wx.cloud', 'SERVICE_UNAVAILABLE')
   }
 
@@ -86,10 +69,8 @@ export async function callCloudFunction<T>(
       name,
       data: { action, payload },
     })
-    authDebugLog('[cloud debug] callFunction result', callResult?.result)
     return parseCloudResult<T>(callResult.result)
   } catch (e) {
-    authDebugLog('[cloud debug] callFunction error', e)
     if (e instanceof CloudBaseError) throw e
     const msg = e instanceof Error ? e.message : '云函数调用失败'
     throw new CloudBaseError(msg, 'SERVICE_UNAVAILABLE')

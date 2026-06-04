@@ -237,11 +237,14 @@ export function getHomeStats(state: AppState) {
       (f) => f.status === FOLLOWUP_STATUS.TODO || f.status === FOLLOWUP_STATUS.PROGRESSING,
     ).length + pendingMeetups
 
+  const quotaTotal = Number.isFinite(state.quota.total) ? state.quota.total : 0
+  const quotaUsed = Number.isFinite(state.quota.used) ? state.quota.used : 0
+
   return {
     recommendations: getRecommendations(state).length,
-    quotaRemaining: Math.max(0, state.quota.total - state.quota.used),
-    quotaTotal: state.quota.total,
-    quotaUsed: state.quota.used,
+    quotaRemaining: Math.max(0, quotaTotal - quotaUsed),
+    quotaTotal,
+    quotaUsed,
     pendingMeetups,
     acceptedMeetups,
     followPending,

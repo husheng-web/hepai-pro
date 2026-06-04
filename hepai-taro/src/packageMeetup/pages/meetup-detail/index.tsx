@@ -6,6 +6,7 @@ import { EmptyState } from '../../../components/ui/EmptyState'
 import { FigmaIcon } from '../../../components/ui/FigmaIcon'
 import { SimpleSheet } from '../../../components/ui/SimpleSheet/SimpleSheet'
 import { assets } from '../../../constants/assets'
+import { canEnterFinding } from '../../../constants/status'
 import { useAppActions } from '../../../hooks/useAppActions'
 import { useAppStore } from '../../../store/appStore'
 import { getMeetupById } from '../../../store/selectors'
@@ -67,6 +68,15 @@ export default function MeetupDetailPage() {
     setManageOpen(false)
   }
 
+  const handleEnterFindMode = () => {
+    if (!meetup) return
+    if (!canEnterFinding(meetup.status)) {
+      showToast('当前约见状态无法进入找人模式')
+      return
+    }
+    navigateTo(`/packageMeetup/pages/find-mode/index?id=${id}`)
+  }
+
   const handleSetOpeningTopic = async (topic: string) => {
     const res = await setOpeningTopic(id, topic)
     if (!res.success) {
@@ -125,7 +135,7 @@ export default function MeetupDetailPage() {
             </View>
             <View className={styles.profileInfo}>
               <View className={styles.profileTop}>
-                <Text className={styles.profileName}>{meetup.targetName}</Text>
+                <Text className={styles.profileName}>{safeText(meetup.targetName, '对方')}</Text>
                 {peer ? (
                   <Text className={styles.matchBadge}>{formatMatchScore(peer.matchScore)} Match</Text>
                 ) : null}
@@ -166,7 +176,7 @@ export default function MeetupDetailPage() {
             </View>
             <View>
               <Text className={styles.infoLabel}>LOCATION</Text>
-              <Text className={styles.locationValue}>{meetup.point}</Text>
+              <Text className={styles.locationValue}>{safeText(meetup.point, '会合点待确认')}</Text>
               <View className={styles.walkRow}>
                 <FigmaIcon src={assets.meetupDetail.iconWalk} width={12} height={14} className={styles.walkIcon} />
                 <Text>预计步行 3 分钟</Text>
@@ -228,10 +238,7 @@ export default function MeetupDetailPage() {
           <FigmaIcon src={assets.meetupDetail.iconMessage} width={20} height={20} />
           <Text>管理约见</Text>
         </View>
-        <View
-          className={styles.findBtn}
-          onClick={() => navigateTo(`/packageMeetup/pages/find-mode/index?id=${id}`)}
-        >
+        <View className={styles.findBtn} onClick={handleEnterFindMode}>
           <FigmaIcon src={assets.meetupDetail.iconRadar} width={20} height={20} />
           <Text>进入找人模式</Text>
         </View>

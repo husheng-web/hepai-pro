@@ -25,28 +25,39 @@ export default function MemoPage() {
   const [actions, setActions] = useState<string[]>(['发送 Deck'])
   const [followUpAt, setFollowUpAt] = useState(() => formatTodayIsoDate())
   const [note, setNote] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
   const handleSubmit = async () => {
-    if (!intent || !note.trim()) {
-      showToast('请填写意向评级和备注')
+    if (submitting) return
+    if (!intent) {
+      showToast('请选择意向评级')
+      return
+    }
+    if (!note.trim()) {
+      showToast('请填写一句话备注')
       return
     }
     if (!followUpAt) {
       showToast('请选择下次跟进时间')
       return
     }
-    const res = await saveMemo(id, {
-      intent,
-      actions,
-      followUpAt,
-      note: note.trim(),
-    })
-    if (!res.success) {
-      showToast(res.error ?? '保存失败')
-      return
+    setSubmitting(true)
+    try {
+      const res = await saveMemo(id, {
+        intent,
+        actions,
+        followUpAt,
+        note: note.trim(),
+      })
+      if (!res.success) {
+        showToast(res.error ?? '保存失败')
+        return
+      }
+      showToast('备忘已保存')
+      switchTab('/pages/crm/index')
+    } finally {
+      setSubmitting(false)
     }
-    showToast('备忘已保存')
-    switchTab('/pages/crm/index')
   }
 
   if (!meetup) {
@@ -156,7 +167,7 @@ export default function MemoPage() {
 
           <View className={styles.submitBtn} onClick={() => void handleSubmit()}>
             <Image src={assets.memo.iconSave} mode="aspectFit" />
-            <Text>保存并生成任务</Text>
+            <Text>{submitting ? '保存中…' : '保存并生成任务'}</Text>
           </View>
         </View>
       </View>

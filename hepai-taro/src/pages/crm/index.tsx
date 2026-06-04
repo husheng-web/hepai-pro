@@ -296,14 +296,18 @@ export default function CrmPage() {
               </View>
             </View>
             <View className={styles.taskStack}>
-              {progressCards.map((card) => (
-                <CrmTaskCard
-                  key={card.id}
-                  variant="progress"
-                  data={card}
-                  onClick={() => openContact(card.userId)}
-                />
-              ))}
+              {progressCards.length === 0 ? (
+                <EmptyState title="暂无推进中的合作" description="碰面并添加备忘后，人脉会出现在这里" />
+              ) : (
+                progressCards.map((card) => (
+                  <CrmTaskCard
+                    key={card.id}
+                    variant="progress"
+                    data={card}
+                    onClick={() => openContact(card.userId)}
+                  />
+                ))
+              )}
             </View>
           </View>
         )}
@@ -317,14 +321,18 @@ export default function CrmPage() {
               </View>
             </View>
             <View className={styles.taskStack}>
-              {closedCards.map((card) => (
-                <CrmTaskCard
-                  key={card.id}
-                  variant="closed"
-                  data={card}
-                  onClick={() => openContact(card.userId)}
-                />
-              ))}
+              {closedCards.length === 0 ? (
+                <EmptyState title="暂无已成交记录" description="标记成交后，合作伙伴会汇总在此" />
+              ) : (
+                closedCards.map((card) => (
+                  <CrmTaskCard
+                    key={card.id}
+                    variant="closed"
+                    data={card}
+                    onClick={() => openContact(card.userId)}
+                  />
+                ))
+              )}
             </View>
           </View>
         )}
@@ -338,16 +346,20 @@ export default function CrmPage() {
               </View>
             </View>
             <View className={styles.taskStack}>
-              {noneCards.map((card) => (
-                <CrmTaskCard
-                  key={card.id}
-                  variant="none"
-                  data={card}
-                  onClick={() => openContact(card.userId)}
-                  onRemind={() => void handleNoneRemind(card.id)}
-                  onReactivate={() => void handleNoneReactivate(card.id)}
-                />
-              ))}
+              {noneCards.length === 0 ? (
+                <EmptyState title="暂无标记为暂无需求的人脉" description="可在联系人详情中标记暂无需求" />
+              ) : (
+                noneCards.map((card) => (
+                  <CrmTaskCard
+                    key={card.id}
+                    variant="none"
+                    data={card}
+                    onClick={() => openContact(card.userId)}
+                    onRemind={() => void handleNoneRemind(card.id)}
+                    onReactivate={() => void handleNoneReactivate(card.id)}
+                  />
+                ))
+              )}
             </View>
             <Text className={styles.noneFooter}>
               这些人脉仍保留在您的 CRM 中，合适时机可重新激活。

@@ -29,6 +29,10 @@ export function createCrmService(deps: ServiceDepsWithRefresh) {
     options?: RequestOptions,
     refresh?: { kind: 'memo' | 'crmMark' },
   ) => {
+    const writeOptions: RequestOptions = {
+      ...options,
+      allowMockFallback: false,
+    }
     const res = await mockAdapter(
       () => {
         try {
@@ -38,7 +42,7 @@ export function createCrmService(deps: ServiceDepsWithRefresh) {
         }
       },
       undefined,
-      options,
+      writeOptions,
     )
     if (res.success && refresh) await afterWriteRefresh(deps, refresh.kind)
     return res

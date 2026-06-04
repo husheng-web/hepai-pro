@@ -4,7 +4,6 @@ import { getAuthToken } from '../services/httpClient'
 import { hasWxCloud } from '../services/cloudbaseClient'
 import { useAppActions } from './useAppActions'
 import { useAppStoreApi } from '../store/appStore'
-import { authDebugLog } from '../utils/authDebug'
 import {
   handleCloudUnauthorized,
   isAuthUnauthorizedResponse,
@@ -61,15 +60,13 @@ export function AuthBoot() {
     if (!isCloudAuthMode() || !hasWxCloud()) return
 
     void (async () => {
-      authDebugLog('[auth debug] cloud boot -> getCurrentUser')
       const res = await getCurrentUser({ syncToStore: true })
       if (res.success) {
         markCloudLoginSession()
-        authDebugLog('[auth debug] cloud boot getCurrentUser ok')
         try {
           await hydrateApp()
         } catch (e) {
-          authDebugLog('[auth debug] cloud boot hydrateApp failed (mockFallback may apply)', e)
+          console.warn('[cloud error] hydrateApp failed after boot', e)
         }
         return
       }

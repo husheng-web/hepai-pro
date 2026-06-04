@@ -1,6 +1,5 @@
 import Taro from '@tarojs/taro'
 import { apiConfig } from '../services/config'
-import { authDebugLog } from './authDebug'
 
 /** mockMode=true 时跳过 CloudBase；mockMode=false 且 cloudbaseEnabled 才启用 */
 export function shouldUseCloudBase(): boolean {
@@ -28,12 +27,10 @@ export function safeInitWxCloud(): void {
     const envId = apiConfig.cloudbaseEnvId?.trim()
     if (envId) {
       wxApi.cloud.init({ env: envId, traceUser: true })
-      authDebugLog('[auth debug] wx.cloud.init ok', { env: envId })
     } else {
       wxApi.cloud.init({ traceUser: true })
-      authDebugLog('[auth debug] wx.cloud.init ok', { env: '(default)' })
     }
   } catch (e) {
-    authDebugLog('[auth debug] wx.cloud.init failed', e)
+    console.warn('[cloud error] wx.cloud.init failed', e)
   }
 }

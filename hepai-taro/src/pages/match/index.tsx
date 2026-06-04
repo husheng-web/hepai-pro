@@ -1,6 +1,7 @@
 import { View, Text, Image } from '@tarojs/components'
 import { useMemo, useState } from 'react'
 import { PageShell } from '../../components/layout/PageShell'
+import { EmptyState } from '../../components/ui/EmptyState'
 import { SimpleSheet } from '../../components/ui/SimpleSheet/SimpleSheet'
 import { FigmaIcon } from '../../components/ui/FigmaIcon'
 import { assets } from '../../constants/assets'
@@ -17,6 +18,7 @@ import {
   MATCH_FILTER_OPTIONS,
   type MatchFilterKey,
 } from '../../utils/matchFilters'
+import { safeText } from '../../utils/safeDisplay'
 import { showToast } from '../../utils/toast'
 import { navigateTo } from '../../utils/navigation'
 import styles from './index.module.scss'
@@ -112,7 +114,10 @@ export default function MatchPage() {
         }}
       >
         <View className={styles.main}>
-          <Text>{matchFilter !== 'none' ? '当前筛选下暂无推荐' : '暂无推荐'}</Text>
+          <EmptyState
+            title={matchFilter !== 'none' ? '当前筛选下暂无推荐' : '暂无推荐'}
+            description="可清除筛选，或稍后再来查看新的人脉"
+          />
         </View>
         {filterSheet}
       </PageShell>
@@ -153,15 +158,15 @@ export default function MatchPage() {
           <View className={styles.topAccent} />
           <View className={styles.cardHead}>
             <View className={styles.avatarRing}>
-              <Image src={user.avatar ?? ''} mode="aspectFill" />
+              <Image src={user.avatar || assets.avatars.aliceChen} mode="aspectFill" />
             </View>
             <View className={styles.cardInfo}>
               <Text className={styles.cardName}>
-                {user.name}
+                {safeText(user.name, '参会嘉宾')}
                 {user.nameEn ? ` (${user.nameEn})` : ''}
               </Text>
               <Text className={styles.cardMeta}>
-                {user.title} @ {user.company}
+                {safeText(user.title, '职位待完善')} @ {safeText(user.company, '公司待完善')}
               </Text>
             </View>
           </View>
@@ -182,7 +187,7 @@ export default function MatchPage() {
                 <Text>{reasonLoading ? '生成中…' : 'AI 优化理由'}</Text>
               </View>
             </View>
-            <Text className={styles.reasonText}>{displayReason}</Text>
+            <Text className={styles.reasonText}>{safeText(displayReason, '基于活动场景与供需标签的匹配推荐')}</Text>
             {aiReason && aiReason.commonTopics.length > 0 && (
               <View className={styles.reasonTopics}>
                 {aiReason.commonTopics.map((t) => (
@@ -199,7 +204,7 @@ export default function MatchPage() {
             <View className={styles.tagRow}>
               <Text className={styles.tagLabel}>TA 提供</Text>
               <View className={styles.tagList}>
-                {user.supply.slice(0, 2).map((t) => (
+                {(user.supply.length > 0 ? user.supply.slice(0, 2) : ['待补充']).map((t) => (
                   <Text key={t} className={styles.supplyTag}>{t}</Text>
                 ))}
               </View>
@@ -207,7 +212,7 @@ export default function MatchPage() {
             <View className={styles.tagRow}>
               <Text className={styles.tagLabel}>TA 需要</Text>
               <View className={styles.tagList}>
-                {user.demand.slice(0, 2).map((t) => (
+                {(user.demand.length > 0 ? user.demand.slice(0, 2) : ['待补充']).map((t) => (
                   <Text key={t} className={styles.needTag}>{t}</Text>
                 ))}
               </View>
@@ -224,7 +229,13 @@ export default function MatchPage() {
             </View>
             <View
               className={styles.skipBtn}
-              onClick={() => setIndex((i) => (list.length <= 1 ? 0 : (i + 1) % list.length))}
+              onClick={() => {
+                if (list.length <= 1) {
+                  showToast('暂无更多推荐')
+                  return
+                }
+                setIndex((i) => (i + 1) % list.length)
+              }}
             >
               <View className={styles.skipIcon}>
                 <FigmaIcon src={assets.icons.matchIgnoreClose} width={16} height={16} />

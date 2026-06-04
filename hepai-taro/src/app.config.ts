@@ -16,6 +16,7 @@ export default {
         'pages/meetup-send/index',
         'pages/meetup-detail/index',
         'pages/find-mode/index',
+        'pages/find-missed/index',
         'pages/memo/index',
       ],
     },

@@ -2,6 +2,7 @@ import { View, Text, Image, ScrollView } from '@tarojs/components'
 import Taro from '@tarojs/taro'
 import { useCallback, useEffect, useState } from 'react'
 import { PageShell } from '../../components/layout/PageShell'
+import { EmptyState } from '../../components/ui/EmptyState'
 import { StatCard } from '../../components/ui/StatCard'
 import { FigmaIcon } from '../../components/ui/FigmaIcon'
 import { assets } from '../../constants/assets'
@@ -10,6 +11,7 @@ import { useAppStore } from '../../store/appStore'
 import { formatMatchScore } from '../../utils/helpers'
 import { MEETUP_STATUS } from '../../constants/status'
 import { navigateTo } from '../../utils/navigation'
+import { safeCount, safeText } from '../../utils/safeDisplay'
 import { showToast } from '../../utils/toast'
 import styles from './index.module.scss'
 
@@ -26,6 +28,10 @@ export default function HomePage() {
 
   const stats = getHomeStats(state)
   const recommendations = getRecommendations(state)
+  const quotaRemaining = safeCount(stats.quotaRemaining)
+  const quotaTotal = safeCount(stats.quotaTotal, 3)
+  const pendingMeetups = safeCount(stats.pendingMeetups)
+  const activeTasks = safeCount(stats.activeTasks)
 
   const updateScrollBar = useCallback(
     (scrollLeft: number, scrollWidth: number) => {
@@ -84,8 +90,8 @@ export default function HomePage() {
               <View className={styles.heroText}>
                 <Text className={styles.heroLabel}>今日剩余约见卡</Text>
                 <View className={styles.heroQuota}>
-                  <Text className={styles.heroQuotaMain}>{stats.quotaRemaining}</Text>
-                  <Text className={styles.heroQuotaSub}>/{stats.quotaTotal}</Text>
+                  <Text className={styles.heroQuotaMain}>{quotaRemaining}</Text>
+                  <Text className={styles.heroQuotaSub}>/{quotaTotal}</Text>
                 </View>
               </View>
               <View className={styles.heroIcon}>
@@ -102,14 +108,14 @@ export default function HomePage() {
             layout="bento"
             iconSrc={assets.icons.bentoClock}
             label="待确认约见"
-            value={String(stats.pendingMeetups)}
+            value={String(pendingMeetups)}
             sub="需尽快回复"
           />
           <StatCard
             layout="bento"
             iconSrc={assets.icons.bentoTarget}
             label="进行中任务"
-            value={String(stats.activeTasks)}
+            value={String(activeTasks)}
             sub="找人 & 合作"
           />
         </View>
@@ -121,61 +127,74 @@ export default function HomePage() {
               查看全部
             </Text>
           </View>
-          <View className={styles.scrollWrap}>
-            <ScrollView
-              id="home-rec-scroll"
-              scrollX
-              className={styles.scroll}
-              enableFlex
-              onScroll={(e) => {
-                const { scrollLeft = 0, scrollWidth = 0 } = e.detail
-                updateScrollBar(scrollLeft, scrollWidth)
-              }}
-            >
-              {recommendations.map((user) => (
-                <View key={user.id} className={styles.homeCard}>
-                  <View className={styles.homeCardAccent} />
-                  <View className={styles.cardRow}>
-                    <View
-                      className={styles.cardProfile}
-                      onClick={() => navigateTo(`/packageCrm/pages/card-detail/index?id=${user.id}`)}
-                    >
-                      <Image src={user.avatar ?? ''} className={styles.cardAvatar} mode="aspectFill" />
-                      <View className={styles.cardBody}>
-                        <Text className={styles.cardName}>{user.name}</Text>
-                        <Text className={styles.cardMeta}>{user.title} @ {user.company}</Text>
+          {recommendations.length === 0 ? (
+            <EmptyState
+              title="暂无推荐人脉"
+              description="完善资料或稍后再来，系统会为您匹配高价值人脉"
+            />
+          ) : (
+            <View className={styles.scrollWrap}>
+              <ScrollView
+                id="home-rec-scroll"
+                scrollX
+                className={styles.scroll}
+                enableFlex
+                onScroll={(e) => {
+                  const { scrollLeft = 0, scrollWidth = 0 } = e.detail
+                  updateScrollBar(scrollLeft, scrollWidth)
+                }}
+              >
+                {recommendations.map((user) => (
+                  <View key={user.id} className={styles.homeCard}>
+                    <View className={styles.homeCardAccent} />
+                    <View className={styles.cardRow}>
+                      <View
+                        className={styles.cardProfile}
+                        onClick={() => navigateTo(`/packageCrm/pages/card-detail/index?id=${user.id}`)}
+                      >
+                        <Image
+                          src={user.avatar || assets.avatars.aliceChen}
+                          className={styles.cardAvatar}
+                          mode="aspectFill"
+                        />
+                        <View className={styles.cardBody}>
+                          <Text className={styles.cardName}>{safeText(user.name, '参会嘉宾')}</Text>
+                          <Text className={styles.cardMeta}>
+                            {safeText(user.title, '职位待完善')} @ {safeText(user.company, '公司待完善')}
+                          </Text>
+                        </View>
+                      </View>
+                      <View className={styles.scoreBadge}>
+                        <FigmaIcon src={assets.icons.starMatch} width={12} height={12} />
+                        <Text>{formatMatchScore(user.matchScore)}</Text>
                       </View>
                     </View>
-                    <View className={styles.scoreBadge}>
-                      <FigmaIcon src={assets.icons.starMatch} width={12} height={12} />
-                      <Text>{formatMatchScore(user.matchScore)}</Text>
+                    <View className={styles.cardTags}>
+                      <Text className={styles.cardTagDemand}>需求: {user.demand[0] ?? '待补充'}</Text>
+                      <Text className={styles.cardTagSupply}>提供: {user.supply[0] ?? '待补充'}</Text>
+                    </View>
+                    <View
+                      className={`${styles.cardBtn} ${styles.cardBtnPrimary}`}
+                      onClick={() => navigateTo(`/packageMeetup/pages/meetup-send/index?id=${user.id}`)}
+                    >
+                      <Text>发送名片</Text>
                     </View>
                   </View>
-                  <View className={styles.cardTags}>
-                    <Text className={styles.cardTagDemand}>需求: {user.demand[0] ?? '—'}</Text>
-                    <Text className={styles.cardTagSupply}>提供: {user.supply[0] ?? '—'}</Text>
-                  </View>
+                ))}
+              </ScrollView>
+              {scrollBar.canScroll && (
+                <View className={styles.scrollBar}>
                   <View
-                    className={`${styles.cardBtn} ${styles.cardBtnPrimary}`}
-                    onClick={() => navigateTo(`/packageMeetup/pages/meetup-send/index?id=${user.id}`)}
-                  >
-                    <Text>发送名片</Text>
-                  </View>
+                    className={styles.scrollThumb}
+                    style={{
+                      width: `${scrollBar.thumbWidth}%`,
+                      left: `${scrollBar.thumbLeft}%`,
+                    }}
+                  />
                 </View>
-              ))}
-            </ScrollView>
-            {scrollBar.canScroll && (
-              <View className={styles.scrollBar}>
-                <View
-                  className={styles.scrollThumb}
-                  style={{
-                    width: `${scrollBar.thumbWidth}%`,
-                    left: `${scrollBar.thumbLeft}%`,
-                  }}
-                />
-              </View>
-            )}
-          </View>
+              )}
+            </View>
+          )}
         </View>
 
         <View className={styles.section}>
@@ -191,9 +210,11 @@ export default function HomePage() {
                     <FigmaIcon src={assets.icons.taskHandshake} width={22} height={20} />
                   </View>
                   <View>
-                    <Text className={styles.taskTitle}>与 {nextMeetup.targetName} 的商务洽谈</Text>
+                    <Text className={styles.taskTitle}>
+                      与 {safeText(nextMeetup.targetName, '对方')} 的商务洽谈
+                    </Text>
                     <Text className={styles.taskSub}>
-                      {nextMeetup.time}
+                      {safeText(nextMeetup.time, '时间待定')}
                       {nextMeetup.point ? ` · ${nextMeetup.point}` : ''}
                     </Text>
                   </View>
@@ -212,9 +233,9 @@ export default function HomePage() {
                     <FigmaIcon src={assets.icons.taskDocument} width={16} height={20} />
                   </View>
                   <View>
-                    <Text className={styles.taskTitle}>{fu.action}</Text>
+                    <Text className={styles.taskTitle}>{safeText(fu.action, '待跟进')}</Text>
                     <Text className={styles.taskSub}>
-                      {fu.targetName} · 截止 {fu.dueAt}
+                      {safeText(fu.targetName, '联系人')} · 截止 {safeText(fu.dueAt, '待定')}
                     </Text>
                   </View>
                 </View>

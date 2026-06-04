@@ -4,12 +4,13 @@ import { useRouter } from '@tarojs/taro'
 import { PageShell } from '../../../components/layout/PageShell'
 import { EmptyState } from '../../../components/ui/EmptyState'
 import { assets } from '../../../constants/assets'
-import { MEETUP_STATUS } from '../../../constants/status'
+import { canEnterFinding, isMeetupBlocked, MEETUP_STATUS } from '../../../constants/status'
 import { DEMO_TOAST } from '../../../constants/demoCopy'
 import { useAppActions } from '../../../hooks/useAppActions'
 import { useAppStore } from '../../../store/appStore'
 import { getMeetupById } from '../../../store/selectors'
 import { navigateBack, navigateTo } from '../../../utils/navigation'
+import { safeText } from '../../../utils/safeDisplay'
 import { showToast } from '../../../utils/toast'
 import styles from './index.module.scss'
 
@@ -32,6 +33,7 @@ export default function FindModePage() {
   const { startFinding, confirmMet } = useAppActions()
   const meetup = getMeetupById(state, id)
   const [secondsLeft, setSecondsLeft] = useState(14 * 60 + 54)
+  const [confirming, setConfirming] = useState(false)
 
   useEffect(() => {
     if (!meetup) return
@@ -48,17 +50,26 @@ export default function FindModePage() {
   }, [])
 
   const handleConfirmMet = async () => {
-    if (!meetup) return
-    if (meetup.status === MEETUP_STATUS.ACCEPTED || meetup.status === MEETUP_STATUS.RESCHEDULED) {
-      await startFinding(id)
-    }
-    const res = await confirmMet(id)
-    if (!res.success) {
-      showToast(res.error ?? '确认失败')
+    if (!meetup || confirming) return
+    if (!canEnterFinding(meetup.status)) {
+      showToast('当前约见状态无法确认碰面')
       return
     }
-    showToast('已确认碰面')
-    navigateTo(`/packageMeetup/pages/memo/index?id=${id}`)
+    setConfirming(true)
+    try {
+      if (meetup.status === MEETUP_STATUS.ACCEPTED || meetup.status === MEETUP_STATUS.RESCHEDULED) {
+        await startFinding(id)
+      }
+      const res = await confirmMet(id)
+      if (!res.success) {
+        showToast(res.error ?? '确认失败')
+        return
+      }
+      showToast('已确认碰面')
+      navigateTo(`/packageMeetup/pages/memo/index?id=${id}`)
+    } finally {
+      setConfirming(false)
+    }
   }
 
   if (!meetup) {
@@ -77,8 +88,29 @@ export default function FindModePage() {
     )
   }
 
+  if (isMeetupBlocked(meetup.status) || !canEnterFinding(meetup.status)) {
+    return (
+      <PageShell
+        theme="dark"
+        headerProps={{ title: '找人模式', variant: 'dark', showBack: true, showScan: false, showBell: false }}
+      >
+        <View className={styles.page}>
+          <EmptyState
+            title="无法进入找人模式"
+            description="该约见已结束或已失效，请返回收件箱查看其他约见"
+          />
+          <View className={styles.confirmBtn} onClick={() => navigateBack()}>
+            <Text>返回收件箱</Text>
+          </View>
+        </View>
+      </PageShell>
+    )
+  }
+
   const peer = meetup.peer
-  const [codeA, codeB] = parseMeetupCode(meetup.code)
+  const [codeA, codeB] = parseMeetupCode(meetup.code || 'A-00')
+  const displayName = safeText(meetup.targetName, '对方')
+  const meetingPoint = safeText(meetup.point, '请以活动现场指引为准')
 
   return (
     <PageShell
@@ -123,10 +155,14 @@ export default function FindModePage() {
               mode="aspectFill"
             />
           </View>
-          <Text className={styles.name}>{meetup.targetName}</Text>
+          <Text className={styles.name}>{displayName}</Text>
           {peer ? (
-            <Text className={styles.role}>{peer.title} @ {peer.company}</Text>
-          ) : null}
+            <Text className={styles.role}>
+              {safeText(peer.title, '职位待完善')} @ {safeText(peer.company, '公司待完善')}
+            </Text>
+          ) : (
+            <Text className={styles.role}>对方信息同步中，请凭相认码辨认</Text>
+          )}
 
           <View className={styles.detailsBox}>
             {peer?.outfitDesc ? (
@@ -145,7 +181,7 @@ export default function FindModePage() {
               <Image src={assets.findMode.iconPin} className={styles.detailIconPin} mode="aspectFit" />
               <View>
                 <Text className={styles.detailLabel}>官方会合点</Text>
-                <Text className={styles.detailValue}>{meetup.point}</Text>
+                <Text className={styles.detailValue}>{meetingPoint}</Text>
               </View>
             </View>
           </View>
@@ -163,9 +199,15 @@ export default function FindModePage() {
       </View>
 
       <View className={styles.bottomBar}>
+        <View
+          className={styles.missedLink}
+          onClick={() => navigateTo(`/packageMeetup/pages/find-missed/index?id=${id}`)}
+        >
+          <Text>找不到人？</Text>
+        </View>
         <View className={styles.confirmBtn} onClick={() => void handleConfirmMet()}>
           <Image src={assets.findMode.iconConfirm} mode="aspectFit" />
-          <Text>确认已碰面</Text>
+          <Text>{confirming ? '确认中…' : '确认已碰面'}</Text>
         </View>
       </View>
     </PageShell>

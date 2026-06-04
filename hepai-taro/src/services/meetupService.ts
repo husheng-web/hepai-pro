@@ -16,6 +16,10 @@ export function createMeetupService(deps: ServiceDepsWithRefresh) {
   const { getState, dispatch } = deps
 
   const wrap = async <T>(fn: () => T, options?: RequestOptions, refresh?: { kind: import('./serverSync').RefreshTrigger; meetupId?: string }) => {
+    const writeOptions: RequestOptions = {
+      ...options,
+      allowMockFallback: false,
+    }
     const res = await mockAdapter(
       () => {
         try {
@@ -25,7 +29,7 @@ export function createMeetupService(deps: ServiceDepsWithRefresh) {
         }
       },
       undefined,
-      options,
+      writeOptions,
     )
     if (res.success && refresh) await afterWriteRefresh(deps, refresh.kind, { meetupId: refresh.meetupId })
     return res

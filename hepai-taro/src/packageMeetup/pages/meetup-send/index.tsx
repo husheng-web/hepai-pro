@@ -37,30 +37,40 @@ export default function MeetupSendPage() {
   const [selectedPoint, setSelectedPoint] = useState(meetingPoints[0]?.id ?? 'mp1')
   const [selectedTime, setSelectedTime] = useState('3')
   const [showMoreTimes, setShowMoreTimes] = useState(false)
+  const [sending, setSending] = useState(false)
 
   const visibleTimeSlots = showMoreTimes
     ? [...BASE_TIME_SLOTS, ...MORE_TIME_SLOTS]
     : BASE_TIME_SLOTS
 
   const handleSend = async () => {
-    if (!user) return
+    if (!user || sending) return
     if (!canCreateMeetup()) {
       showToast('今日约见卡额度已用完')
       return
     }
     const point = meetingPoints.find((p) => p.id === selectedPoint)
     const timeSlot = visibleTimeSlots.find((s) => s.id === selectedTime)
-    const res = await createMeetupCard(user.id, {
-      time: timeSlot?.label ?? '15:00 - 15:15',
-      pointId: selectedPoint,
-      point: point?.name ?? 'A区 咖啡吧',
-    })
-    if (!res.success) {
-      showToast(res.error ?? '发送失败')
+    if (!timeSlot || timeSlot.disabled) {
+      showToast('请选择可用时段')
       return
     }
-    showToast('约见卡已发送')
-    switchTab('/pages/inbox/index')
+    setSending(true)
+    try {
+      const res = await createMeetupCard(user.id, {
+        time: timeSlot.label,
+        pointId: selectedPoint,
+        point: point?.name ?? 'A区 咖啡吧',
+      })
+      if (!res.success) {
+        showToast(res.error ?? '发送失败')
+        return
+      }
+      showToast('约见卡已发送')
+      switchTab('/pages/inbox/index')
+    } finally {
+      setSending(false)
+    }
   }
 
   if (!user) {
@@ -208,7 +218,7 @@ export default function MeetupSendPage() {
       <View style={{ position: 'fixed', bottom: 0, left: 0, right: 0, padding: '20px', zIndex: 90 }}>
         <View className={styles.sendBtn} onClick={() => void handleSend()}>
           <Image src={assets.meetupSend.sendIcon} mode="aspectFit" />
-          <Text>发送约见卡</Text>
+          <Text>{sending ? '发送中…' : '发送约见卡'}</Text>
         </View>
       </View>
     </PageShell>

@@ -6,7 +6,6 @@ import type {
 } from '../store/appTypes'
 import { getCurrentActivity } from '../store/selectors'
 import { resetToSeed } from '../store/persistence'
-import { authDebugLog } from '../utils/authDebug'
 import {
   clearCloudLoginSession,
   hasCloudLoginSession,
@@ -36,7 +35,6 @@ type CloudLoginData = {
 
 function denyWithoutCloudLogin<T>(): ApiResponse<T> | null {
   if (!isCloudAuthMode() || hasCloudLoginSession()) return null
-  authDebugLog('[auth debug] blocked: cloud login session required')
   return fail(null as T, '请先登录', 'AUTH_UNAUTHORIZED')
 }
 
@@ -46,9 +44,6 @@ export function createAuthService(deps: ServiceDepsWithRefresh) {
 
   return {
     async login(): Promise<ApiResponse<{ loggedIn: true; auth?: AuthState }>> {
-      authDebugLog('[auth debug] apiConfig', { ...apiConfig })
-      authDebugLog('[auth debug] authService.login start')
-
       const mockLogin = () => {
         dispatch({ type: 'LOGIN' })
         return { loggedIn: true as const }
@@ -81,27 +76,22 @@ export function createAuthService(deps: ServiceDepsWithRefresh) {
         },
       })
 
-      authDebugLog('[auth debug] login result', res)
-
       if (res.success) {
         const d = res.data as CloudLoginData | { loggedIn: true }
         if (d && 'loggedIn' in d && d.loggedIn === true) {
-          authDebugLog('[auth debug] login success (local mock handler data)')
           return ok(
             { loggedIn: true as const, auth: getState().auth },
             res.message,
           )
         }
-        authDebugLog('[auth debug] login success (cloud data)')
         return ok({ loggedIn: true as const, auth: getState().auth }, res.message)
       }
 
       if (apiConfig.mockMode && apiConfig.mockFallback) {
-        authDebugLog('[auth debug] login failed -> mockFallback mockLogin')
+        console.warn('[cloud fallback] login failed, using demo mock login', res.error)
         return ok(mockLogin(), DEMO_TOAST.demoLoginMode)
       }
 
-      authDebugLog('[auth debug] login failed (no fallback)', res.error)
       return fail(null as { loggedIn: true }, res.error ?? '登录失败，请稍后重试')
     },
 

@@ -200,7 +200,11 @@ export function canRescheduleMeetup(status: string): boolean {
 
 export function canEnterFinding(status: string): boolean {
   const s = normalizeMeetupStatus(status)
-  return s === MEETUP_STATUS.ACCEPTED || s === MEETUP_STATUS.FINDING
+  return (
+    s === MEETUP_STATUS.ACCEPTED ||
+    s === MEETUP_STATUS.RESCHEDULED ||
+    s === MEETUP_STATUS.FINDING
+  )
 }
 
 export function isMeetupBlocked(status: string): boolean {
