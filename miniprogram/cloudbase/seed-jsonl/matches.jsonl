@@ -1,0 +1,7 @@
+{"_id":"match_u0_u1","activityId":"act1","viewerId":"u0","userId":"u1","openid":"","matchScore":96,"reason":"您正在寻找高级设计人才，她近期主导的 B 端 AI 产品与您的业务方向高度契合。","rank":0,"source":"rule"}
+{"_id":"match_u0_u2","activityId":"act1","viewerId":"u0","userId":"u2","openid":"","matchScore":94,"reason":"都在关注 AI + 设计交叉领域，供需互补度高","rank":1,"source":"rule"}
+{"_id":"match_u0_u3","activityId":"act1","viewerId":"u0","userId":"u3","openid":"","matchScore":98,"reason":"匹配度 98%，双方在 AI 设计工具与团队管理方面高度互补","rank":2,"source":"rule"}
+{"_id":"match_u0_u4","activityId":"act1","viewerId":"u0","userId":"u4","openid":"","matchScore":88,"reason":"同场 IXDC 嘉宾，职级与行业背景相近","rank":3,"source":"rule"}
+{"_id":"match_u0_u5","activityId":"act1","viewerId":"u0","userId":"u5","openid":"","matchScore":89,"reason":"你的供给与其需求高度匹配","rank":4,"source":"rule"}
+{"_id":"match_u0_u6","activityId":"act1","viewerId":"u0","userId":"u6","openid":"","matchScore":87,"reason":"同场活动嘉宾，行业互补","rank":5,"source":"rule"}
+{"_id":"match_u0_u7","activityId":"act1","viewerId":"u0","userId":"u7","openid":"","matchScore":85,"reason":"技术 + 商务组合价值高，适合会后深度合作","rank":6,"source":"rule"}
