@@ -1,5 +1,7 @@
 node_modules/
 dist/
+# 本地 junction → ../miniprogram/cloudfunctions（见 scripts/link-cloudfunctions.ps1）
+cloudfunctions/
 .swc/
 *.log
 .DS_Store

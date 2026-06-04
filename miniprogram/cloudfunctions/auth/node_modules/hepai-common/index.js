@@ -6,4 +6,5 @@ module.exports = {
   ...require('./auth'),
   ...require('./repos'),
   ...require('./constants'),
+  ...require('./util'),
 }

@@ -1,5 +1,7 @@
+import { authDebugLog } from '../utils/authDebug'
+import { canUseWxCloud } from '../utils/wxCloud'
 import { apiConfig } from './config'
-import { callCloudFunction, hasWxCloud } from './cloudbaseClient'
+import { callCloudFunction, getWxCloudApiDebugInfo, hasWxCloud } from './cloudbaseClient'
 import { resolveCloudRoute } from './cloudRoutes'
 import { httpRequest } from './httpClient'
 import type { ApiResponse, CloudRequestOptions, HttpRequestOptions, RequestOptions } from './types'
@@ -103,7 +105,12 @@ async function runCloud<T>(
   options: RequestOptions & { http: HttpRequestOptions },
 ): Promise<ApiResponse<T>> {
   const cloudCall = resolveCloudCall(options)
+  authDebugLog('[cloud debug] runCloud called', {
+    route: cloudCall,
+    http: options.http,
+  })
   if (!cloudCall) {
+    authDebugLog('[cloud debug] runCloud: no route, fallback runHttp')
     return runHttp(handler, options)
   }
 
@@ -126,8 +133,10 @@ async function runCloud<T>(
   } catch (e) {
     const msg = e instanceof Error ? e.message : '未知错误'
     const code = e instanceof Error && 'code' in e ? String(e.code) : undefined
+    authDebugLog('[cloud debug] runCloud error', { msg, code, e })
 
     if (canFallback) {
+      authDebugLog('[auth debug] runCloud failed -> mockFallback runMock')
       return runMock(handler, options)
     }
 
@@ -137,6 +146,22 @@ async function runCloud<T>(
 
     return fail(null as T, msg, code)
   }
+}
+
+function logRequestBranch(
+  branch: string,
+  extra?: Record<string, unknown>,
+): void {
+  authDebugLog(`[auth debug] request -> ${branch}`, {
+    mockMode: apiConfig.mockMode,
+    cloudbaseEnabled: apiConfig.cloudbaseEnabled,
+    cloudbaseEnvId: apiConfig.cloudbaseEnvId,
+    mockFallback: apiConfig.mockFallback,
+    canUseWxCloud: canUseWxCloud(),
+    hasWxCloud: hasWxCloud(),
+    wxCloudApi: getWxCloudApiDebugInfo(),
+    ...extra,
+  })
 }
 
 /**
@@ -150,23 +175,31 @@ export async function request<T>(
   options?: RequestOptions,
 ): Promise<ApiResponse<T>> {
   if (apiConfig.mockMode) {
+    logRequestBranch('runMock (mockMode=true)')
     return runMock(handler, options)
   }
 
   if (options?.http) {
     const useCloud = apiConfig.cloudbaseEnabled && hasWxCloud()
     if (useCloud) {
+      logRequestBranch('runCloud', { path: options.http.path, method: options.http.method })
       return runCloud(handler, options as RequestOptions & { http: HttpRequestOptions })
     }
-    if (apiConfig.cloudbaseEnabled && !hasWxCloud() && apiConfig.mockFallback) {
-      return runMock(handler, options)
+    if (apiConfig.cloudbaseEnabled && !hasWxCloud()) {
+      logRequestBranch('runMock (cloudbaseEnabled but hasWxCloud=false)')
+      if (apiConfig.mockFallback) {
+        return runMock(handler, options)
+      }
     }
+    logRequestBranch('runHttp', { path: options.http.path })
     return runHttp(handler, options as RequestOptions & { http: HttpRequestOptions })
   }
 
   if (apiConfig.cloudbaseEnabled && !hasWxCloud() && apiConfig.mockFallback) {
+    logRequestBranch('runMock (no http, hasWxCloud=false)')
     return runMock(handler, options)
   }
 
+  logRequestBranch('runMock (default)')
   return runMock(handler, options)
 }

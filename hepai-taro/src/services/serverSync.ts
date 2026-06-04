@@ -58,12 +58,21 @@ export function recommendationsFromUsers(users: User[]): { recommendations: stri
 }
 
 export function mapAuthMe(data: unknown): SyncPayload {
-  const d = data as { user?: User; auth?: Partial<AuthState> } | User
+  const d = data as { user?: User; auth?: Partial<AuthState>; id?: string } | User
   if (d && typeof d === 'object' && 'user' in d && d.user) {
     return {
       currentUser: d.user,
       users: [d.user],
       auth: d.auth ? { ...d.auth, loggedIn: true } : { loggedIn: true },
+    }
+  }
+  if (d && typeof d === 'object' && 'auth' in d && d.auth && 'id' in d) {
+    const { auth, ...userRest } = d as { auth: Partial<AuthState> } & User
+    const user = userRest as User
+    return {
+      currentUser: user,
+      users: [user],
+      auth: { ...auth, loggedIn: auth.loggedIn ?? true },
     }
   }
   const user = d as User

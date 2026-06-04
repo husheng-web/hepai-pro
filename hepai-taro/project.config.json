@@ -1,6 +1,6 @@
 {
   "miniprogramRoot": "dist/",
-  "cloudfunctionRoot": "../miniprogram/cloudfunctions/",
+  "cloudfunctionRoot": "cloudfunctions/",
   "setting": {
     "urlCheck": true,
     "es6": false,
@@ -29,7 +29,7 @@
   "appid": "wxc33d5188a7c6cc9c",
   "projectname": "hepai-taro",
   "compileType": "miniprogram",
-  "libVersion": "3.5.5",
+  "libVersion": "3.16.1",
   "description": "和拍 Pro Taro 小程序",
   "simulatorPluginLibVersion": {},
   "packOptions": {

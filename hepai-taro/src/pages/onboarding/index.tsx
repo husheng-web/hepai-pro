@@ -9,6 +9,7 @@ import { useAppActions } from '../../hooks/useAppActions'
 import { useAppStore } from '../../store/appStore'
 import { getCurrentActivity } from '../../store/selectors'
 import { navigateTo } from '../../utils/navigation'
+import { useRequireCloudLoginOnShow } from '../../utils/cloudAuthGuard'
 import { showToast } from '../../utils/toast'
 import styles from './index.module.scss'
 
@@ -22,6 +23,7 @@ const SUPPLY_TAGS = ['设计咨询', 'AI 技术落地'] as const
 const DEMAND_TAGS = ['合伙人', '投资机会'] as const
 
 export default function OnboardingPage() {
+  useRequireCloudLoginOnShow()
   const state = useAppStore()
   const { completeOnboarding, parseProfile, setProfileDraft } = useAppActions()
   const [industryIdx, setIndustryIdx] = useState(0)

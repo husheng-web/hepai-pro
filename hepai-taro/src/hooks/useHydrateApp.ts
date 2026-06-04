@@ -1,7 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { apiConfig } from '../services/config'
 import { getAuthToken } from '../services/httpClient'
+import { hasWxCloud } from '../services/cloudbaseClient'
 import { useAppActions } from './useAppActions'
+import { useAppStoreApi } from '../store/appStore'
+import { authDebugLog } from '../utils/authDebug'
+import {
+  handleCloudUnauthorized,
+  isAuthUnauthorizedResponse,
+} from '../utils/cloudAuthGuard'
+import {
+  hasCloudLoginSession,
+  isCloudAuthMode,
+  markCloudLoginSession,
+} from '../utils/cloudAuthSession'
 
 export function useHydrateApp() {
   const { hydrateApp } = useAppActions()
@@ -24,15 +36,47 @@ export function useHydrateApp() {
   return { hydrateApp: runHydrate, isHydrating, hydrateError }
 }
 
-export function HydrateOnBoot() {
-  const { hydrateApp } = useHydrateApp()
+/**
+ * 启动鉴权：
+ * - mockMode：有 token 时 hydrate（演示）
+ * - cloud：getCurrentUser 校验会话；未登录清本地并回登录页；已登录再 hydrate
+ */
+export function AuthBoot() {
+  const { getCurrentUser, hydrateApp } = useAppActions()
+  const { state, dispatch } = useAppStoreApi()
+  const stateRef = useRef(state)
+  stateRef.current = state
   const ran = useRef(false)
 
   useEffect(() => {
-    if (ran.current || apiConfig.mockMode || !getAuthToken()) return
+    if (ran.current) return
     ran.current = true
-    void hydrateApp().catch(() => {})
-  }, [hydrateApp])
+
+    if (apiConfig.mockMode) {
+      if (!getAuthToken()) return
+      void hydrateApp().catch(() => {})
+      return
+    }
+
+    if (!isCloudAuthMode() || !hasWxCloud()) return
+
+    void (async () => {
+      authDebugLog('[auth debug] cloud boot -> getCurrentUser')
+      const res = await getCurrentUser({ syncToStore: true })
+      if (res.success) {
+        markCloudLoginSession()
+        authDebugLog('[auth debug] cloud boot getCurrentUser ok')
+        return
+      }
+
+      if (isAuthUnauthorizedResponse(res)) {
+        await handleCloudUnauthorized(dispatch, stateRef.current)
+      }
+    })()
+  }, [dispatch, getCurrentUser, hydrateApp])
 
   return null
 }
+
+/** @deprecated 使用 AuthBoot */
+export const HydrateOnBoot = AuthBoot

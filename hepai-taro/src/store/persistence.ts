@@ -1,5 +1,7 @@
+import { apiConfig } from '../services/config'
 import type { AppState } from './appTypes'
 import { STATE_VERSION, buildInitialState } from './initialState'
+import { clearCloudLoginSession } from '../utils/cloudAuthSession'
 import {
   getStorageJson,
   removeStorageItem,
@@ -12,11 +14,27 @@ export const INBOX_UI_SESSION_KEY = 'hepai-inbox-ui'
 
 export function clearAllDemoStorage(): void {
   clearPersistedState()
+  clearCloudLoginSession()
   try {
     removeStorageItem(ACCESS_TOKEN_KEY)
     removeStorageItem(INBOX_UI_SESSION_KEY)
   } catch {
     // ignore
+  }
+}
+
+/** Cloud 模式不信任 mock 时期持久化的 loggedIn / onboarding 标记 */
+export function prepareLoadedState(raw: AppState | null): AppState {
+  const seed = buildInitialState()
+  if (!raw) return seed
+  if (apiConfig.mockMode) return raw
+  return {
+    ...raw,
+    auth: {
+      loggedIn: false,
+      onboardingDone: false,
+      profileConfirmed: false,
+    },
   }
 }
 

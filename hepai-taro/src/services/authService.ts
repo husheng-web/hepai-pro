@@ -6,6 +6,13 @@ import type {
 } from '../store/appTypes'
 import { getCurrentActivity } from '../store/selectors'
 import { resetToSeed } from '../store/persistence'
+import { authDebugLog } from '../utils/authDebug'
+import {
+  clearCloudLoginSession,
+  hasCloudLoginSession,
+  isCloudAuthMode,
+  markCloudLoginSession,
+} from '../utils/cloudAuthSession'
 import { getWxLoginCode } from '../utils/wechatLogin'
 import { clearAuthToken, setAuthToken } from './httpClient'
 import { apiConfig } from './config'
@@ -27,11 +34,21 @@ type CloudLoginData = {
   loggedIn?: boolean
 }
 
+function denyWithoutCloudLogin<T>(): ApiResponse<T> | null {
+  if (!isCloudAuthMode() || hasCloudLoginSession()) return null
+  authDebugLog('[auth debug] blocked: cloud login session required')
+  return fail(null as T, '请先登录', 'AUTH_UNAUTHORIZED')
+}
+
 export function createAuthService(deps: ServiceDepsWithRefresh) {
   const { getState, dispatch } = deps
+  const cloudStrict = !apiConfig.mockMode && isCloudAuthMode()
 
   return {
-    async login(): Promise<ApiResponse<{ loggedIn: true }>> {
+    async login(): Promise<ApiResponse<{ loggedIn: true; auth?: AuthState }>> {
+      authDebugLog('[auth debug] apiConfig', { ...apiConfig })
+      authDebugLog('[auth debug] authService.login start')
+
       const mockLogin = () => {
         dispatch({ type: 'LOGIN' })
         return { loggedIn: true as const }
@@ -46,7 +63,7 @@ export function createAuthService(deps: ServiceDepsWithRefresh) {
           body: { code: wxCode ?? 'mock_wx_code' },
           token: false,
         },
-        allowMockFallback: true,
+        allowMockFallback: !cloudStrict,
         onHttpSuccess: (data) => {
           const d = data as CloudLoginData
           if (d?.token) setAuthToken(d.token)
@@ -57,22 +74,34 @@ export function createAuthService(deps: ServiceDepsWithRefresh) {
               type: 'SYNC_FROM_SERVER',
               payload: { auth: { ...d.auth, loggedIn: true } },
             })
+          } else {
+            dispatch({ type: 'LOGIN' })
           }
+          markCloudLoginSession()
         },
       })
+
+      authDebugLog('[auth debug] login result', res)
 
       if (res.success) {
         const d = res.data as CloudLoginData | { loggedIn: true }
         if (d && 'loggedIn' in d && d.loggedIn === true) {
-          return res as ApiResponse<{ loggedIn: true }>
+          authDebugLog('[auth debug] login success (local mock handler data)')
+          return ok(
+            { loggedIn: true as const, auth: getState().auth },
+            res.message,
+          )
         }
-        return ok({ loggedIn: true as const }, res.message)
+        authDebugLog('[auth debug] login success (cloud data)')
+        return ok({ loggedIn: true as const, auth: getState().auth }, res.message)
       }
 
-      if (!apiConfig.mockMode && apiConfig.mockFallback) {
+      if (apiConfig.mockMode && apiConfig.mockFallback) {
+        authDebugLog('[auth debug] login failed -> mockFallback mockLogin')
         return ok(mockLogin(), DEMO_TOAST.demoLoginMode)
       }
 
+      authDebugLog('[auth debug] login failed (no fallback)', res.error)
       return fail(null as { loggedIn: true }, res.error ?? '登录失败，请稍后重试')
     },
 
@@ -98,6 +127,9 @@ export function createAuthService(deps: ServiceDepsWithRefresh) {
     },
 
     async completeOnboarding(payload?: OnboardingPayload) {
+      const denied = denyWithoutCloudLogin<ReturnType<typeof getState>['currentUser']>()
+      if (denied) return denied
+
       return mockAdapter(
         () => {
           dispatch({ type: 'COMPLETE_ONBOARDING', payload })
@@ -111,12 +143,15 @@ export function createAuthService(deps: ServiceDepsWithRefresh) {
             body: payload ?? {},
             token: true,
           },
-          allowMockFallback: true,
+          allowMockFallback: !cloudStrict,
         },
       )
     },
 
     async confirmProfile(payload?: ProfileConfirmPayload) {
+      const denied = denyWithoutCloudLogin<AuthState>()
+      if (denied) return denied
+
       return mockAdapter(
         () => {
           dispatch({ type: 'CONFIRM_PROFILE', payload })
@@ -130,7 +165,7 @@ export function createAuthService(deps: ServiceDepsWithRefresh) {
             body: payload ?? {},
             token: true,
           },
-          allowMockFallback: true,
+          allowMockFallback: !cloudStrict,
         },
       )
     },
@@ -142,12 +177,13 @@ export function createAuthService(deps: ServiceDepsWithRefresh) {
         withSyncToStore(
           deps,
           {
-            fallback: getState().currentUser,
+            fallback: cloudStrict ? undefined : getState().currentUser,
             http: {
               method: 'GET',
               path: '/auth/me',
               token: true,
             },
+            allowMockFallback: !cloudStrict,
           },
           mapAuthMe,
           opts?.syncToStore,
@@ -191,6 +227,7 @@ export function createAuthService(deps: ServiceDepsWithRefresh) {
           allowMockFallback: false,
           onHttpSuccess: () => {
             clearAuthToken()
+            clearCloudLoginSession()
           },
         },
       )

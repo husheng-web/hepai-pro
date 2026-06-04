@@ -10,8 +10,8 @@ import {
 import { appReducer } from './appReducer'
 import type { AppAction, AppState } from './appTypes'
 import { buildInitialState } from './initialState'
-import { loadState, saveState, resetToSeed } from './persistence'
-import { HydrateOnBoot } from '../hooks/useHydrateApp'
+import { loadState, prepareLoadedState, saveState, resetToSeed } from './persistence'
+import { AuthBoot } from '../hooks/useHydrateApp'
 
 interface AppStoreContextValue {
   state: AppState
@@ -21,7 +21,11 @@ interface AppStoreContextValue {
 const AppStoreContext = createContext<AppStoreContextValue | null>(null)
 
 export function AppStoreProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(appReducer, undefined, () => loadState() ?? buildInitialState())
+  const [state, dispatch] = useReducer(
+    appReducer,
+    undefined,
+    () => prepareLoadedState(loadState()),
+  )
 
   useEffect(() => {
     saveState(state)
@@ -29,7 +33,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
 
   return (
     <AppStoreContext.Provider value={{ state, dispatch }}>
-      <HydrateOnBoot />
+      <AuthBoot />
       {children}
     </AppStoreContext.Provider>
   )

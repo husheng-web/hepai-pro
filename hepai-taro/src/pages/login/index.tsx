@@ -8,7 +8,9 @@ import { assets } from '../../constants/assets'
 import { PageShell } from '../../components/layout/PageShell'
 import { useAppActions } from '../../hooks/useAppActions'
 import { showToast } from '../../utils/toast'
-import { redirectTo } from '../../utils/navigation'
+import { authDebugLog } from '../../utils/authDebug'
+import { apiConfig } from '../../services/config'
+import { redirectTo, tabPath } from '../../utils/navigation'
 import styles from './index.module.scss'
 
 export default function LoginPage() {
@@ -20,6 +22,8 @@ export default function LoginPage() {
   })
 
   const enterApp = async () => {
+    authDebugLog('[auth debug] login clicked')
+    authDebugLog('[auth debug] apiConfig', { ...apiConfig })
     const res = await login()
     if (!res.success) {
       showToast(res.error ?? '登录失败，请稍后重试')
@@ -28,7 +32,14 @@ export default function LoginPage() {
     if (res.message === DEMO_TOAST.demoLoginMode) {
       showToast(res.message)
     }
-    redirectTo('/pages/onboarding/index')
+    const auth = res.data?.auth
+    if (auth?.profileConfirmed) {
+      redirectTo(tabPath('home'))
+    } else if (auth?.onboardingDone) {
+      redirectTo('/pages/profile-confirm/index')
+    } else {
+      redirectTo('/pages/onboarding/index')
+    }
   }
 
   return (

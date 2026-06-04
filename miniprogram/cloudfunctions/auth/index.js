@@ -1,202 +1,237 @@
-const {
-  db,
-  ok,
-  fail,
-  AppError,
-  getOpenId,
-  getUserByOpenid,
-  requireUser,
-  getProfile,
-  upsertProfile,
-  mapUser,
-  mapActivity,
-  getActivityByInviteCode,
-  ensureActivityMember,
-} = require('hepai-common')
+/**
+ * auth 云函数 — Phase 5A 最小稳定版
+ * 所有分支必须 return 可 JSON 序列化的普通对象，禁止 return undefined
+ */
+const cloud = require('wx-server-sdk')
 
-exports.main = async (event) => {
-  const { action, payload = {} } = event
+cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
+
+const db = cloud.database()
+
+// ---------------------------------------------------------------------------
+// 响应与工具（不依赖 hepai-common，避免加载/序列化问题）
+// ---------------------------------------------------------------------------
+
+function okRes(data, message) {
+  const res = { success: true, data: data == null ? {} : data }
+  if (message) res.message = String(message)
+  return res
+}
+
+function failRes(message, code) {
+  return {
+    success: false,
+    code: code || 'INTERNAL_ERROR',
+    message: message ? String(message) : '请求失败',
+  }
+}
+
+function isPlainObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
+function isDbSpecialValue(value) {
+  if (!isPlainObject(value)) return false
+  const name = value.constructor && value.constructor.name
+  return name === 'ServerDate' || Object.prototype.hasOwnProperty.call(value, '$date')
+}
+
+function cleanForDb(obj) {
+  if (obj === undefined) return undefined
+  if (obj === null) return null
+  if (Array.isArray(obj)) {
+    return obj.map((item) => (item === undefined ? null : cleanForDb(item)))
+  }
+  if (!isPlainObject(obj)) return obj
+  if (isDbSpecialValue(obj)) return obj
+
+  const out = {}
+  for (const [key, value] of Object.entries(obj)) {
+    if (value === undefined) continue
+    if (Array.isArray(value)) {
+      out[key] = cleanForDb(value)
+    } else if (isPlainObject(value)) {
+      out[key] = isDbSpecialValue(value) ? value : cleanForDb(value)
+    } else {
+      out[key] = value
+    }
+  }
+  return out
+}
+
+function toPublicUser(doc) {
+  if (!doc) return null
+  const id = doc._id != null ? String(doc._id) : doc.id != null ? String(doc.id) : ''
+  return {
+    id,
+    openid: doc.openid != null ? String(doc.openid) : '',
+    nickName: doc.nickName != null ? String(doc.nickName) : '',
+    avatarUrl: doc.avatarUrl != null ? String(doc.avatarUrl) : '',
+    name: doc.nickName != null ? String(doc.nickName) : '新用户',
+    company: doc.company != null ? String(doc.company) : '',
+    title: doc.title != null ? String(doc.title) : '',
+    onboardingDone: !!doc.onboardingDone,
+    profileConfirmed: !!doc.profileConfirmed,
+    quotaUsed: typeof doc.quotaUsed === 'number' ? doc.quotaUsed : 0,
+    quotaTotal: typeof doc.quotaTotal === 'number' ? doc.quotaTotal : 5,
+    currentActivityId: doc.currentActivityId != null ? String(doc.currentActivityId) : 'act1',
+  }
+}
+
+async function findUserByOpenid(openid) {
+  const res = await db.collection('users').where({ openid }).limit(1).get()
+  const row = res.data && res.data[0]
+  return row || null
+}
+
+async function createUserByOpenid(openid) {
+  const now = db.serverDate()
+  const userData = cleanForDb({
+    openid,
+    nickName: '',
+    avatarUrl: '',
+    onboardingDone: false,
+    profileConfirmed: false,
+    quotaUsed: 0,
+    quotaTotal: 5,
+    currentActivityId: 'act1',
+    createdAt: now,
+    updatedAt: now,
+    lastLoginAt: now,
+  })
+  console.log('[auth login] userId/docId:', '(add)')
+  console.log('[auth login] user data before write (add):', JSON.stringify({
+    ...userData,
+    createdAt: '<serverDate>',
+    updatedAt: '<serverDate>',
+    lastLoginAt: '<serverDate>',
+  }))
+  const addRes = await db.collection('users').add({ data: userData })
+  const userId = addRes && addRes._id != null ? String(addRes._id) : ''
+  if (!userId) {
+    throw new Error('创建用户失败，add 未返回 _id')
+  }
+  console.log('[auth login] userId/docId after add:', userId)
+  return { _id: userId, ...userData }
+}
+
+async function touchUserLogin(doc) {
+  const userId = doc._id != null ? String(doc._id) : ''
+  if (!userId) {
+    throw new Error('用户记录缺少 _id')
+  }
+  const updateData = cleanForDb({
+    updatedAt: db.serverDate(),
+    lastLoginAt: db.serverDate(),
+  })
+  console.log('[auth login] userId/docId:', userId)
+  console.log('[auth login] user data before write (update):', JSON.stringify({
+    updatedAt: '<serverDate>',
+    lastLoginAt: '<serverDate>',
+  }))
+  await db.collection('users').doc(userId).update({ data: updateData })
+  return { ...doc, _id: userId, ...updateData }
+}
+
+// ---------------------------------------------------------------------------
+// actions
+// ---------------------------------------------------------------------------
+
+async function login(event, context) {
+  console.log('[auth login] action:', event && event.action ? event.action : 'login')
+  const wxContext = cloud.getWXContext()
+  console.log('[auth login] wxContext:', wxContext)
+  const openid = wxContext && wxContext.OPENID ? String(wxContext.OPENID) : ''
+  console.log('[auth login] openid:', openid)
+
+  if (!openid) {
+    return failRes('OPENID missing', 'OPENID_MISSING')
+  }
+
   try {
-    switch (action) {
-      case 'login':
-        return await login(payload)
-      case 'getCurrentUser':
-        return await getCurrentUser()
-      case 'updateProfile':
-        return await updateProfile(payload)
-      case 'joinActivity':
-        return await joinActivity(payload)
-      case 'completeOnboarding':
-        return await completeOnboarding(payload)
-      case 'confirmProfile':
-        return await confirmProfile(payload)
-      default:
-        return fail(`Unknown action: ${action}`, 'VALIDATION_ERROR')
+    let user = await findUserByOpenid(openid)
+
+    if (!user) {
+      user = await createUserByOpenid(openid)
+    } else {
+      user = await touchUserLogin(user)
     }
+
+    const publicUser = toPublicUser(user)
+    if (!publicUser || !publicUser.id) {
+      return failRes('用户数据异常', 'INTERNAL_ERROR')
+    }
+
+    return okRes({
+      user: publicUser,
+      auth: {
+        loggedIn: true,
+        openid,
+        onboardingDone: publicUser.onboardingDone,
+        profileConfirmed: publicUser.profileConfirmed,
+      },
+    })
   } catch (err) {
-    if (err instanceof AppError) return fail(err.message, err.code)
-    console.error('[auth]', action, err)
-    return fail(err.message || '服务器错误', 'INTERNAL_ERROR')
+    console.error('[auth login] error', err)
+    return failRes(err && err.message ? err.message : String(err), 'AUTH_LOGIN_ERROR')
   }
 }
 
-async function login() {
-  const openid = getOpenId()
-  let user = await getUserByOpenid(openid)
+async function getCurrentUser(event, context) {
+  const wxContext = cloud.getWXContext()
+  const openid = wxContext && wxContext.OPENID ? String(wxContext.OPENID) : ''
 
-  if (!user) {
-    try {
-      const seedRes = await db.collection('users').doc('u0').get()
-      if (seedRes.data && !seedRes.data.openid) {
-        await db.collection('users').doc('u0').update({
-          data: { openid, updatedAt: db.serverDate() },
-        })
-        user = { ...seedRes.data, openid, _id: 'u0' }
-      }
-    } catch (e) {
-      /* no seed */
+  if (!openid) {
+    return failRes('OPENID missing', 'OPENID_MISSING')
+  }
+
+  try {
+    const user = await findUserByOpenid(openid)
+    if (!user) {
+      return failRes('用户不存在，请先调用 login', 'AUTH_UNAUTHORIZED')
     }
-  }
 
-  if (!user) {
-    const id = `u_${Date.now()}`
-    const data = {
-      openid,
-      nickName: '',
-      avatarUrl: '',
-      creditScore: 80,
-      quotaUsed: 0,
-      quotaTotal: 5,
-      quotaResetAt: '次日 00:00',
-      currentActivityId: 'act1',
-      onboardingDone: false,
-      profileConfirmed: false,
-      createdAt: db.serverDate(),
-      updatedAt: db.serverDate(),
+    const publicUser = toPublicUser(user)
+    return okRes({
+      user: publicUser,
+      auth: {
+        loggedIn: true,
+        openid,
+        onboardingDone: publicUser.onboardingDone,
+        profileConfirmed: publicUser.profileConfirmed,
+      },
+    })
+  } catch (err) {
+    console.error('[auth getCurrentUser] error', err)
+    return failRes(err && err.message ? err.message : String(err), 'AUTH_GET_USER_ERROR')
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 入口
+// ---------------------------------------------------------------------------
+
+exports.main = async (event = {}, context = {}) => {
+  const action = event && event.action != null ? String(event.action) : ''
+  console.log('[auth main] action:', action)
+
+  try {
+    if (action === 'login') {
+      const result = await login(event, context)
+      return result != null ? result : failRes('login returned empty', 'AUTH_FUNCTION_ERROR')
     }
-    await db.collection('users').doc(id).set({ data: { _id: id, ...data } })
-    user = { _id: id, ...data }
+
+    if (action === 'getCurrentUser') {
+      const result = await getCurrentUser(event, context)
+      return result != null ? result : failRes('getCurrentUser returned empty', 'AUTH_FUNCTION_ERROR')
+    }
+
+    return failRes(`Unknown action: ${action}`, 'UNKNOWN_ACTION')
+  } catch (error) {
+    console.error('[auth main] error', error)
+    return failRes(
+      error && error.message ? error.message : String(error),
+      'AUTH_FUNCTION_ERROR',
+    )
   }
-
-  const activityId = user.currentActivityId || 'act1'
-  let profile = await getProfile(user._id, activityId)
-  if (!profile) {
-    profile = await upsertProfile(user._id, openid, activityId, {
-      name: user.nickName || '新用户',
-      company: '',
-      title: '',
-      supply: [],
-      demand: [],
-      matchScore: 0,
-    })
-  }
-
-  await ensureActivityMember(activityId, user._id, openid)
-
-  return ok({
-    user: mapUser(user, profile),
-    auth: {
-      loggedIn: true,
-      onboardingDone: !!user.onboardingDone,
-      profileConfirmed: !!user.profileConfirmed,
-    },
-  })
-}
-
-async function getCurrentUser() {
-  const { user } = await requireUser()
-  const activityId = user.currentActivityId || 'act1'
-  const profile = await getProfile(user.id, activityId)
-  return ok({
-    ...mapUser(user, profile),
-    auth: {
-      loggedIn: true,
-      onboardingDone: !!user.onboardingDone,
-      profileConfirmed: !!user.profileConfirmed,
-    },
-  })
-}
-
-async function updateProfile(payload) {
-  const { openid, user } = await requireUser()
-  const activityId = user.currentActivityId || 'act1'
-  const profilePatch = {}
-  if (payload.name) profilePatch.name = payload.name
-  if (payload.nameEn !== undefined) profilePatch.nameEn = payload.nameEn
-  if (payload.company) profilePatch.company = payload.company
-  if (payload.title) profilePatch.title = payload.title
-  if (payload.industry !== undefined) profilePatch.industry = payload.industry
-  if (payload.supply) profilePatch.supply = payload.supply
-  if (payload.demand) profilePatch.demand = payload.demand
-  if (payload.outfitDesc !== undefined) profilePatch.outfitDesc = payload.outfitDesc
-  if (payload.summary !== undefined) profilePatch.summary = payload.summary
-  if (payload.avatar) profilePatch.avatarUrl = payload.avatar
-
-  const profile = await upsertProfile(user.id, openid, activityId, profilePatch)
-  if (payload.avatar) {
-    await db.collection('users').doc(user.id).update({
-      data: { avatarUrl: payload.avatar, updatedAt: db.serverDate() },
-    })
-  }
-  return ok(mapUser(user, profile))
-}
-
-async function joinActivity(payload) {
-  const { inviteCode } = payload
-  if (!inviteCode) throw new AppError('邀请码不能为空', 'VALIDATION_ERROR')
-  const { openid, user } = await requireUser()
-  const activity = await getActivityByInviteCode(inviteCode)
-  if (!activity) throw new AppError('邀请码无效', 'NOT_FOUND')
-  await db.collection('users').doc(user.id).update({
-    data: { currentActivityId: activity.id, updatedAt: db.serverDate() },
-  })
-  await ensureActivityMember(activity.id, user.id, openid)
-  return ok(mapActivity(activity))
-}
-
-async function completeOnboarding(payload) {
-  const { openid, user } = await requireUser()
-  const activityId = user.currentActivityId || 'act1'
-  await upsertProfile(user.id, openid, activityId, {
-    name: payload.name || user.nickName,
-    company: payload.company || '',
-    title: payload.title || '',
-    supply: payload.supply || [],
-    demand: payload.demand || [],
-    outfitDesc: payload.outfitDesc,
-    matchScore: payload.matchScore ?? user.matchScore ?? 85,
-  })
-  await db.collection('users').doc(user.id).update({
-    data: {
-      onboardingDone: true,
-      profileConfirmed: false,
-      updatedAt: db.serverDate(),
-    },
-  })
-  const profile = await getProfile(user.id, activityId)
-  const updatedUser = { ...user, onboardingDone: true, profileConfirmed: false }
-  return ok(mapUser(updatedUser, profile))
-}
-
-async function confirmProfile(payload) {
-  const { openid, user } = await requireUser()
-  const activityId = user.currentActivityId || 'act1'
-  if (payload && (payload.name || payload.supply || payload.demand)) {
-    await upsertProfile(user.id, openid, activityId, {
-      ...(payload.name ? { name: payload.name } : {}),
-      ...(payload.company ? { company: payload.company } : {}),
-      ...(payload.title ? { title: payload.title } : {}),
-      ...(payload.supply ? { supply: payload.supply } : {}),
-      ...(payload.demand ? { demand: payload.demand } : {}),
-      ...(payload.outfitDesc ? { outfitDesc: payload.outfitDesc } : {}),
-    })
-  }
-  await db.collection('users').doc(user.id).update({
-    data: { profileConfirmed: true, updatedAt: db.serverDate() },
-  })
-  return ok({
-    loggedIn: true,
-    onboardingDone: !!user.onboardingDone,
-    profileConfirmed: true,
-  })
 }

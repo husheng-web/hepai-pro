@@ -10,6 +10,11 @@ import type { AppState, ProfileDraft } from '../../store/appTypes'
 import Taro from '@tarojs/taro'
 import { tabPath } from '../../utils/navigation'
 import { showToast } from '../../utils/toast'
+import {
+  isAuthUnauthorizedResponse,
+  redirectToLoginPage,
+  useRequireCloudLoginOnShow,
+} from '../../utils/cloudAuthGuard'
 import styles from './index.module.scss'
 
 type ConfirmForm = ProfileDraft
@@ -81,6 +86,7 @@ function EditableTags({
 }
 
 export default function ProfileConfirmPage() {
+  useRequireCloudLoginOnShow()
   const state = useAppStore()
   const { confirmProfile, hydrateApp } = useAppActions()
 
@@ -108,6 +114,11 @@ export default function ProfileConfirmPage() {
         demand: form.demand,
       })
       if (!res.success) {
+        if (isAuthUnauthorizedResponse(res)) {
+          showToast('请先登录')
+          await redirectToLoginPage()
+          return
+        }
         showToast(res.error ?? '保存失败，请稍后重试')
         return
       }

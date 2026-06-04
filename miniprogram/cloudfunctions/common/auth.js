@@ -1,6 +1,7 @@
 const { cloud, db } = require('./db')
 const { AppError } = require('./response')
 const { mapDoc } = require('./mappers')
+const { cleanForDb, logSafe } = require('./util')
 
 function getOpenId() {
   const { OPENID } = cloud.getWXContext()
@@ -30,7 +31,11 @@ async function requireUser() {
       const seed = await db.collection('users').doc('u0').get()
       if (seed.data && !seed.data.openid) {
         await db.collection('users').doc('u0').update({
-          data: { openid, updatedAt: db.serverDate() },
+          data: cleanForDb({
+            openid,
+            updatedAt: db.serverDate(),
+            lastLoginAt: db.serverDate(),
+          }),
         })
         user = { ...seed.data, openid }
       }
@@ -98,6 +103,7 @@ function assertContactOwner(contact, ownerUserId) {
 module.exports = {
   getOpenId,
   getUserByOpenid,
+  upsertUserByOpenid,
   getUserById,
   requireUser,
   getProfile,
@@ -105,4 +111,5 @@ module.exports = {
   isMeetupParticipant,
   assertMeetupParticipant,
   assertContactOwner,
+  cleanForDb,
 }
