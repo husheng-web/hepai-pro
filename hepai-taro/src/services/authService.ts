@@ -144,6 +144,9 @@ export function createAuthService(deps: ServiceDepsWithRefresh) {
             token: true,
           },
           allowMockFallback: !cloudStrict,
+          onHttpSuccess: (data) => {
+            dispatch({ type: 'SYNC_FROM_SERVER', payload: mapAuthMe(data) })
+          },
         },
       )
     },
@@ -166,6 +169,9 @@ export function createAuthService(deps: ServiceDepsWithRefresh) {
             token: true,
           },
           allowMockFallback: !cloudStrict,
+          onHttpSuccess: (data) => {
+            dispatch({ type: 'SYNC_FROM_SERVER', payload: mapAuthMe(data) })
+          },
         },
       )
     },

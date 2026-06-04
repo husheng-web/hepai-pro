@@ -7,4 +7,5 @@ module.exports = {
   ...require('./repos'),
   ...require('./constants'),
   ...require('./util'),
+  ...require('./mainWrap'),
 }

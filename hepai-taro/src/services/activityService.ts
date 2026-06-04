@@ -46,7 +46,11 @@ export function createActivityService(deps: ServiceDepsWithRefresh) {
               token: true,
             },
           },
-          mapCurrentActivity,
+          (data) => {
+            const act = data as import('../store/appTypes').Activity
+            if (!act || !act.id) return mapCurrentActivity(data)
+            return { activities: [act], currentActivityId: act.id }
+          },
           opts?.syncToStore,
         ),
       )

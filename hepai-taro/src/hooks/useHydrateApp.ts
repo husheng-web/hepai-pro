@@ -66,6 +66,11 @@ export function AuthBoot() {
       if (res.success) {
         markCloudLoginSession()
         authDebugLog('[auth debug] cloud boot getCurrentUser ok')
+        try {
+          await hydrateApp()
+        } catch (e) {
+          authDebugLog('[auth debug] cloud boot hydrateApp failed (mockFallback may apply)', e)
+        }
         return
       }
 

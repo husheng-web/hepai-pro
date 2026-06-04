@@ -134,9 +134,15 @@ async function runCloud<T>(
     const msg = e instanceof Error ? e.message : '未知错误'
     const code = e instanceof Error && 'code' in e ? String(e.code) : undefined
     authDebugLog('[cloud debug] runCloud error', { msg, code, e })
+    console.warn('[cloud error]', cloudCall?.name, cloudCall?.action, msg, code)
 
     if (canFallback) {
-      authDebugLog('[auth debug] runCloud failed -> mockFallback runMock')
+      authDebugLog('[auth debug] runCloud failed -> mockFallback runMock', {
+        fn: cloudCall?.name,
+        action: cloudCall?.action,
+        msg,
+        code,
+      })
       return runMock(handler, options)
     }
 

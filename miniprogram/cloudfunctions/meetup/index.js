@@ -18,45 +18,27 @@ const {
   hasOutgoingMeetup,
   nextMeetupId,
   upsertContact,
+  cleanForDb,
+  createMain,
 } = require('hepai-common')
 
-exports.main = async (event) => {
-  const { action, payload = {} } = event
-  try {
-    switch (action) {
-      case 'createMeetupCard':
-        return await createMeetupCard(payload)
-      case 'getMeetupInbox':
-        return await getMeetupInbox()
-      case 'getMeetupDetail':
-        return await getMeetupDetail(payload)
-      case 'respondMeetup':
-        return await respondMeetup(payload)
-      case 'rescheduleMeetup':
-        return await rescheduleMeetup(payload)
-      case 'startFinding':
-        return await startFinding(payload)
-      case 'confirmMet':
-        return await confirmMet(payload)
-      case 'markMissed':
-        return await markMissed(payload)
-      case 'cancelMeetup':
-        return await cancelMeetup(payload)
-      case 'setOpeningTopic':
-        return await setOpeningTopic(payload)
-      case 'getRecognitionCode':
-        return await getRecognitionCode(payload)
-      case 'getMeetingPoints':
-        return await getMeetingPoints()
-      default:
-        return fail(`Unknown action: ${action}`, 'VALIDATION_ERROR')
-    }
-  } catch (err) {
-    if (err instanceof AppError) return fail(err.message, err.code)
-    console.error('[meetup]', action, err)
-    return fail(err.message || '服务器错误', 'INTERNAL_ERROR')
-  }
-}
+exports.main = createMain(
+  {
+    createMeetupCard: (p) => createMeetupCard(p),
+    getMeetupInbox: () => getMeetupInbox(),
+    getMeetupDetail: (p) => getMeetupDetail(p),
+    respondMeetup: (p) => respondMeetup(p),
+    rescheduleMeetup: (p) => rescheduleMeetup(p),
+    startFinding: (p) => startFinding(p),
+    confirmMet: (p) => confirmMet(p),
+    markMissed: (p) => markMissed(p),
+    cancelMeetup: (p) => cancelMeetup(p),
+    setOpeningTopic: (p) => setOpeningTopic(p),
+    getRecognitionCode: (p) => getRecognitionCode(p),
+    getMeetingPoints: () => getMeetingPoints(),
+  },
+  'meetup',
+)
 
 async function getMeetupDoc(meetupId) {
   const id = normalizeMeetupId(meetupId)
@@ -150,8 +132,7 @@ async function createMeetupCard(payload) {
   const id = await nextMeetupId()
   const seq = Number(String(id).replace(/\D/g, '')) || 1
   const codePrefix = pointId.replace(/^p/i, '').toUpperCase()
-  const data = {
-    _id: id,
+  const data = cleanForDb({
     activityId,
     fromUserId: user.id,
     toUserId: peerUserId,
@@ -164,7 +145,7 @@ async function createMeetupCard(payload) {
     code: `${codePrefix}-${String(seq).padStart(2, '0')}`,
     createdAt: Date.now(),
     updatedAt: db.serverDate(),
-  }
+  })
   await db.collection('meetups').doc(id).set({ data })
   await db.collection('users').doc(user.id).update({
     data: { quotaUsed: _.inc(1), updatedAt: db.serverDate() },
@@ -179,7 +160,7 @@ async function createMeetupCard(payload) {
     .where({ viewerId: user.id, userId: peerUserId, activityId })
     .remove()
     .catch(() => {})
-  return ok(mapMeetup(data))
+  return ok(mapMeetup({ _id: id, ...data }))
 }
 
 async function getMeetupInbox() {

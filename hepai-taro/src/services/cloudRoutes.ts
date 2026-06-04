@@ -59,6 +59,11 @@ const ROUTES: RouteMatcher[] = [
     resolve: () => ({ name: 'activity', action: 'getActivities' }),
   },
   {
+    method: 'GET',
+    pattern: /^\/activities\/current$/,
+    resolve: () => ({ name: 'activity', action: 'getCurrentActivity' }),
+  },
+  {
     method: 'POST',
     pattern: /^\/activities\/switch$/,
     resolve: (_m, http) => ({

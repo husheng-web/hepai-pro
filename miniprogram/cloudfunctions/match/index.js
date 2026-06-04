@@ -9,52 +9,54 @@ const {
   mapUser,
   CONTACT_STATUS,
   ICEBREAKER_TEMPLATES,
-  OUTGOING_ACTIVE_MEETUP,
   hasOutgoingMeetup,
   getMatches,
   buildUserFromMatch,
   upsertContact,
+  createMain,
 } = require('hepai-common')
 
-exports.main = async (event) => {
-  const { action, payload = {} } = event
-  try {
-    switch (action) {
-      case 'getRecommendations':
-        return await getRecommendations()
-      case 'getUserDetail':
-        return await getUserDetail(payload)
-      case 'favoriteUser':
-        return await favoriteUser(payload)
-      case 'unfavoriteUser':
-        return await unfavoriteUser(payload)
-      case 'exchangeCard':
-        return await exchangeCard(payload)
-      case 'getQuota':
-        return await getQuota()
-      case 'getIcebreakers':
-        return await getIcebreakers(payload)
-      default:
-        return fail(`Unknown action: ${action}`, 'VALIDATION_ERROR')
-    }
-  } catch (err) {
-    if (err instanceof AppError) return fail(err.message, err.code)
-    console.error('[match]', action, err)
-    return fail(err.message || '服务器错误', 'INTERNAL_ERROR')
-  }
-}
+exports.main = createMain(
+  {
+    getRecommendations: () => getRecommendations(),
+    getUserDetail: (p) => getUserDetail(p),
+    favoriteUser: (p) => favoriteUser(p),
+    unfavoriteUser: (p) => unfavoriteUser(p),
+    exchangeCard: (p) => exchangeCard(p),
+    getQuota: () => getQuota(),
+    getIcebreakers: (p) => getIcebreakers(p),
+  },
+  'match',
+)
 
 async function getRecommendations() {
   const { user } = await requireUser()
   const activityId = user.currentActivityId || 'act1'
-  const matches = await getMatches(user.id, activityId)
+  let matches = await getMatches(user.id, activityId)
+
+  if (!matches.length) {
+    const profiles = await db.collection('user_profiles').where({ activityId }).get()
+    matches = (profiles.data || [])
+      .filter((p) => p.userId && p.userId !== user.id)
+      .sort((a, b) => (b.matchScore || 0) - (a.matchScore || 0))
+      .map((p, i) => ({
+        userId: p.userId,
+        matchScore: p.matchScore || 80,
+        reason: p.reason || '',
+        rank: i,
+      }))
+    if (matches.length) {
+      console.log('[match] getRecommendations seed fallback from user_profiles:', matches.length)
+    }
+  }
+
   const users = []
   for (const m of matches) {
     const hasOutgoing = await hasOutgoingMeetup(user.id, m.userId, activityId)
     if (hasOutgoing) continue
     users.push(await buildUserFromMatch(user.id, activityId, m))
   }
-  return ok(users)
+  return ok(users.filter(Boolean))
 }
 
 async function getUserDetail(payload) {

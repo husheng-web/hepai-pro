@@ -1,5 +1,6 @@
 const { db, _ } = require('./db')
 const { AppError } = require('./response')
+const { cleanForDb } = require('./util')
 const { mapDoc, mapUser, mapContact } = require('./mappers')
 const { getProfile } = require('./auth')
 const { CONTACT_STATUS, OUTGOING_ACTIVE_MEETUP } = require('./constants')
@@ -54,9 +55,10 @@ async function ensureActivityMember(activityId, userId, openid) {
     role: 'guest',
     joinedAt: db.serverDate(),
   }
-  const id = `am_${activityId}_${userId}`
-  await db.collection('activity_members').doc(id).set({ data: { _id: id, ...data } })
-  return { _id: id, ...data }
+  const addRes = await db.collection('activity_members').add({
+    data: cleanForDb(data),
+  })
+  return { _id: addRes._id, ...data }
 }
 
 async function getPeerProfile(peerUserId, activityId) {
@@ -95,7 +97,7 @@ async function upsertContact(ownerUserId, ownerOpenid, activityId, peerUserId, p
     if (nextStatus && nextStatus !== contact.status) {
       validateContactTransition(contact.status, nextStatus)
     }
-    const data = { ...patch, updatedAt: db.serverDate() }
+    const data = cleanForDb({ ...patch, updatedAt: db.serverDate() })
     if (nextStatus) data.status = nextStatus
     await db.collection('contacts').doc(contact._id).update({ data })
     const updated = await db.collection('contacts').doc(contact._id).get()
@@ -105,8 +107,7 @@ async function upsertContact(ownerUserId, ownerOpenid, activityId, peerUserId, p
   const id = `c_${peerUserId}`
   const p = profile || {}
   const u = userRow && userRow.data ? userRow.data : {}
-  const data = {
-    _id: id,
+  const data = cleanForDb({
     ownerUserId,
     ownerOpenid,
     peerUserId,
@@ -120,9 +121,9 @@ async function upsertContact(ownerUserId, ownerOpenid, activityId, peerUserId, p
     lastMeetupId: patch.lastMeetupId || '',
     createdAt: db.serverDate(),
     updatedAt: db.serverDate(),
-  }
+  })
   await db.collection('contacts').doc(id).set({ data })
-  const created = { ...data }
+  const created = { _id: id, ...data }
   return mapDoc(created)
 }
 

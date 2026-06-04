@@ -19,43 +19,26 @@ const {
   enrichContact,
   filterContactsByTab,
   nextFollowUpId,
+  cleanForDb,
+  createMain,
 } = require('hepai-common')
 
-exports.main = async (event) => {
-  const { action, payload = {} } = event
-  try {
-    switch (action) {
-      case 'getContacts':
-        return await getContacts(payload)
-      case 'getContactDetail':
-        return await getContactDetail(payload)
-      case 'saveMemo':
-        return await saveMemo(payload)
-      case 'getFollowUps':
-        return await getFollowUps()
-      case 'updateFollowUp':
-        return await updateFollowUp(payload)
-      case 'markFollowUpDone':
-        return await markFollowUpDone(payload)
-      case 'updateContactStatus':
-        return await updateContactStatus(payload)
-      case 'markProgressing':
-        return await markProgressing(payload)
-      case 'markDealClosed':
-        return await markDealClosed(payload)
-      case 'markNoNeed':
-        return await markNoNeed(payload)
-      case 'createFollowUp':
-        return await createFollowUp(payload)
-      default:
-        return fail(`Unknown action: ${action}`, 'VALIDATION_ERROR')
-    }
-  } catch (err) {
-    if (err instanceof AppError) return fail(err.message, err.code)
-    console.error('[crm]', action, err)
-    return fail(err.message || '服务器错误', 'INTERNAL_ERROR')
-  }
-}
+exports.main = createMain(
+  {
+    getContacts: (p) => getContacts(p),
+    getContactDetail: (p) => getContactDetail(p),
+    saveMemo: (p) => saveMemo(p),
+    getFollowUps: () => getFollowUps(),
+    updateFollowUp: (p) => updateFollowUp(p),
+    markFollowUpDone: (p) => markFollowUpDone(p),
+    updateContactStatus: (p) => updateContactStatus(p),
+    markProgressing: (p) => markProgressing(p),
+    markDealClosed: (p) => markDealClosed(p),
+    markNoNeed: (p) => markNoNeed(p),
+    createFollowUp: (p) => createFollowUp(p),
+  },
+  'crm',
+)
 
 async function getContacts(payload) {
   const { user } = await requireUser()
@@ -121,8 +104,7 @@ async function saveMemo(payload) {
   })
   const fuId = await nextFollowUpId()
   await db.collection('follow_ups').doc(fuId).set({
-    data: {
-      _id: fuId,
+    data: cleanForDb({
       contactId: contact.id || contact._id,
       userId: user.id,
       openid,
@@ -133,12 +115,11 @@ async function saveMemo(payload) {
       status: FOLLOWUP_STATUS.TODO,
       createdAt: db.serverDate(),
       updatedAt: db.serverDate(),
-    },
+    }),
   })
   const memoId = `memo_${Date.now()}`
   await db.collection('memos').doc(memoId).set({
-    data: {
-      _id: memoId,
+    data: cleanForDb({
       meetupId: id,
       contactId: contact.id || contact._id,
       userId: user.id,
@@ -150,7 +131,7 @@ async function saveMemo(payload) {
       note: note || '',
       createdAt: Date.now(),
       updatedAt: db.serverDate(),
-    },
+    }),
   })
   if (meetup.status !== MEETUP_STATUS.MET) {
     await db.collection('meetups').doc(id).update({

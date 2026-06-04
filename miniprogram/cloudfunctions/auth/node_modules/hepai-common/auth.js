@@ -65,23 +65,24 @@ async function upsertProfile(userId, openid, activityId, patch) {
     .where({ userId, activityId })
     .limit(1)
     .get()
-  const data = {
+  const data = cleanForDb({
     userId,
     openid,
     activityId,
     ...patch,
+    supply: patch.supply || [],
+    demand: patch.demand || [],
     updatedAt: db.serverDate(),
-  }
+  })
   if (res.data.length) {
-    await db.collection('user_profiles').doc(res.data[0]._id).update({ data })
-    return { ...res.data[0], ...data, _id: res.data[0]._id }
+    const docId = res.data[0]._id
+    await db.collection('user_profiles').doc(docId).update({ data })
+    return { ...res.data[0], ...data, _id: docId }
   }
   data.createdAt = db.serverDate()
-  data.supply = data.supply || []
-  data.demand = data.demand || []
-  const id = `${userId}_${activityId}`
-  await db.collection('user_profiles').doc(id).set({ data: { _id: id, ...data } })
-  return { _id: id, ...data }
+  const addRes = await db.collection('user_profiles').add({ data })
+  const docId = addRes._id
+  return { _id: docId, ...data }
 }
 
 function isMeetupParticipant(meetup, userId) {
