@@ -333,13 +333,18 @@ export function createAiService(deps: ServiceDeps) {
 
       // 云函数不可用 / 无 Key / 网络失败 → 始终 fallback
       if (!res.success || !res.data) {
+        console.log('[aiService] generateIcebreakers cloud failed, using fallback')
         return ok({
           userId,
           ...LOCAL_FALLBACK_ICEBREAKERS,
         } as IcebreakerResult)
       }
 
-      return res
+      // 映射云函数 { items, source } → 页面需要的 { icebreakers, isFallback }
+      console.log('[aiService] raw response:', JSON.stringify(res.data).slice(0, 200))
+      const normalized = mapIcebreakerResponse(userId, res.data as { items?: IcebreakerItem[]; icebreakers?: string[]; source?: string })
+      console.log('[aiService] normalized result source:', normalized.isFallback ? 'fallback' : 'ai', 'count:', normalized.icebreakers.length)
+      return ok(normalized)
     },
 
     /**

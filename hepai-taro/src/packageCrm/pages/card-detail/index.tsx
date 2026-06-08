@@ -82,6 +82,7 @@ export default function CardDetailPage() {
     try {
       const res = await getIcebreakers(user.id, { preferAiBackend: true })
       const topics = res.data?.icebreakers ?? res.data?.topics ?? []
+      console.log('[card-detail] ai result source:', res.data?.isFallback ? 'fallback' : 'ai', 'count:', topics.length)
       if (topics.length > 0) {
         setIcebreakers(topics.slice(0, 3))
         setIceFallback(Boolean(res.data?.isFallback))

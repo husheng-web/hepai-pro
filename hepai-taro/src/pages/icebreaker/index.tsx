@@ -54,6 +54,7 @@ export default function IcebreakerPage() {
     try {
       const res = await generateIcebreakers(userId)
       const data = res.data
+      console.log('[icebreaker] ai result source:', data?.isFallback ? 'fallback' : 'ai', 'count:', data?.icebreakers?.length)
       if (data && data.icebreakers && data.icebreakers.length > 0) {
         const mapped = data.icebreakers.map((text: string, i: number) => ({
           text,
