@@ -14,7 +14,7 @@ import {
 } from '../../../store/selectors'
 import { copyTextToClipboard } from '../../../utils/helpers'
 import { DEMO_TOAST } from '../../../constants/demoCopy'
-import { goMeetupSend, navigateBack } from '../../../utils/navigation'
+import { goMeetupSend, navigateBack, navigateTo } from '../../../utils/navigation'
 import { showToast } from '../../../utils/toast'
 import styles from './index.module.scss'
 
@@ -86,12 +86,26 @@ export default function CardDetailPage() {
         setIcebreakers(topics.slice(0, 3))
         setIceFallback(Boolean(res.data?.isFallback))
         setIceGenerated(true)
-        if (res.data?.isFallback) showToast('AI 暂时不可用，已为你生成基础破冰建议。')
+        if (res.data?.isFallback) showToast('AI 暂不可用，已为你生成基础破冰建议')
       } else {
-        showToast('生成失败，请稍后重试')
+        setIcebreakers([
+          '可以从对方的行业经验切入，询问他最近关注的机会。',
+          '可以围绕双方供需标签，聊一个具体合作场景。',
+          '可以先从本次活动话题切入，再自然过渡到业务需求。',
+        ])
+        setIceFallback(true)
+        setIceGenerated(true)
+        showToast('AI 暂不可用，已为你生成基础破冰建议')
       }
     } catch {
-      showToast('AI 暂时不可用，已为你生成基础破冰建议。')
+      setIcebreakers([
+        '可以从对方的行业经验切入，询问他最近关注的机会。',
+        '可以围绕双方供需标签，聊一个具体合作场景。',
+        '可以先从本次活动话题切入，再自然过渡到业务需求。',
+      ])
+      setIceFallback(true)
+      setIceGenerated(true)
+      showToast('AI 暂不可用，已为你生成基础破冰建议')
     } finally {
       setIceLoading(false)
     }
@@ -208,7 +222,7 @@ export default function CardDetailPage() {
             </View>
             <View
               className={styles.iceLinkBtn}
-              onClick={() => showToast('完整破冰助手演示版暂未开放')}
+              onClick={() => navigateTo(`/pages/icebreaker/index?userId=${user.id}`)}
             >
               <Text>打开完整破冰助手</Text>
             </View>

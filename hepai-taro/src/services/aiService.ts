@@ -1,17 +1,20 @@
 /**
- * Phase 5 stub paths (server :3000): options.http — /ai/icebreakers, /ai/profile/parse, /ai/match-reason
- * Phase 8A–8C real AI (:8787): VITE_AI_API_BASE_URL + /ai/icebreakers | /parse-profile | /match-reason
- * 统一：15s timeout、fallbackResponse/LOCAL_*_FALLBACK、稳定字段默认值
+ * AI Service — CloudBase 云函数集成
+ *
+ * 所有 AI 调用统一走 CloudBase cloud function "ai"（POST）。
+ * 云函数内部连接 DeepSeek，失败时自动 fallback 到规则模板。
+ * 前端不需要暴露任何 API Key。
  */
 import { ICEBREAKERS } from '../data/mock'
 import { mockAdapter } from './mockAdapter'
 import { getCurrentActivity, getUserById } from '../store/selectors'
-import { aiConfig } from './config'
 import { ok, fallbackResponse } from './request'
 import type { ApiResponse } from './types'
 import type { ServiceDeps } from './types'
 
 const AI_TIMEOUT_MS = 15_000
+
+// ─── Types ──────────────────────────────────────────────────────────
 
 export type ProfileParseResult = {
   name: string
@@ -72,7 +75,8 @@ export type MatchReasonRequestPayload = {
     supplyTags: string[]
     demandTags: string[]
   }
-  activityContext: { name: string; scene: string }
+  baseReason?: string
+  commonTags?: string[]
 }
 
 export type IcebreakerResult = {
@@ -84,7 +88,13 @@ export type IcebreakerResult = {
   isFallback: boolean
 }
 
-const LOCAL_FALLBACK: Omit<IcebreakerResult, 'userId'> = {
+export type IcebreakerItem = {
+  text: string
+  scene: string
+  tone: string
+}
+
+const LOCAL_FALLBACK_ICEBREAKERS: Omit<IcebreakerResult, 'userId'> = {
   topics: [
     '可以从对方的行业经验切入，询问他最近关注的机会。',
     '可以围绕双方供需标签，聊一个具体合作场景。',
@@ -98,6 +108,42 @@ const LOCAL_FALLBACK: Omit<IcebreakerResult, 'userId'> = {
   tone: 'fallback',
   riskNote: 'AI 暂时不可用，已使用本地模板生成。',
   isFallback: true,
+}
+
+// ─── Payload builders ───────────────────────────────────────────────
+
+function buildIcebreakerPayload(deps: ServiceDeps, userId: string) {
+  const state = deps.getState()
+  const currentUser = state.currentUser
+  const targetUser = getUserById(state, userId)
+  const activity = getCurrentActivity(state)
+
+  if (!targetUser) {
+    throw new Error('用户不存在')
+  }
+
+  return {
+    currentUser: {
+      name: currentUser.name,
+      title: currentUser.title ?? '',
+      company: currentUser.company ?? '',
+      industry: currentUser.industry ?? '',
+      supply: currentUser.supply ?? [],
+      demand: currentUser.demand ?? [],
+    },
+    targetUser: {
+      name: targetUser.name,
+      title: targetUser.title ?? '',
+      company: targetUser.company ?? '',
+      industry: targetUser.industry ?? '',
+      supply: targetUser.supply ?? [],
+      demand: targetUser.demand ?? [],
+    },
+    activity: {
+      name: activity?.name ?? '商务活动',
+      scene: '线下会议社交',
+    },
+  }
 }
 
 function buildMatchReasonPayload(deps: ServiceDeps, userId: string): MatchReasonRequestPayload {
@@ -127,10 +173,36 @@ function buildMatchReasonPayload(deps: ServiceDeps, userId: string): MatchReason
       supplyTags: targetUser.supply ?? [],
       demandTags: targetUser.demand ?? [],
     },
-    activityContext: {
-      name: activity?.name ?? '商务活动',
-      scene: '线下会议社交',
-    },
+    baseReason: targetUser.reason ?? '',
+    commonTags: [],
+  }
+}
+
+// ─── Mappers ────────────────────────────────────────────────────────
+
+function mapIcebreakerResponse(userId: string, data: {
+  items?: IcebreakerItem[]
+  icebreakers?: string[]
+  source?: string
+}): IcebreakerResult {
+  const isFallback = data.source === 'fallback' || !data.source || data.source !== 'ai'
+
+  let icebreakers: string[]
+  if (data.items && data.items.length > 0) {
+    icebreakers = data.items.map((item) => item.text)
+  } else if (data.icebreakers && data.icebreakers.length > 0) {
+    icebreakers = data.icebreakers
+  } else {
+    icebreakers = LOCAL_FALLBACK_ICEBREAKERS.icebreakers
+  }
+
+  return {
+    userId,
+    topics: icebreakers,
+    icebreakers,
+    tone: isFallback ? 'fallback' : 'natural',
+    riskNote: isFallback ? 'AI 暂时不可用，已使用基础模板生成。' : '由 AI 生成',
+    isFallback,
   }
 }
 
@@ -140,6 +212,7 @@ function mapMatchReasonData(
     reason?: string
     commonTopics?: string[]
     suggestedAction?: string
+    source?: string
   },
   fallback: boolean,
 ): MatchReasonResult {
@@ -150,6 +223,27 @@ function mapMatchReasonData(
     commonTopics: data.commonTopics?.length ? data.commonTopics : fb.commonTopics,
     suggestedAction: data.suggestedAction ?? fb.suggestedAction,
     fallback,
+  }
+}
+
+function mapProfileResult(data: Record<string, unknown>): ProfileParseResult {
+  const fb = LOCAL_PROFILE_FALLBACK
+  const isFallback = data.source === 'fallback' || !data.source || data.source !== 'ai'
+  return {
+    name: (data.name as string) ?? '',
+    title: (data.title as string) ?? fb.title,
+    company: (data.company as string) ?? '',
+    industry: (data.industry as string) ?? fb.industry,
+    supplyTags: Array.isArray(data.supplyTags) && data.supplyTags.length > 0
+      ? data.supplyTags as string[]
+      : fb.supplyTags,
+    demandTags: Array.isArray(data.demandTags) && data.demandTags.length > 0
+      ? data.demandTags as string[]
+      : fb.demandTags,
+    summary: (data.summary as string) ?? fb.summary,
+    confidence: typeof data.confidence === 'number' ? data.confidence : fb.confidence,
+    needManualReview: isFallback || (typeof data.confidence === 'number' && data.confidence < 0.7),
+    isFallback,
   }
 }
 
@@ -167,280 +261,29 @@ function persistMatchReason(deps: ServiceDeps, userId: string, result: MatchReas
   })
 }
 
-async function fetchMatchReason(
-  payload: MatchReasonRequestPayload,
-): Promise<ApiResponse<MatchReasonResult>> {
-  const baseUrl = aiConfig.aiApiBaseUrl.replace(/\/$/, '')
-  if (!baseUrl) {
-    return fallbackResponse(LOCAL_MATCH_REASON_FALLBACK, 'AI backend 未配置')
-  }
-
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), AI_TIMEOUT_MS)
-
-  try {
-    const res = await fetch(`${baseUrl}/ai/match-reason`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-      signal: controller.signal,
-    })
-
-    if (!res.ok) {
-      return fallbackResponse(LOCAL_MATCH_REASON_FALLBACK, `HTTP ${res.status}`)
-    }
-
-    const json = (await res.json()) as {
-      success?: boolean
-      data?: {
-        matchScore: number
-        reason: string
-        commonTopics: string[]
-        suggestedAction: string
-      }
-      fallback?: boolean
-    }
-
-    if (json.success && json.data) {
-      return ok(mapMatchReasonData(json.data, Boolean(json.fallback)))
-    }
-
-    return fallbackResponse(LOCAL_MATCH_REASON_FALLBACK, '响应格式无效')
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : '请求失败'
-    return fallbackResponse(LOCAL_MATCH_REASON_FALLBACK, msg)
-  } finally {
-    clearTimeout(timer)
-  }
-}
-
-function buildPayload(deps: ServiceDeps, userId: string) {
-  const state = deps.getState()
-  const currentUser = state.currentUser
-  const targetUser = getUserById(state, userId)
-  const activity = getCurrentActivity(state)
-
-  if (!targetUser) {
-    throw new Error('用户不存在')
-  }
-
-  return {
-    currentUser: {
-      name: currentUser.name,
-      title: currentUser.title,
-      company: currentUser.company,
-      supplyTags: currentUser.supply ?? [],
-      demandTags: currentUser.demand ?? [],
-    },
-    targetUser: {
-      name: targetUser.name,
-      title: targetUser.title,
-      company: targetUser.company,
-      supplyTags: targetUser.supply ?? [],
-      demandTags: targetUser.demand ?? [],
-    },
-    activityContext: {
-      name: activity?.name ?? '商务活动',
-      scene: '线下会议社交',
-    },
-    matchReason:
-      targetUser.reason ??
-      '双方在业务方向与资源互补方面具有较高匹配潜力，建议优先安排线下约见。',
-  }
-}
-
-function mapResponse(userId: string, data: {
-  icebreakers: string[]
-  tone: string
-  riskNote: string
-}, fallback: boolean): IcebreakerResult {
-  return {
-    userId,
-    topics: data.icebreakers,
-    icebreakers: data.icebreakers,
-    tone: data.tone,
-    riskNote: data.riskNote,
-    isFallback: fallback,
-  }
-}
-
-async function fetchAiBackend(
-  deps: ServiceDeps,
-  userId: string,
-): Promise<ApiResponse<IcebreakerResult>> {
-  const baseUrl = aiConfig.aiApiBaseUrl.replace(/\/$/, '')
-  if (!baseUrl) {
-    return fallbackResponse(
-      { userId, ...LOCAL_FALLBACK },
-      'AI backend 未配置',
-    )
-  }
-
-  let payload
-  try {
-    payload = buildPayload(deps, userId)
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : '用户不存在'
-    return fallbackResponse({ userId, ...LOCAL_FALLBACK }, msg)
-  }
-
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), AI_TIMEOUT_MS)
-
-  try {
-    const res = await fetch(`${baseUrl}/ai/icebreakers`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-      signal: controller.signal,
-    })
-
-    if (!res.ok) {
-      return fallbackResponse({ userId, ...LOCAL_FALLBACK }, `HTTP ${res.status}`)
-    }
-
-    const json = (await res.json()) as {
-      success?: boolean
-      data?: { icebreakers: string[]; tone: string; riskNote: string }
-      fallback?: boolean
-    }
-
-    if (json.success && json.data?.icebreakers?.length === 3) {
-      return ok(
-        mapResponse(userId, json.data, Boolean(json.fallback)),
-      )
-    }
-
-    return fallbackResponse({ userId, ...LOCAL_FALLBACK }, '响应格式无效')
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : '请求失败'
-    return fallbackResponse({ userId, ...LOCAL_FALLBACK }, msg)
-  } finally {
-    clearTimeout(timer)
-  }
-}
-
-function mockResult(userId: string): IcebreakerResult {
-  const topics = [...ICEBREAKERS].slice(0, 3)
-  return {
-    userId,
-    topics,
-    icebreakers: topics,
-    tone: 'natural',
-    riskNote: '基于本地 mock 数据生成。',
-    isFallback: true,
-  }
-}
-
-async function fetchProfileParse(
-  payload: {
-    text: string
-    activityContext: { name: string; scene: string }
-  },
-): Promise<ApiResponse<ProfileParseResult>> {
-  const baseUrl = aiConfig.aiApiBaseUrl.replace(/\/$/, '')
-  if (!baseUrl) {
-    return fallbackResponse(LOCAL_PROFILE_FALLBACK, 'AI backend 未配置')
-  }
-
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), AI_TIMEOUT_MS)
-
-  try {
-    const res = await fetch(`${baseUrl}/ai/parse-profile`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-      signal: controller.signal,
-    })
-
-    if (!res.ok) {
-      return fallbackResponse(LOCAL_PROFILE_FALLBACK, `HTTP ${res.status}`)
-    }
-
-    const json = (await res.json()) as {
-      success?: boolean
-      data?: {
-        name: string
-        title: string
-        company: string
-        industry: string
-        supplyTags: string[]
-        demandTags: string[]
-        summary: string
-        confidence: number
-        needManualReview: boolean
-      }
-      fallback?: boolean
-    }
-
-    if (json.success && json.data) {
-      const d = json.data
-      return ok({
-        name: d.name ?? '',
-        title: d.title ?? LOCAL_PROFILE_FALLBACK.title,
-        company: d.company ?? '',
-        industry: d.industry ?? LOCAL_PROFILE_FALLBACK.industry,
-        supplyTags: d.supplyTags?.length ? d.supplyTags : LOCAL_PROFILE_FALLBACK.supplyTags,
-        demandTags: d.demandTags?.length ? d.demandTags : LOCAL_PROFILE_FALLBACK.demandTags,
-        summary: d.summary ?? LOCAL_PROFILE_FALLBACK.summary,
-        confidence: d.confidence ?? LOCAL_PROFILE_FALLBACK.confidence,
-        needManualReview: d.needManualReview ?? true,
-        isFallback: Boolean(json.fallback),
-      })
-    }
-
-    return fallbackResponse(LOCAL_PROFILE_FALLBACK, '响应格式无效')
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : '请求失败'
-    return fallbackResponse(LOCAL_PROFILE_FALLBACK, msg)
-  } finally {
-    clearTimeout(timer)
-  }
-}
+// ─── Service factory ────────────────────────────────────────────────
 
 export function createAiService(deps: ServiceDeps) {
   return {
+    /**
+     * AI 画像解析 — 从文本中提取商务画像
+     * POST /ai/profile/parse → cloud function "ai" → action "parseProfile"
+     */
     async parseProfile(payload: {
       text: string
       activityContext: { name: string; scene: string }
     }) {
-      return fetchProfileParse(payload)
-    },
-
-    async getIcebreakers(
-      userId: string,
-      options?: { preferAiBackend?: boolean },
-    ) {
-      if (options?.preferAiBackend && aiConfig.aiApiBaseUrl) {
-        return fetchAiBackend(deps, userId)
-      }
-
-      return ok(mockResult(userId))
-    },
-
-    async mockParseProfile(payload: {
-      fileName?: string
-      industry?: string
-      title?: string
-    }) {
       return mockAdapter(
-        () => ({
-          confidence: 0.86,
-          parsed: {
-            industry: payload.industry ?? '科技互联网',
-            title: payload.title ?? '产品总监',
-            supply: ['产品设计', '团队管理'],
-            demand: ['A轮融资', '渠道合作'],
-          },
-          source: payload.fileName ?? 'upload.pdf',
-        }),
+        () => {
+          return LOCAL_PROFILE_FALLBACK
+        },
         undefined,
         {
+          fallback: LOCAL_PROFILE_FALLBACK,
           http: {
             method: 'POST',
             path: '/ai/profile/parse',
-            body: payload,
+            body: { text: payload.text, filesMeta: { activityContext: payload.activityContext } },
             token: true,
           },
           allowMockFallback: false,
@@ -448,26 +291,69 @@ export function createAiService(deps: ServiceDeps) {
       )
     },
 
-    async enhanceMatchReason(userId: string) {
-      if (aiConfig.aiApiBaseUrl) {
-        try {
-          const payload = buildMatchReasonPayload(deps, userId)
-          const res = await fetchMatchReason(payload)
-          const result = res.data ?? LOCAL_MATCH_REASON_FALLBACK
-          persistMatchReason(deps, userId, result)
-          return { ...res, data: result }
-        } catch {
-          const result = LOCAL_MATCH_REASON_FALLBACK
-          persistMatchReason(deps, userId, result)
-          return fallbackResponse(result, '请求失败')
-        }
+    /**
+     * 生成破冰话题 — 为指定用户生成开场话题
+     * POST /ai/icebreakers → cloud function "ai" → action "generateIcebreakers"
+     */
+    async generateIcebreakers(userId: string) {
+      let httpBody: Record<string, unknown>
+      try {
+        httpBody = buildIcebreakerPayload(deps, userId)
+      } catch {
+        return ok({
+          userId,
+          ...LOCAL_FALLBACK_ICEBREAKERS,
+        } as IcebreakerResult)
       }
 
-      let httpBody: MatchReasonRequestPayload | { userId: string } = { userId }
+      const res = await mockAdapter(
+        () => {
+          const topics = [...ICEBREAKERS].slice(0, 3)
+          return {
+            userId,
+            topics,
+            icebreakers: topics,
+            tone: 'natural',
+            riskNote: '基于本地 mock 数据生成。',
+            isFallback: true,
+          } as IcebreakerResult
+        },
+        undefined,
+        {
+          fallback: { userId, ...LOCAL_FALLBACK_ICEBREAKERS },
+          http: {
+            method: 'POST',
+            path: '/ai/icebreakers',
+            body: httpBody,
+            token: true,
+          },
+          allowMockFallback: false,
+        },
+      )
+
+      // 云函数不可用 / 无 Key / 网络失败 → 始终 fallback
+      if (!res.success || !res.data) {
+        return ok({
+          userId,
+          ...LOCAL_FALLBACK_ICEBREAKERS,
+        } as IcebreakerResult)
+      }
+
+      return res
+    },
+
+    /**
+     * AI 匹配理由增强 — 生成深度推荐理由
+     * POST /ai/match-reason → cloud function "ai" → action "enhanceMatchReason"
+     */
+    async enhanceMatchReason(userId: string) {
+      let httpBody: MatchReasonRequestPayload
       try {
         httpBody = buildMatchReasonPayload(deps, userId)
       } catch {
-        httpBody = { userId }
+        const result = LOCAL_MATCH_REASON_FALLBACK
+        persistMatchReason(deps, userId, result)
+        return fallbackResponse(result, '用户不存在')
       }
 
       return mockAdapter(
@@ -475,12 +361,10 @@ export function createAiService(deps: ServiceDeps) {
           const user = deps.getState().users.find((u) => u.id === userId)
           const result: MatchReasonResult = {
             matchScore: user?.matchScore ?? 88,
-            reason:
-              user?.reason ??
-              '双方在业务方向与资源互补方面具有较高匹配潜力，建议优先安排线下约见。',
+            reason: user?.reason ?? '双方在业务方向与资源互补方面具有较高匹配潜力，建议优先安排线下约见。',
             commonTopics: user?.supply?.slice(0, 2) ?? ['业务合作', '资源对接'],
             suggestedAction: '建议发送约见卡，进行一次简短交流。',
-            fallback: false,
+            fallback: true,
           }
           persistMatchReason(deps, userId, result)
           return result
@@ -497,6 +381,41 @@ export function createAiService(deps: ServiceDeps) {
           allowMockFallback: false,
         },
       )
+    },
+
+    /**
+     * [deprecated] 旧获取破冰话题接口 — 直接返回 mock
+     */
+    async getIcebreakers(
+      userId: string,
+      _options?: { preferAiBackend?: boolean },
+    ) {
+      if (_options?.preferAiBackend) {
+        return this.generateIcebreakers(userId)
+      }
+      const topics = [...ICEBREAKERS].slice(0, 3)
+      return ok({
+        userId,
+        topics,
+        icebreakers: topics,
+        tone: 'natural',
+        riskNote: '基于本地数据生成。',
+        isFallback: true,
+      } as IcebreakerResult)
+    },
+
+    /**
+     * [deprecated] 旧画像解析
+     */
+    async mockParseProfile(payload: {
+      fileName?: string
+      industry?: string
+      title?: string
+    }) {
+      return this.parseProfile({
+        text: `行业: ${payload.industry || ''}, 职位: ${payload.title || ''}`,
+        activityContext: { name: '商务活动', scene: '线下会议社交' },
+      })
     },
   }
 }

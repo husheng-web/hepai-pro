@@ -106,6 +106,7 @@ export function useAppActions() {
     unfavoriteUser: match.unfavoriteUser,
     exchangeCard: match.exchangeCard,
     getIcebreakers: match.getIcebreakers,
+    generateIcebreakers: ai.generateIcebreakers,
     getQuota: match.getQuota,
     canCreateMeetup: match.canCreateMeetup,
     createMeetupCard: meetup.createMeetupCard,

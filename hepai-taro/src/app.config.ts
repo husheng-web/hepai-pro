@@ -10,6 +10,7 @@ export default {
     'pages/profile/index',
     'pages/scan/index',
     'pages/scan-result/index',
+    'pages/icebreaker/index',
   ],
   subPackages: [
     {
