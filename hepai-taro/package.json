@@ -11,9 +11,10 @@
   "scripts": {
     "build:weapp": "taro build --type weapp",
     "build:weapp:cloud": "cross-env NODE_ENV=development taro build --type weapp",
-    "vendor:cloudfunctions": "node ../miniprogram/cloudfunctions/scripts/vendor-common.mjs",
-    "vendor:cloudfunctions:auth": "node ../miniprogram/cloudfunctions/scripts/vendor-common.mjs auth",
-    "seed:jsonl": "node ../miniprogram/cloudbase/scripts/convert-seed-to-jsonl.mjs",
+    "prepare:cloudfunctions": "node ../miniprogram/cloudfunctions/scripts/copy-common.mjs auth activity match meetup crm ai notification scan",
+    "check:cloudfunctions": "node ../miniprogram/cloudfunctions/scripts/check-cloudfunction-package.mjs auth activity match meetup crm ai notification scan",
+    "seed:jsonl": "node ../miniprogram/cloudbase/scripts/check-cloud-seed-consistency.mjs && node ../miniprogram/cloudbase/scripts/convert-seed-to-jsonl.mjs",
+    "check:seed": "node ../miniprogram/cloudbase/scripts/check-cloud-seed-consistency.mjs",
     "dev:weapp": "npm run build:weapp -- --watch",
     "build:h5": "taro build --type h5",
     "dev:h5": "npm run build:h5 -- --watch"
@@ -40,6 +41,7 @@
     "@types/react": "^18.2.0",
     "babel-preset-taro": "3.6.34",
     "copy-webpack-plugin": "^11.0.0",
+    "cross-env": "^7.0.3",
     "sass": "^1.72.0",
     "typescript": "^5.3.0",
     "webpack": "5.91.0"

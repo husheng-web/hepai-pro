@@ -1,5 +1,22 @@
 @import '../../../styles/tokens.scss';
 
+@mixin crmCardActionBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 0 14px;
+  text-align: center;
+
+  text {
+    text-align: center;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
 .clickable {
   
 }
@@ -70,6 +87,23 @@
   background: #e2e2e2;
 }
 
+.meetupIdentity,
+.progressIdentity,
+.noneIdentity {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  flex: 1;
+}
+
+.identityText {
+  display: block;
+  width: 100%;
+  white-space: pre-wrap;
+  word-break: normal;
+}
+
 .meetupName {
   margin: 0;
   font-size: $font-h3-size;
@@ -84,6 +118,10 @@
   font-weight: $font-weight-medium;
   line-height: $font-body-s-line;
   color: $color-text-muted;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 
 .meetupTags {
@@ -155,9 +193,7 @@
 }
 
 .btnPrimaryFull {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  @include crmCardActionBtn;
   gap: 8px;
   width: 100%;
   min-height: 44px;
@@ -170,17 +206,30 @@
   font-weight: $font-weight-semibold;
   line-height: $font-body-m-line;
   color: #fff;
-  
+
+  text {
+    color: #fff;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+  }
 }
 
-.meetupActions {
+.meetupActions,
+.progressActions,
+.noneActions,
+.closedActions {
   display: flex;
   gap: 12px;
+  min-width: 0;
+  width: 100%;
 }
 
 .btnGhost {
+  @include crmCardActionBtn;
   flex: 1;
   min-height: 44px;
+  min-width: 0;
   border: none;
   border-radius: $radius-pill;
   background: #eee;
@@ -189,16 +238,21 @@
   font-weight: $font-weight-medium;
   line-height: $font-body-s-line;
   color: $color-text-primary;
-  
+
+  text {
+    color: $color-text-primary;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+  }
 }
 
 .btnPrimary {
+  @include crmCardActionBtn;
   flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   gap: 8px;
   min-height: 44px;
+  min-width: 0;
   border: none;
   border-radius: $radius-pill;
   background: $color-accent;
@@ -207,7 +261,13 @@
   font-weight: $font-weight-semibold;
   line-height: $font-body-m-line;
   color: #fffbff;
-  
+
+  text {
+    color: #fffbff;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+  }
 }
 
 /* —— Progress (推进中) —— */
@@ -245,7 +305,9 @@
 .progressProfile {
   display: flex;
   gap: 12px;
-  align-items: center;
+  align-items: flex-start;
+  min-width: 0;
+  flex: 1;
 }
 
 .progressAvatar {
@@ -263,6 +325,10 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  width: 100%;
+}
+
+.progressNameText {
   margin: 0;
   font-size: $font-h3-size;
   font-weight: $font-weight-semibold;
@@ -278,10 +344,15 @@
 }
 
 .progressRole {
-  margin: 0;
+  display: block;
+  width: 100%;
+  margin: 4px 0 0;
   font-size: $font-body-m-size;
   line-height: $font-body-m-line;
   color: $color-text-muted;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .intentBadge {
@@ -372,14 +443,12 @@
   color: $color-accent-bright;
 }
 
-.progressActions {
-  display: flex;
-  gap: 12px;
-}
 
 .btnOutline {
+  @include crmCardActionBtn;
   flex: 1;
   min-height: 40px;
+  min-width: 0;
   border: 1px solid #e1bdca;
   border-radius: $radius-pill;
   background: transparent;
@@ -388,12 +457,20 @@
   font-weight: $font-weight-medium;
   line-height: $font-body-s-line;
   color: $color-text-primary;
-  
+
+  text {
+    color: $color-text-primary;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+  }
 }
 
 .btnPrimarySm {
+  @include crmCardActionBtn;
   flex: 1;
   min-height: 40px;
+  min-width: 0;
   border: none;
   border-radius: $radius-pill;
   background: $color-accent;
@@ -403,7 +480,13 @@
   font-weight: $font-weight-medium;
   line-height: $font-body-s-line;
   color: #fff;
-  
+
+  text {
+    color: #fff;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+  }
 }
 
 /* —— Simple fallback —— */
@@ -429,11 +512,15 @@
 }
 
 .simpleBody {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   flex: 1;
   min-width: 0;
 }
 
 .simpleName {
+  display: block;
   margin: 0;
   font-size: $font-h2-size;
   font-weight: $font-weight-semibold;
@@ -442,9 +529,14 @@
 }
 
 .simpleMeta {
+  display: block;
   margin: 4px 0 0;
   font-size: $font-caption-size;
   color: $color-text-muted;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 
 .simpleStatus {
@@ -603,17 +695,9 @@
   font-weight: $font-weight-semibold;
 }
 
-.closedActions {
-  display: flex;
-  gap: 12px;
-}
 
 .closedActions .btnOutline,
 .closedActions .btnPrimarySm {
-  flex: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   gap: 6px;
 }
 
@@ -631,7 +715,7 @@
 
 .noneHead {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
 }
 
@@ -666,10 +750,14 @@
 }
 
 .noneRole {
-  margin: 2px 0 0;
+  margin: 0;
   font-size: $font-body-s-size;
   line-height: $font-body-s-line;
   color: $color-text-muted;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 
 .noneTag {
@@ -699,15 +787,12 @@
   color: $color-text-secondary;
 }
 
-.noneActions {
-  display: flex;
-  gap: 10px;
-}
 
 .btnOutlineAccent {
+  @include crmCardActionBtn;
   flex: 1;
   min-height: 40px;
-  padding: 8px 12px;
+  min-width: 0;
   border: 1px solid rgba(178, 0, 115, 0.35);
   border-radius: 999px;
   background: #fff;
@@ -716,12 +801,11 @@
   font-weight: $font-weight-medium;
   line-height: $font-body-s-line;
   color: $color-accent;
-  
-}
 
-.noneActions .btnOutline {
-  flex: 1;
-  min-height: 40px;
-  font-size: $font-body-s-size;
-  line-height: $font-body-s-line;
+  text {
+    color: $color-accent;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+  }
 }

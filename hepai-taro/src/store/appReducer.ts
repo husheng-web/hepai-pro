@@ -218,7 +218,9 @@ export function appReducer(state: AppState, action: AppAction): AppState {
     }
 
     case 'CREATE_MEETUP_CARD': {
-      if (!canSendMeetupCard(state.quota)) return state
+      if (!canSendMeetupCard(state.quota)) {
+        throw new Error('今日约见卡额度已用完')
+      }
       if (hasOutgoingMeetupWithUser(state, action.userId)) {
         throw new Error('已向该用户发送约见卡，请勿重复发送')
       }

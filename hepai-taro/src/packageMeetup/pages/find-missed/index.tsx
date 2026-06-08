@@ -7,7 +7,7 @@ import { canEnterFinding } from '../../../constants/status'
 import { useAppActions } from '../../../hooks/useAppActions'
 import { useAppStore } from '../../../store/appStore'
 import { getMeetupById } from '../../../store/selectors'
-import { navigateBack, navigateTo, switchTab } from '../../../utils/navigation'
+import { goInbox, goMeetupDetail, navigateBack } from '../../../utils/navigation'
 import { safeText } from '../../../utils/safeDisplay'
 import { showToast } from '../../../utils/toast'
 import styles from './index.module.scss'
@@ -29,8 +29,12 @@ export default function FindMissedPage() {
         showToast(res.error ?? '操作失败')
         return
       }
-      showToast('已记录未碰面')
-      switchTab('/pages/inbox/index')
+      const navigated = await goInbox()
+      if (!navigated) {
+        showToast('已记录未碰面，请从底部进入收件箱')
+      }
+    } catch {
+      showToast('操作失败，请稍后重试')
     } finally {
       setSubmitting(false)
     }
@@ -60,7 +64,7 @@ export default function FindMissedPage() {
       >
         <View className={styles.page}>
           <EmptyState title="当前状态无法补救" description="该约见已结束，请返回收件箱" />
-          <View className={styles.btnSecondary} onClick={() => switchTab('/pages/inbox/index')}>
+          <View className={styles.btnSecondary} onClick={() => void goInbox()}>
             <Text>返回收件箱</Text>
           </View>
         </View>
@@ -86,11 +90,11 @@ export default function FindMissedPage() {
           </View>
           <View
             className={styles.btnSecondary}
-            onClick={() => navigateTo(`/packageMeetup/pages/meetup-detail/index?id=${id}`)}
+            onClick={() => void goMeetupDetail(id)}
           >
             <Text>返回约见详情改期</Text>
           </View>
-          <View className={styles.btnGhost} onClick={() => switchTab('/pages/inbox/index')}>
+          <View className={styles.btnGhost} onClick={() => void goInbox()}>
             <Text>返回收件箱</Text>
           </View>
         </View>

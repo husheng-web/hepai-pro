@@ -11,7 +11,7 @@ import {
   createScanService,
 } from '../services'
 import { apiConfig } from '../services/config'
-import { clearAuthToken, getAuthToken } from '../services/httpClient'
+import { clearAuthToken } from '../services/httpClient'
 import { createRefreshService } from '../services/serverSync'
 import { useAppStoreApi } from '../store/appStore'
 
@@ -55,6 +55,7 @@ export function useAppActions() {
     getContacts: (tab, o) => crm.getContacts(tab, o),
     getFollowUps: (o) => crm.getFollowUps(o),
     getQuota: (o) => match.getQuota(o),
+    getMeetingPoints: (o) => meetup.getMeetingPoints(o),
   })
 
   const setProfileDraft = useCallback(
@@ -71,9 +72,13 @@ export function useAppActions() {
   )
 
   const hydrateApp = useCallback(async () => {
-    if (apiConfig.mockMode || !getAuthToken()) return
+    if (apiConfig.mockMode) return
     try {
+      console.log('[hydrate] start')
+      console.log('[hydrate] currentUserId', stateRef.current.currentUser?.id || '')
       await refreshRef.current?.hydrateApp()
+      console.log('[hydrate] recommendations count', stateRef.current.recommendations?.length || 0)
+      console.log('[hydrate] done')
     } catch (e) {
       const msg = e instanceof Error ? e.message : '同步失败'
       if (msg.includes('401') || msg.includes('AUTH') || msg.includes('未登录')) {

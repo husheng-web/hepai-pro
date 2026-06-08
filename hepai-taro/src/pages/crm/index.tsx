@@ -146,12 +146,7 @@ export default function CrmPage() {
             <FigmaIcon src={assets.icons.scan} width={20} height={20} />
           </View>
           <Text className={styles.headerTitle}>和拍 Pro</Text>
-          <View
-            className={styles.headerIconBtn}
-            onClick={() => showToast('通知中心演示版暂未开放')}
-          >
-            <FigmaIcon src={assets.icons.bell} width={16} height={20} />
-          </View>
+          <View className={styles.headerIconPlaceholder} />
         </View>
 
         <View className={styles.mainTabs}>
@@ -180,18 +175,16 @@ export default function CrmPage() {
             ))}
           </View>
         )}
-      </View>
 
-      <ScrollView scrollY scrollIntoView={scrollIntoView} className={styles.page}>
         {isAllTab(tab) && (
-          <>
+          <View className={styles.allToolbar}>
             <SearchBar
               className={styles.search}
               value={searchQuery}
               onInput={setSearchQuery}
               onSearch={setSearchQuery}
             />
-            <ScrollView scrollX className={styles.filters} enableFlex>
+            <ScrollView scrollX className={styles.filters} enableFlex showScrollbar={false}>
               {QUICK_FILTERS.map((label) => (
                 <View
                   key={label}
@@ -203,7 +196,21 @@ export default function CrmPage() {
                 </View>
               ))}
             </ScrollView>
+          </View>
+        )}
+      </View>
 
+      <ScrollView
+        scrollY
+        scrollX={false}
+        scrollIntoView={scrollIntoView}
+        className={styles.scrollArea}
+        enableFlex
+        showScrollbar={false}
+      >
+        <View className={styles.page}>
+        {isAllTab(tab) && (
+          <>
             <View className={styles.listWrap}>
               {filteredList.length === 0 ? (
                 <EmptyState
@@ -255,7 +262,7 @@ export default function CrmPage() {
         {tab === CRM_TAB.PENDING && (
           <View className={styles.taskPane}>
             <View className={styles.taskHeader}>
-              <View>
+              <View className={styles.paneIntroInline}>
                 <Text className={styles.taskTitle}>即将开始</Text>
                 <Text className={styles.taskSub}>
                   {filteredPendingCards.length} 个已预约会议
@@ -290,7 +297,7 @@ export default function CrmPage() {
         {tab === CRM_TAB.PROGRESS && (
           <View className={styles.taskPane}>
             <View className={styles.paneIntro}>
-              <View>
+              <View className={styles.paneIntroInline}>
                 <Text className={styles.paneTitle}>推进中</Text>
                 <Text className={styles.paneSub}>{progressCards.length} 位合作对象</Text>
               </View>
@@ -315,7 +322,7 @@ export default function CrmPage() {
         {tab === CRM_TAB.CLOSED && (
           <View className={styles.taskPane}>
             <View className={styles.paneIntro}>
-              <View>
+              <View className={styles.paneIntroInline}>
                 <Text className={styles.paneTitle}>已成交</Text>
                 <Text className={styles.paneSub}>{closedCards.length} 位合作伙伴</Text>
               </View>
@@ -340,9 +347,11 @@ export default function CrmPage() {
         {tab === CRM_TAB.NONE && (
           <View className={styles.taskPane}>
             <View className={styles.paneIntro}>
-              <View>
+              <View className={styles.paneIntroText}>
                 <Text className={styles.paneTitle}>暂无需求 · {noneCards.length} 位联系人</Text>
-                <Text className={styles.paneSub}>合适时机可重新激活这些潜在资源。</Text>
+                <Text className={`${styles.paneSub} ${styles.paneSubLine}`}>
+                  合适时机可重新激活这些潜在资源。
+                </Text>
               </View>
             </View>
             <View className={styles.taskStack}>
@@ -366,6 +375,7 @@ export default function CrmPage() {
             </Text>
           </View>
         )}
+        </View>
       </ScrollView>
 
       <SimpleSheet open={pendingFilterOpen} title="会议筛选" onClose={() => setPendingFilterOpen(false)}>

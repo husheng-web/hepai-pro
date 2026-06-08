@@ -61,9 +61,17 @@
 
 .topRow {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
+}
+
+.identityText {
+  flex: 1;
+  min-width: 0;
+  display: block;
+  white-space: pre-wrap;
+  word-break: normal;
 }
 
 .name {
@@ -80,6 +88,10 @@
   font-weight: $font-weight-medium;
   line-height: $font-caption-line;
   color: $color-text-muted;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 
 .activity {

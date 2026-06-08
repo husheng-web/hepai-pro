@@ -1,5 +1,6 @@
 import Taro from '@tarojs/taro'
 import { canUseWxCloud } from '../utils/wxCloud'
+import { sanitizeCloudErrorForUser, logCloudError } from '../utils/cloudError'
 import { clearAuthToken } from './httpClient'
 import type { ApiResponse } from './types'
 
@@ -36,22 +37,87 @@ export function hasWxCloud(): boolean {
   return getCloudApi() != null
 }
 
-function parseCloudResult<T>(raw: unknown): ApiResponse<T> {
-  if (raw == null || typeof raw !== 'object') {
-    throw new CloudBaseError('云函数返回格式无效')
-  }
-  const res = raw as ApiResponse<T>
-  if (typeof res.success !== 'boolean') {
-    throw new CloudBaseError('云函数返回缺少 success 字段')
-  }
-  if (!res.success) {
-    const message = res.message ?? res.error ?? '云函数调用失败'
-    if (res.code === 'AUTH_UNAUTHORIZED') {
-      clearAuthToken()
+function unwrapCloudRaw(raw: unknown): unknown {
+  if (typeof raw === 'string') {
+    try {
+      return JSON.parse(raw) as unknown
+    } catch {
+      return raw
     }
-    throw new CloudBaseError(message, res.code)
   }
-  return res
+  return raw
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
+/** 将 CloudBase 各种历史返回格式规范为 ApiResponse */
+export function normalizeCloudResult<T>(raw: unknown): ApiResponse<T> | null {
+  const unwrapped = unwrapCloudRaw(raw)
+  if (unwrapped == null) return null
+  if (!isRecord(unwrapped)) return null
+
+  if (typeof unwrapped.success === 'boolean') {
+    const data = ('data' in unwrapped ? unwrapped.data : {}) as T
+    return {
+      success: unwrapped.success,
+      data,
+      message: typeof unwrapped.message === 'string' ? unwrapped.message : undefined,
+      code: typeof unwrapped.code === 'string' ? unwrapped.code : undefined,
+      error: typeof unwrapped.error === 'string' ? unwrapped.error : undefined,
+    }
+  }
+
+  if (unwrapped.ok === true) {
+    console.warn('[cloud] response uses ok:true without success, normalizing')
+    return {
+      success: true,
+      data: ('data' in unwrapped ? unwrapped.data : unwrapped) as T,
+      message: typeof unwrapped.message === 'string' ? unwrapped.message : undefined,
+    }
+  }
+
+  if (unwrapped.ok === false) {
+    console.warn('[cloud] response uses ok:false without success, normalizing')
+    const msg =
+      typeof unwrapped.message === 'string'
+        ? unwrapped.message
+        : typeof unwrapped.error === 'string'
+          ? unwrapped.error
+          : '云函数调用失败'
+    return {
+      success: false,
+      data: null as T,
+      message: msg,
+      code: typeof unwrapped.code === 'string' ? unwrapped.code : undefined,
+      error: msg,
+    }
+  }
+
+  return null
+}
+
+function parseCloudResult<T>(raw: unknown): ApiResponse<T> {
+  const normalized = normalizeCloudResult<T>(raw)
+  if (normalized) {
+    if (!normalized.success) {
+      const rawMsg = normalized.message ?? normalized.error ?? '云函数调用失败'
+      const message = sanitizeCloudErrorForUser(rawMsg)
+      if (rawMsg !== message) logCloudError('parseCloudResult', rawMsg)
+      if (normalized.code === 'AUTH_UNAUTHORIZED') {
+        clearAuthToken()
+      }
+      throw new CloudBaseError(message, normalized.code)
+    }
+    return normalized
+  }
+
+  if (raw == null) {
+    throw new CloudBaseError('云函数返回为空', 'SERVICE_UNAVAILABLE')
+  }
+
+  throw new CloudBaseError('云函数返回缺少 success 字段', 'SERVICE_UNAVAILABLE')
 }
 
 export async function callCloudFunction<T>(
@@ -72,7 +138,8 @@ export async function callCloudFunction<T>(
     return parseCloudResult<T>(callResult.result)
   } catch (e) {
     if (e instanceof CloudBaseError) throw e
-    const msg = e instanceof Error ? e.message : '云函数调用失败'
-    throw new CloudBaseError(msg, 'SERVICE_UNAVAILABLE')
+    logCloudError(`${name}.${action}`, e)
+    const raw = e instanceof Error ? e.message : '云函数调用失败'
+    throw new CloudBaseError(sanitizeCloudErrorForUser(raw), 'SERVICE_UNAVAILABLE')
   }
 }

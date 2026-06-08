@@ -5,14 +5,16 @@ import { StatusBarSpacer } from '../../../components/layout/StatusBarSpacer'
 import { EmptyState } from '../../../components/ui/EmptyState'
 import { FigmaIcon } from '../../../components/ui/FigmaIcon'
 import { assets } from '../../../constants/assets'
+import { DEMO_TOAST } from '../../../constants/demoCopy'
 import { CONTACT_STATUS, canMarkDealClosed, canMarkNoNeed, canMarkProgressing } from '../../../constants/status'
 import { FIGMA_CONTACT_DETAIL } from '../../../data/crmFigmaMock'
 import { useAppActions } from '../../../hooks/useAppActions'
 import { useAppStore } from '../../../store/appStore'
 import { getContactById, getUserById } from '../../../store/selectors'
 import { copyTextToClipboard } from '../../../utils/helpers'
-import { navigateBack, navigateTo, switchTab } from '../../../utils/navigation'
+import { goCrm, goHome, goMeetupSend, navigateBack } from '../../../utils/navigation'
 import { showToast } from '../../../utils/toast'
+import { showMeetupActionToast } from '../../../utils/meetupToast'
 import styles from './index.module.scss'
 
 export default function ContactDetailPage() {
@@ -35,7 +37,7 @@ export default function ContactDetailPage() {
       showToast(res.error ?? '操作失败')
       return
     }
-    showToast('已标记为推进中')
+    showMeetupActionToast(res, '已标记为推进中')
   }
 
   const handleMarkDealClosed = async () => {
@@ -48,8 +50,8 @@ export default function ContactDetailPage() {
       showToast(res.error ?? '操作失败')
       return
     }
-    showToast('已标记为成交')
-    switchTab('/pages/home/index')
+    showMeetupActionToast(res, '已标记为成交')
+    void goHome()
   }
 
   const handleMarkNoNeed = async () => {
@@ -62,7 +64,7 @@ export default function ContactDetailPage() {
       showToast(res.error ?? '操作失败')
       return
     }
-    showToast('已标记为暂无需求')
+    showMeetupActionToast(res, '已标记为暂无需求')
   }
 
   const handleCopyWechat = async () => {
@@ -89,11 +91,11 @@ export default function ContactDetailPage() {
       <View className={styles.topBar}>
         <StatusBarSpacer background="rgba(255, 255, 255, 0.98)" />
         <View className={styles.topBarRow}>
-        <View className={styles.topBtn} onClick={() => switchTab('/pages/crm/index')}>
+        <View className={styles.topBtn} onClick={() => void goCrm()}>
           <FigmaIcon src={assets.icons.back} width={16} height={16} />
         </View>
         <Text className={styles.topTitle}>人脉档案</Text>
-        <View className={styles.topBtn}>
+        <View className={styles.topBtn} onClick={() => showToast(DEMO_TOAST.notOpen)}>
           <FigmaIcon src={assets.icons.moreDots} width={16} height={4} />
         </View>
         </View>
@@ -202,7 +204,7 @@ export default function ContactDetailPage() {
           <View className={styles.memoBlock}>
             <Text className={styles.matrixLabel}>下一步动作</Text>
             <View className={styles.taskRow}>
-              <View className={styles.checkbox} />
+              <View className={styles.checkbox} onClick={() => showToast(DEMO_TOAST.notOpen)} />
               <Text className={styles.taskText}>{detail.nextAction}</Text>
               <Text className={styles.taskDue}>{detail.nextDue}</Text>
             </View>
@@ -232,7 +234,7 @@ export default function ContactDetailPage() {
       <View className={styles.footer}>
         <View
           className={styles.footerGhost}
-          onClick={() => navigateTo(`/packageMeetup/pages/meetup-send/index?id=${detail.userId}`)}
+          onClick={() => void goMeetupSend(detail.userId)}
         >
           <Text>再次约见</Text>
         </View>

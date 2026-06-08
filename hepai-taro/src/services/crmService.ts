@@ -12,14 +12,16 @@ import {
   getMeetupById,
   normalizeMeetupId,
 } from '../store/selectors'
+import { canUseDemoFallback } from './config'
 import { mockAdapter } from './mockAdapter'
+import { fail, ok } from './request'
 import {
   afterWriteRefresh,
   type ServiceDepsWithRefresh,
   type SyncOptions,
   withSyncToStore,
 } from './serverSync'
-import type { RequestOptions } from './types'
+import type { ApiResponse, RequestOptions } from './types'
 
 export function createCrmService(deps: ServiceDepsWithRefresh) {
   const { getState, dispatch } = deps
@@ -28,7 +30,8 @@ export function createCrmService(deps: ServiceDepsWithRefresh) {
     fn: () => T,
     options?: RequestOptions,
     refresh?: { kind: 'memo' | 'crmMark' },
-  ) => {
+    demoFallback = false,
+  ): Promise<ApiResponse<T>> => {
     const writeOptions: RequestOptions = {
       ...options,
       allowMockFallback: false,
@@ -44,7 +47,26 @@ export function createCrmService(deps: ServiceDepsWithRefresh) {
       undefined,
       writeOptions,
     )
-    if (res.success && refresh) await afterWriteRefresh(deps, refresh.kind)
+    if (res.success) {
+      if (refresh) {
+        void afterWriteRefresh(deps, refresh.kind).catch(() => {
+          /* 后台同步失败不阻塞 UI */
+        })
+      }
+      return res
+    }
+
+    if (demoFallback && canUseDemoFallback()) {
+      try {
+        const data = fn()
+        console.warn('[crm demo fallback]', options?.http?.path, res.error)
+        return { ...ok(data), demoFallback: true }
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : '操作失败'
+        return fail(null as T, msg)
+      }
+    }
+
     return res
   }
 
@@ -117,6 +139,7 @@ export function createCrmService(deps: ServiceDepsWithRefresh) {
           },
         },
         { kind: 'memo' },
+        true,
       )
     },
 
@@ -161,6 +184,7 @@ export function createCrmService(deps: ServiceDepsWithRefresh) {
           },
         },
         { kind: 'crmMark' },
+        true,
       )
     },
 
@@ -178,6 +202,7 @@ export function createCrmService(deps: ServiceDepsWithRefresh) {
           },
         },
         { kind: 'crmMark' },
+        true,
       )
     },
 
@@ -196,6 +221,7 @@ export function createCrmService(deps: ServiceDepsWithRefresh) {
           },
         },
         { kind: 'crmMark' },
+        true,
       )
     },
 
@@ -217,6 +243,7 @@ export function createCrmService(deps: ServiceDepsWithRefresh) {
           },
         },
         { kind: 'crmMark' },
+        true,
       )
     },
 
@@ -234,6 +261,7 @@ export function createCrmService(deps: ServiceDepsWithRefresh) {
           },
         },
         { kind: 'crmMark' },
+        true,
       )
     },
 
@@ -255,6 +283,7 @@ export function createCrmService(deps: ServiceDepsWithRefresh) {
           },
         },
         { kind: 'crmMark' },
+        true,
       )
     },
 
@@ -274,6 +303,7 @@ export function createCrmService(deps: ServiceDepsWithRefresh) {
           },
         },
         { kind: 'crmMark' },
+        true,
       )
     },
   }

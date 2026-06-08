@@ -461,18 +461,29 @@
 .footerGhost,
 .footerPrimary,
 .footerDeal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex: 1;
   min-width: 0;
   min-height: 44px;
-  padding: 0 10px;
+  padding: 0 8px;
   border: none;
   border-radius: $radius-pill;
+  box-sizing: border-box;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: $font-weight-medium;
-  line-height: 1.2;
-  white-space: nowrap;
-  
+  text-align: center;
+
+  text {
+    text-align: center;
+    line-height: 1.4;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 
 .footerGhost {

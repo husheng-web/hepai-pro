@@ -19,6 +19,8 @@ export type ApiResponse<T> = {
   message?: string
   code?: ApiErrorCode | string
   error?: string
+  /** 云函数失败后使用本地演示数据 */
+  demoFallback?: boolean
 }
 
 export type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'

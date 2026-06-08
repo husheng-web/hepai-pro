@@ -13,7 +13,8 @@ import {
   getUserById,
 } from '../../../store/selectors'
 import { copyTextToClipboard } from '../../../utils/helpers'
-import { navigateBack, navigateTo } from '../../../utils/navigation'
+import { DEMO_TOAST } from '../../../constants/demoCopy'
+import { goMeetupSend, navigateBack } from '../../../utils/navigation'
 import { showToast } from '../../../utils/toast'
 import styles from './index.module.scss'
 
@@ -22,7 +23,7 @@ const SUPPLY_TAGS = ['头部大厂业务资源', '千万级产品操盘经验', 
 
 export default function CardDetailPage() {
   const router = useRouter()
-  const id = router.params.id ?? 'u1'
+  const id = router.params.id ?? ''
   const state = useAppStore()
   const { favoriteUser, unfavoriteUser, getIcebreakers, enhanceMatchReason } = useAppActions()
   const user = getUserById(state, id)
@@ -112,7 +113,7 @@ export default function CardDetailPage() {
         showScan: false,
         showBell: false,
         rightSlot: (
-          <View className={styles.moreBtn}>
+          <View className={styles.moreBtn} onClick={() => showToast(DEMO_TOAST.notOpen)}>
             <Image src={assets.cardDetail.moreIcon} mode="aspectFit" />
           </View>
         ),
@@ -264,7 +265,9 @@ export default function CardDetailPage() {
         </View>
 
         <View className={styles.bioCard}>
-          <Text className={styles.bioTitle}>个人简介</Text>
+          <View className={styles.bioTitleRow}>
+            <Text className={styles.bioTitle}>个人简介</Text>
+          </View>
           <Text className={styles.bioText}>
             拥有超过10年的互联网产品经验，专注于企业服务与人工智能商业化落地。曾主导多款千万
             DAU级别产品的从0到1。目前致力于探索人机共生时代的下一代工作范式，寻找有潜力的技术型创业团队进行深度合作或投资。
@@ -292,7 +295,7 @@ export default function CardDetailPage() {
         </View>
         <View
           className={styles.meetupBtn}
-          onClick={() => navigateTo(`/packageMeetup/pages/meetup-send/index?id=${user.id}`)}
+          onClick={() => void goMeetupSend(user.id)}
         >
           <Image src={assets.cardDetail.sendIcon} mode="aspectFit" />
           <Text>发送约见卡</Text>

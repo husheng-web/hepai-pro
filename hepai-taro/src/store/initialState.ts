@@ -8,8 +8,47 @@ import {
   USERS,
 } from '../data/mock'
 import type { AppState } from './appTypes'
+import type { User } from '../types/domain'
 
 export const STATE_VERSION = 2
+
+const EMPTY_CURRENT_USER: User = {
+  id: '',
+  name: '',
+  company: '',
+  title: '',
+  matchScore: 0,
+  supply: [],
+  demand: [],
+}
+
+/** 严格 CloudBase 模式启动壳：不含本地 mock 用户/推荐/约见数据 */
+export function buildCloudShellState(): AppState {
+  const seed = buildInitialState()
+  return {
+    ...seed,
+    auth: {
+      loggedIn: false,
+      onboardingDone: false,
+      profileConfirmed: false,
+    },
+    currentUser: { ...EMPTY_CURRENT_USER },
+    currentActivityId: '',
+    activities: [],
+    users: [],
+    recommendations: [],
+    meetups: [],
+    contacts: [],
+    memos: [],
+    followUps: [],
+    quota: { used: 0, total: 5, resetAt: '' },
+    meetingPoints: [],
+    favorites: [],
+    starredContactIds: [],
+    profileDraft: null,
+    aiMatchReasons: {},
+  }
+}
 
 export function buildInitialState(): AppState {
   const recommendationIds = USERS.filter((u) => u.id !== CURRENT_USER.id)

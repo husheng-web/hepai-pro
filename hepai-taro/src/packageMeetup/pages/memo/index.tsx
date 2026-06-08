@@ -8,7 +8,7 @@ import { useAppActions } from '../../../hooks/useAppActions'
 import { useAppStore } from '../../../store/appStore'
 import { getMeetupById } from '../../../store/selectors'
 import { formatTodayIsoDate } from '../../../utils/helpers'
-import { navigateBack, switchTab } from '../../../utils/navigation'
+import { goCrm, navigateBack } from '../../../utils/navigation'
 import { showToast } from '../../../utils/toast'
 import styles from './index.module.scss'
 
@@ -50,11 +50,15 @@ export default function MemoPage() {
         note: note.trim(),
       })
       if (!res.success) {
-        showToast(res.error ?? '保存失败')
+        showToast(res.error ?? '保存备忘失败，请稍后重试')
         return
       }
-      showToast('备忘已保存')
-      switchTab('/pages/crm/index')
+      const navigated = await goCrm()
+      if (!navigated) {
+        showToast('备忘已保存，请从底部进入人脉')
+      }
+    } catch {
+      showToast('保存失败，请稍后重试')
     } finally {
       setSubmitting(false)
     }

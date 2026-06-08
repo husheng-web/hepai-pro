@@ -62,7 +62,7 @@ export default function FindModePage() {
       }
       const res = await confirmMet(id)
       if (!res.success) {
-        showToast(res.error ?? '确认失败')
+        showToast(res.error ?? '状态更新失败，请稍后重试')
         return
       }
       showToast('已确认碰面')

@@ -42,7 +42,10 @@ export default function OnboardingPage() {
     const industryLabel =
       INDUSTRY_OPTIONS.find((o) => o.value === industry)?.label ?? INDUSTRY_OPTIONS[0].label
     const res = await completeOnboarding({ supply, demand, title: level, industry: industryLabel })
-    if (!res.success) return
+    if (!res.success) {
+      showToast(res.error ?? '保存失败，请稍后重试')
+      return
+    }
     navigateTo('/pages/profile-confirm/index')
   }
 

@@ -1,5 +1,6 @@
 import { View, Text, Image, ScrollView } from '@tarojs/components'
-import { useEffect, useMemo, useState } from 'react'
+import { useDidShow } from '@tarojs/taro'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { PageShell } from '../../components/layout/PageShell'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { FigmaIcon } from '../../components/ui/FigmaIcon'
@@ -14,6 +15,7 @@ import { formatMatchScore } from '../../utils/helpers'
 import { navigateTo } from '../../utils/navigation'
 import { getStorageJson, setStorageJson } from '../../utils/storage'
 import { showToast } from '../../utils/toast'
+import { showMeetupActionToast } from '../../utils/meetupToast'
 import styles from './index.module.scss'
 
 type DirectionTab = 'received' | 'sent'
@@ -52,7 +54,7 @@ function loadInboxUi(): { direction: DirectionTab; statusFilter: StatusFilter } 
 
 export default function InboxPage() {
   const state = useAppStore()
-  const { acceptMeetup, rejectMeetup, rescheduleMeetup, cancelMeetup } = useAppActions()
+  const { acceptMeetup, rejectMeetup, rescheduleMeetup, cancelMeetup, getMeetupInbox } = useAppActions()
   const [direction, setDirection] = useState<DirectionTab>(() => loadInboxUi().direction)
   const [statusFilter, setStatusFilter] = useState<StatusFilter>(() => loadInboxUi().statusFilter)
   const [manageOpen, setManageOpen] = useState(false)
@@ -60,6 +62,16 @@ export default function InboxPage() {
   const [delay, setDelay] = useState<'15' | '30'>('15')
   const [rescheduleReason, setRescheduleReason] = useState<string>(RESCHEDULE_REASONS[0])
   const [cancelReason, setCancelReason] = useState<string>(CANCEL_REASONS[0])
+  const refreshRef = useRef(false)
+
+  useDidShow(() => {
+    if (refreshRef.current) return
+    refreshRef.current = true
+    console.log('[inbox] refresh on show')
+    getMeetupInbox({ syncToStore: true, replaceMeetups: true }).catch((e) => {
+      console.warn('[inbox] refresh failed', e?.message)
+    })
+  })
 
   const allMeetups = getMeetupsInbox(state).filter((m) => m.direction === direction)
 
@@ -118,20 +130,26 @@ export default function InboxPage() {
   }
 
   const handleAccept = async (meetupId: string) => {
+    console.log('[inbox] accept meetupId', meetupId)
+    const m = getMeetupsInbox(state).find((x) => x.id === meetupId)
+    console.log('[inbox] meetup status before accept', m?.status)
     const res = await acceptMeetup(meetupId)
     if (!res.success) {
-      showToast(res.error ?? '操作失败')
+      showToast(res.error ?? '状态更新失败，请稍后重试')
       return
     }
-    showToast('已同意见面')
+    console.log('[inbox] accept result status', res.data?.status)
+    showMeetupActionToast(res, '已同意见面')
     setStatusFilter('accepted')
     navigateTo(`/packageMeetup/pages/meetup-detail/index?id=${meetupId}`)
+    console.log('[inbox] refresh inbox after accept')
+    getMeetupInbox({ syncToStore: true, replaceMeetups: true }).catch(() => {})
   }
 
   const handleWithdraw = async (meetupId: string) => {
     const res = await cancelMeetup(meetupId, '用户撤回')
     if (!res.success) {
-      showToast(res.error ?? '撤回失败')
+      showToast(res.error ?? '状态更新失败，请稍后重试')
       return
     }
     showToast('已撤回约见')
@@ -140,10 +158,10 @@ export default function InboxPage() {
   const handleReject = async (meetupId: string) => {
     const res = await rejectMeetup(meetupId)
     if (!res.success) {
-      showToast(res.error ?? '操作失败')
+      showToast(res.error ?? '状态更新失败，请稍后重试')
       return
     }
-    showToast('已拒绝约见')
+    showMeetupActionToast(res, '已拒绝约见')
     openDetail(meetupId)
   }
 
@@ -159,7 +177,7 @@ export default function InboxPage() {
       reason: rescheduleReason,
     })
     if (!res.success) {
-      showToast(res.error ?? '改期失败')
+      showToast(res.error ?? '状态更新失败，请稍后重试')
       return
     }
     showToast('约见时间已调整')
@@ -170,7 +188,7 @@ export default function InboxPage() {
     if (!manageMeetupId) return
     const res = await cancelMeetup(manageMeetupId, cancelReason)
     if (!res.success) {
-      showToast(res.error ?? '取消失败')
+      showToast(res.error ?? '状态更新失败，请稍后重试')
       return
     }
     showToast('约见已取消')
@@ -187,8 +205,8 @@ export default function InboxPage() {
       tabKey="meetup"
       headerProps={{
         title: '和拍 Pro',
+        showBell: false,
         onScan: () => showToast('扫码功能演示版暂未开放'),
-        onBell: () => showToast('通知中心演示版暂未开放'),
       }}
     >
       <View className={styles.page}>
@@ -259,9 +277,15 @@ export default function InboxPage() {
                     />
                   </View>
                   <View className={styles.cardIdentity}>
-                    <Text className={styles.cardName}>{m.targetName}</Text>
+                    <View className={styles.cardNameLine}>
+                      <Text className={styles.cardName}>{m.targetName}</Text>
+                    </View>
                     {peer ? (
-                      <Text className={styles.cardRole}>{peer.title} @ {peer.company}</Text>
+                      <View className={styles.cardRoleLine}>
+                        <Text className={styles.cardRole}>
+                          {peer.title} @ {peer.company}
+                        </Text>
+                      </View>
                     ) : null}
                     {peer?.demand?.[0] ? (
                       <View className={styles.tagRow}>
@@ -417,11 +441,15 @@ export default function InboxPage() {
         <Text className={styles.detailText}>在快节奏的峰会中，随时灵活调整您的商务日程。</Text>
         {manageMeetup ? (
           <View style={{ marginTop: '12px' }}>
-            <Text className={styles.cardName}>{manageMeetup.targetName}</Text>
+            <View className={styles.cardNameLine}>
+              <Text className={styles.cardName}>{manageMeetup.targetName}</Text>
+            </View>
             {manageMeetup.peer ? (
-              <Text className={styles.cardRole}>
-                {manageMeetup.peer.company} | {manageMeetup.peer.title}
-              </Text>
+              <View className={styles.cardRoleLine}>
+                <Text className={styles.cardRole}>
+                  {manageMeetup.peer.title} @ {manageMeetup.peer.company}
+                </Text>
+              </View>
             ) : null}
           </View>
         ) : null}

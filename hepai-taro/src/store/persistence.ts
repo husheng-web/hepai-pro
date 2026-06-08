@@ -1,6 +1,6 @@
-import { apiConfig } from '../services/config'
+import { apiConfig, isStrictCloudMode } from '../services/config'
 import type { AppState } from './appTypes'
-import { STATE_VERSION, buildInitialState } from './initialState'
+import { STATE_VERSION, buildCloudShellState, buildInitialState } from './initialState'
 import { clearCloudLoginSession } from '../utils/cloudAuthSession'
 import {
   getStorageJson,
@@ -25,6 +25,15 @@ export function clearAllDemoStorage(): void {
 
 /** Cloud 模式不信任 mock 时期持久化的 loggedIn / onboarding 标记 */
 export function prepareLoadedState(raw: AppState | null): AppState {
+  if (isStrictCloudMode()) {
+    const shell = buildCloudShellState()
+    if (!raw) return shell
+    return {
+      ...shell,
+      profileDraft: raw.profileDraft ?? null,
+      aiMatchReasons: raw.aiMatchReasons ?? {},
+    }
+  }
   const seed = buildInitialState()
   if (!raw) return seed
   if (apiConfig.mockMode) return raw

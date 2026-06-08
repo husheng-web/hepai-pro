@@ -109,6 +109,7 @@ export const assets = {
     organizerAdmin: '/assets/figma/avatars/organizer-admin.jpg',
   },
   login: {
+    brandLogo: '/assets/figma/login/brand-logo.png',
     aiMotif1: '/assets/figma/login/ai-motif-vector-1.svg',
     aiMotif2: '/assets/figma/login/ai-motif-vector-2.svg',
     aiMotif3: '/assets/figma/login/ai-motif-vector-3.svg',

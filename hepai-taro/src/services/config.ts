@@ -12,6 +12,16 @@ export const apiConfig = {
   apiBaseUrl: 'http://localhost:3000/api/v1',
 } as const
 
+/** cloudbaseEnabled=true 且 mockMode=false：必须走真实 CloudBase，禁止本地伪成功 */
+export function isStrictCloudMode(): boolean {
+  return apiConfig.cloudbaseEnabled && !apiConfig.mockMode
+}
+
+/** 仅非严格云模式且编译期允许时，写操作可回退本地 reducer */
+export function canUseDemoFallback(): boolean {
+  return !isStrictCloudMode() && apiConfig.mockFallback
+}
+
 export const aiConfig = {
   aiApiBaseUrl: '',
 } as const

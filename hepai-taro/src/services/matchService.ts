@@ -4,6 +4,7 @@ import { createAiService } from './aiService'
 import { mockAdapter } from './mockAdapter'
 import {
   mapQuota,
+  parseRecommendationItems,
   recommendationsFromUsers,
   type ServiceDepsWithRefresh,
   type SyncOptions,
@@ -16,6 +17,8 @@ export function createMatchService(deps: ServiceDepsWithRefresh) {
 
   return {
     async getRecommendations(opts?: SyncOptions) {
+      console.log('[matchService] getRecommendations called')
+      console.log('[matchService] cloud request start')
       return mockAdapter(
         () => getRecommendations(getState()),
         undefined,
@@ -29,8 +32,13 @@ export function createMatchService(deps: ServiceDepsWithRefresh) {
               token: true,
             },
           },
-          (data) => recommendationsFromUsers(data as import('../types/domain').User[]),
+          (data) => {
+            const items = parseRecommendationItems(data)
+            console.log('[matchService] received items count', Array.isArray(items) ? items.length : 0)
+            return recommendationsFromUsers(items)
+          },
           opts?.syncToStore,
+          opts,
         ),
       )
     },

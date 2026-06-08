@@ -10,9 +10,9 @@ import { getHomeStats, getFollowUps, getMeetupsInbox, getRecommendations } from 
 import { useAppStore } from '../../store/appStore'
 import { formatMatchScore } from '../../utils/helpers'
 import { MEETUP_STATUS } from '../../constants/status'
-import { navigateTo } from '../../utils/navigation'
-import { safeCount, safeText } from '../../utils/safeDisplay'
+import { goMatch, goProfile, navigateTo } from '../../utils/navigation'
 import { showToast } from '../../utils/toast'
+import { safeCount, safeText } from '../../utils/safeDisplay'
 import styles from './index.module.scss'
 
 type ScrollBarState = { canScroll: boolean; thumbWidth: number; thumbLeft: number }
@@ -28,6 +28,7 @@ export default function HomePage() {
 
   const stats = getHomeStats(state)
   const recommendations = getRecommendations(state)
+  console.log('[home] recommendations count', recommendations.length)
   const quotaRemaining = safeCount(stats.quotaRemaining)
   const quotaTotal = safeCount(stats.quotaTotal, 3)
   const pendingMeetups = safeCount(stats.pendingMeetups)
@@ -76,10 +77,8 @@ export default function HomePage() {
       tabKey="home"
       headerProps={{
         title: '和拍 Pro',
-        onScan: () => {},
-        onBell: () => {
-          showToast('跟进提醒演示版暂未开放')
-        },
+        showBell: false,
+        onScan: () => showToast('扫码功能演示版暂未开放'),
       }}
     >
       <View className={styles.main}>
@@ -98,7 +97,7 @@ export default function HomePage() {
                 <FigmaIcon src={assets.icons.heroCalendar} width={23} height={25} />
               </View>
             </View>
-            <View className={styles.ctaBtn} onClick={() => navigateTo('/pages/match/index')}>
+            <View className={styles.ctaBtn} onClick={() => void goMatch()}>
               <Text>立即发送约见邀请</Text>
               <FigmaIcon src={assets.icons.ctaArrowSmall} width={14} height={14} />
             </View>
@@ -123,7 +122,7 @@ export default function HomePage() {
         <View className={`${styles.section} ${styles.sectionCards}`}>
           <View className={styles.sectionHead}>
             <Text className={styles.sectionTitle}>今日高价值人脉</Text>
-            <Text className={styles.link} onClick={() => navigateTo('/pages/match/index')}>
+            <Text className={styles.link} onClick={() => void goMatch()}>
               查看全部
             </Text>
           </View>
@@ -158,15 +157,17 @@ export default function HomePage() {
                           mode="aspectFill"
                         />
                         <View className={styles.cardBody}>
-                          <Text className={styles.cardName}>{safeText(user.name, '参会嘉宾')}</Text>
+                          <View className={styles.cardNameRow}>
+                            <Text className={styles.cardName}>{safeText(user.name, '参会嘉宾')}</Text>
+                            <View className={styles.scoreBadge}>
+                              <FigmaIcon src={assets.icons.starMatch} width={12} height={12} />
+                              <Text>{formatMatchScore(user.matchScore)}</Text>
+                            </View>
+                          </View>
                           <Text className={styles.cardMeta}>
                             {safeText(user.title, '职位待完善')} @ {safeText(user.company, '公司待完善')}
                           </Text>
                         </View>
-                      </View>
-                      <View className={styles.scoreBadge}>
-                        <FigmaIcon src={assets.icons.starMatch} width={12} height={12} />
-                        <Text>{formatMatchScore(user.matchScore)}</Text>
                       </View>
                     </View>
                     <View className={styles.cardTags}>
@@ -252,7 +253,7 @@ export default function HomePage() {
                     <Text className={styles.taskSub}>提升匹配精准度</Text>
                   </View>
                 </View>
-                <View className={styles.taskAction} onClick={() => navigateTo('/pages/profile/index')}>
+                <View className={styles.taskAction} onClick={() => void goProfile()}>
                   <Text>去完善</Text>
                 </View>
               </View>

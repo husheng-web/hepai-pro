@@ -1,6 +1,8 @@
 import { View, Text } from '@tarojs/components'
 import { assets } from '../../../constants/assets'
+import { DEMO_TOAST } from '../../../constants/demoCopy'
 import { navigateBack } from '../../../utils/navigation'
+import { showToast } from '../../../utils/toast'
 import { FigmaIcon } from '../../ui/FigmaIcon'
 import { StatusBarSpacer } from '../StatusBarSpacer'
 import styles from './AppHeader.module.scss'
@@ -25,7 +27,7 @@ export function AppHeader({
   title = '和拍 Pro',
   variant = 'default',
   showScan = true,
-  showBell = true,
+  showBell = false,
   showBack = false,
   showNotificationDot = true,
   onBack,
@@ -43,6 +45,16 @@ export function AppHeader({
     else navigateBack()
   }
 
+  const handleScan = () => {
+    if (onScan) onScan()
+    else showToast(DEMO_TOAST.notOpen)
+  }
+
+  const handleBell = () => {
+    if (onBell) onBell()
+    else showToast(DEMO_TOAST.notOpen)
+  }
+
   return (
     <View
       className={[styles.headerWrap, isDark ? styles.headerWrapDark : ''].filter(Boolean).join(' ')}
@@ -57,7 +69,7 @@ export function AppHeader({
             </View>
           )}
           {!leftSlot && !isBack && showScan && (
-            <View className={styles.iconBtn} onClick={onScan}>
+            <View className={styles.iconBtn} onClick={handleScan}>
               <FigmaIcon src={assets.icons.scan} size={20} />
             </View>
           )}
@@ -68,7 +80,7 @@ export function AppHeader({
         <View className={styles.side}>
           {rightSlot}
           {!rightSlot && showBell && (
-            <View className={styles.iconBtn} onClick={onBell}>
+            <View className={styles.iconBtn} onClick={handleBell}>
               <View className={styles.bellWrap}>
                 <FigmaIcon src={assets.icons.bell} width={16} height={20} />
                 {showNotificationDot && !isDark && <View className={styles.dot} />}

@@ -75,9 +75,24 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
+  gap: 8px;
+}
+
+.identityBlock {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nameLine {
+  width: 100%;
 }
 
 .name {
+  display: block;
+  width: 100%;
   margin: 0;
   font-size: 20px;
   font-weight: 600;
@@ -86,12 +101,17 @@
 }
 
 .role {
-  margin: 2px 0 0;
+  display: block;
+  width: 100%;
+  margin: 0;
   font-size: $font-caption-size;
   font-weight: 500;
   line-height: $font-caption-line;
   letter-spacing: 0.6px;
   color: $color-text-secondary;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .matchBadge {
@@ -112,7 +132,6 @@
   font-weight: 600;
   line-height: $font-tabbar-line;
   letter-spacing: -0.5px;
-  text-transform: uppercase;
   color: $color-text-secondary;
   text-align: right;
 }

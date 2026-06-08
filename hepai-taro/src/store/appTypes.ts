@@ -144,6 +144,14 @@ export interface FollowUpPayload {
   dueAt: string
 }
 
+export type SyncOptions = {
+  syncToStore?: boolean
+  replaceMeetups?: boolean
+  replaceContacts?: boolean
+  replaceFollowUps?: boolean
+  replaceRecommendations?: boolean
+}
+
 export interface SyncPayload {
   currentUser?: User
   activities?: Activity[]
@@ -159,6 +167,8 @@ export interface SyncPayload {
   replaceMeetups?: boolean
   replaceContacts?: boolean
   replaceFollowUps?: boolean
+  replaceRecommendations?: boolean
+  meetingPoints?: MeetingPoint[]
 }
 
 export type AppAction =

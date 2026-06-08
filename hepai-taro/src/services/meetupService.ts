@@ -1,7 +1,9 @@
 import type { CreateMeetupPayload, ReschedulePayload } from '../store/appTypes'
 import type { User } from '../types/domain'
 import { getMeetupById, normalizeMeetupId } from '../store/selectors'
+import { canUseDemoFallback } from './config'
 import { mockAdapter } from './mockAdapter'
+import { fail, ok } from './request'
 import {
   afterWriteRefresh,
   meetupsFromInbox,
@@ -10,12 +12,17 @@ import {
   type SyncOptions,
   withSyncToStore,
 } from './serverSync'
-import type { RequestOptions } from './types'
+import type { ApiResponse, RequestOptions } from './types'
 
 export function createMeetupService(deps: ServiceDepsWithRefresh) {
   const { getState, dispatch } = deps
 
-  const wrap = async <T>(fn: () => T, options?: RequestOptions, refresh?: { kind: import('./serverSync').RefreshTrigger; meetupId?: string }) => {
+  const wrap = async <T>(
+    fn: () => T,
+    options?: RequestOptions,
+    refresh?: { kind: import('./serverSync').RefreshTrigger; meetupId?: string },
+    demoFallback = false,
+  ): Promise<ApiResponse<T>> => {
     const writeOptions: RequestOptions = {
       ...options,
       allowMockFallback: false,
@@ -31,7 +38,26 @@ export function createMeetupService(deps: ServiceDepsWithRefresh) {
       undefined,
       writeOptions,
     )
-    if (res.success && refresh) await afterWriteRefresh(deps, refresh.kind, { meetupId: refresh.meetupId })
+    if (res.success) {
+      if (refresh) {
+        void afterWriteRefresh(deps, refresh.kind, { meetupId: refresh.meetupId }).catch(() => {
+          /* 后台同步失败不阻塞 UI */
+        })
+      }
+      return res
+    }
+
+    if (demoFallback && canUseDemoFallback()) {
+      try {
+        const data = fn()
+        console.warn('[meetup demo fallback]', options?.http?.path, res.error)
+        return { ...ok(data), demoFallback: true }
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : '操作失败'
+        return fail(null as T, msg)
+      }
+    }
+
     return res
   }
 
@@ -52,6 +78,7 @@ export function createMeetupService(deps: ServiceDepsWithRefresh) {
           },
         },
         { kind: 'meetupCreate' },
+        true,
       )
     },
 
@@ -141,6 +168,7 @@ export function createMeetupService(deps: ServiceDepsWithRefresh) {
           },
         },
         { kind: 'meetupRespond', meetupId },
+        true,
       )
     },
 
@@ -159,6 +187,7 @@ export function createMeetupService(deps: ServiceDepsWithRefresh) {
           },
         },
         { kind: 'meetupRespond', meetupId },
+        true,
       )
     },
 
@@ -177,6 +206,7 @@ export function createMeetupService(deps: ServiceDepsWithRefresh) {
           },
         },
         { kind: 'meetupRespond', meetupId },
+        true,
       )
     },
 
@@ -204,6 +234,7 @@ export function createMeetupService(deps: ServiceDepsWithRefresh) {
           },
         },
         { kind: 'meetupStatus', meetupId: id },
+        true,
       )
     },
 
@@ -222,6 +253,7 @@ export function createMeetupService(deps: ServiceDepsWithRefresh) {
           },
         },
         { kind: 'meetupStatus', meetupId },
+        true,
       )
     },
 
@@ -242,6 +274,7 @@ export function createMeetupService(deps: ServiceDepsWithRefresh) {
           },
         },
         { kind: 'memo', meetupId: id },
+        true,
       )
     },
 
@@ -260,6 +293,7 @@ export function createMeetupService(deps: ServiceDepsWithRefresh) {
           },
         },
         { kind: 'meetupStatus', meetupId },
+        true,
       )
     },
 
@@ -278,6 +312,7 @@ export function createMeetupService(deps: ServiceDepsWithRefresh) {
           },
         },
         { kind: 'meetupStatus', meetupId },
+        true,
       )
     },
 
@@ -297,6 +332,7 @@ export function createMeetupService(deps: ServiceDepsWithRefresh) {
           },
         },
         { kind: 'meetupStatus', meetupId: id },
+        true,
       )
     },
 
@@ -321,18 +357,25 @@ export function createMeetupService(deps: ServiceDepsWithRefresh) {
       )
     },
 
-    async getMeetingPoints() {
+    async getMeetingPoints(opts?: SyncOptions) {
       return mockAdapter(
         () => getState().meetingPoints,
         undefined,
-        {
-          fallback: [],
-          http: {
-            method: 'GET',
-            path: '/meetups/meeting-points',
-            token: true,
+        withSyncToStore(
+          deps,
+          {
+            fallback: [],
+            http: {
+              method: 'GET',
+              path: '/meetups/meeting-points',
+              token: true,
+            },
           },
-        },
+          (data) => ({
+            meetingPoints: data as import('../types/domain').MeetingPoint[],
+          }),
+          opts?.syncToStore,
+        ),
       )
     },
   }

@@ -70,7 +70,7 @@ export const USERS: User[] = [
   },
   {
     id: 'u3',
-    name: 'Alice Chen',
+    name: '陈晓',
     company: '未来科技',
     title: '设计总监',
     matchScore: 98,
@@ -364,7 +364,7 @@ export const CONTACTS: Contact[] = [
   {
     id: 'c5',
     userId: 'u3',
-    name: 'Alice Chen',
+    name: '陈晓',
     company: '未来科技',
     title: '设计总监',
     status: CONTACT_STATUS.FINDING,

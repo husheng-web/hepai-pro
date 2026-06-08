@@ -31,6 +31,8 @@ export function SearchBar({
         type="text"
         placeholder={placeholder}
         value={value}
+        adjustPosition={false}
+        confirmType="search"
         onInput={(e) => onInput?.(String(e.detail.value))}
         onConfirm={() => onSearch?.(value)}
       />

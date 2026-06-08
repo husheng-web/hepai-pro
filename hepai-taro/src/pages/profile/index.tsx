@@ -1,6 +1,7 @@
 import { View, Text, Image } from '@tarojs/components'
 import { useState } from 'react'
 import { PageShell } from '../../components/layout/PageShell'
+import { EmptyState } from '../../components/ui/EmptyState'
 import { FigmaIcon } from '../../components/ui/FigmaIcon'
 import { SimpleSheet } from '../../components/ui/SimpleSheet/SimpleSheet'
 import { assets } from '../../constants/assets'
@@ -8,7 +9,7 @@ import { DEMO_TOAST } from '../../constants/demoCopy'
 import { useAppActions } from '../../hooks/useAppActions'
 import { useAppStore } from '../../store/appStore'
 import { getHomeStats } from '../../store/selectors'
-import { navigateTo, reLaunch, switchTab } from '../../utils/navigation'
+import { goHome, goInbox, goCrm, navigateTo, reLaunch } from '../../utils/navigation'
 import { showToast } from '../../utils/toast'
 import styles from './index.module.scss'
 
@@ -53,12 +54,23 @@ export default function ProfilePage() {
   }
 
   const handleStatClick = (tab: 'inbox' | 'crm' | null) => {
-    if (tab === 'inbox') switchTab('/pages/inbox/index')
-    else if (tab === 'crm') switchTab('/pages/crm/index')
+    if (tab === 'inbox') void goInbox()
+    else if (tab === 'crm') void goCrm()
     else showToast('演示版暂未开放')
   }
 
-  if (!user) return null
+  if (!user) {
+    return (
+      <PageShell showTabBar tabKey="profile">
+        <View className={styles.page}>
+          <EmptyState title="请先登录" description="登录后可查看个人中心" />
+          <View className={styles.btnPrimary} onClick={() => void goHome()}>
+            <Text>返回首页</Text>
+          </View>
+        </View>
+      </PageShell>
+    )
+  }
 
   return (
     <PageShell
@@ -67,8 +79,8 @@ export default function ProfilePage() {
       headerProps={{
         title: '个人中心',
         showScan: false,
-        showBell: true,
-        onBell: () => showToast('通知中心演示版暂未开放'),
+        showBell: false,
+        rightSlot: <View className={styles.headerRightPlaceholder} />,
         leftSlot: (
           <View className={styles.headerIconBtn} onClick={() => setSettingsOpen(true)}>
             <FigmaIcon src={assets.profile.settings} width={20} height={20} />

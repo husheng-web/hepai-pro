@@ -27,6 +27,7 @@ export default function MatchPage() {
   const { enhanceMatchReason } = useAppActions()
   const state = useAppStore()
   const rawList = getRecommendations(state)
+  console.log('[match page] recommendations count', rawList.length)
   const [matchFilter, setMatchFilter] = useState<MatchFilterKey>('none')
   const [filterOpen, setFilterOpen] = useState(false)
   const list = useMemo(
@@ -107,10 +108,9 @@ export default function MatchPage() {
         headerProps={{
           title: 'AI 匹配',
           showScan: false,
-          variant: 'back',
-          showBack: true,
+          showBack: false,
           showBell: false,
-          rightSlot: filterBtn,
+          leftSlot: filterBtn,
         }}
       >
         <View className={styles.main}>
@@ -130,11 +130,10 @@ export default function MatchPage() {
       tabKey="match"
       headerProps={{
         title: 'AI 匹配',
-        variant: 'back',
-        showBack: true,
         showScan: false,
+        showBack: false,
         showBell: false,
-        rightSlot: filterBtn,
+        leftSlot: filterBtn,
       }}
     >
       <View className={styles.main}>

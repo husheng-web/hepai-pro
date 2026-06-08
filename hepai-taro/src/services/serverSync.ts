@@ -1,10 +1,10 @@
 import { normalizeMeetupStatus } from '../constants/status'
 import type { Meetup, User } from '../types/domain'
-import type { AppState, AuthState, Quota, SyncPayload } from '../store/appTypes'
+import type { AppState, AuthState, Quota, SyncOptions, SyncPayload } from '../store/appTypes'
 import { apiConfig } from './config'
 import type { RequestOptions, ServiceDeps } from './types'
 
-export type { SyncPayload } from '../store/appTypes'
+export type { SyncOptions, SyncPayload } from '../store/appTypes'
 
 type EnrichedMeetup = Meetup & {
   peerId?: string
@@ -57,6 +57,15 @@ export function recommendationsFromUsers(users: User[]): { recommendations: stri
   return { recommendations: users.map((u) => u.id), users }
 }
 
+export function parseRecommendationItems(data: unknown): User[] {
+  if (Array.isArray(data)) return data as User[]
+  if (data && typeof data === 'object' && 'items' in data) {
+    const items = (data as { items?: unknown }).items
+    return Array.isArray(items) ? (items as User[]) : []
+  }
+  return []
+}
+
 export function mapAuthMe(data: unknown): SyncPayload {
   const d = data as { user?: User; auth?: Partial<AuthState>; id?: string } | User
   if (d && typeof d === 'object' && 'user' in d && d.user) {
@@ -91,16 +100,28 @@ export function mapQuota(data: unknown): SyncPayload {
 
 export function applySyncFromServer(state: AppState, p: SyncPayload): AppState {
   let users = state.users
-  if (p.users) users = mergeUsers(users, p.users)
-  if (p.currentUser) users = mergeUsers(users, [p.currentUser])
+  let recommendations = state.recommendations
+
+  if (p.replaceRecommendations && p.recommendations) {
+    recommendations = p.recommendations
+    const recIds = new Set(p.recommendations)
+    const cloudRecUsers = (p.users ?? []).filter((u) => recIds.has(u.id))
+    const current = p.currentUser ?? state.currentUser
+    users = current.id ? mergeUsers([current], cloudRecUsers) : cloudRecUsers
+  } else {
+    if (p.users) users = mergeUsers(users, p.users)
+    if (p.currentUser) users = mergeUsers(users, [p.currentUser])
+    if (p.recommendations) recommendations = p.recommendations
+  }
 
   return {
     ...state,
     ...(p.currentUser ? { currentUser: p.currentUser } : {}),
     users,
+    recommendations,
     ...(p.activities ? { activities: p.activities } : {}),
     ...(p.currentActivityId ? { currentActivityId: p.currentActivityId } : {}),
-    ...(p.recommendations ? { recommendations: p.recommendations } : {}),
+    ...(p.meetingPoints ? { meetingPoints: p.meetingPoints } : {}),
     ...(p.meetups
       ? {
           meetups:
@@ -137,18 +158,12 @@ export function applySyncFromServer(state: AppState, p: SyncPayload): AppState {
   }
 }
 
-export type SyncOptions = {
-  syncToStore?: boolean
-  replaceMeetups?: boolean
-  replaceContacts?: boolean
-  replaceFollowUps?: boolean
-}
-
 export function withSyncToStore(
   deps: ServiceDeps,
   options: RequestOptions | undefined,
   mapper: (data: unknown) => SyncPayload,
   syncToStore?: boolean,
+  syncOptions?: SyncOptions,
 ): RequestOptions | undefined {
   if (!syncToStore || apiConfig.mockMode) return options
   const prev = options?.onHttpSuccess
@@ -156,7 +171,16 @@ export function withSyncToStore(
     ...options,
     onHttpSuccess: async (data) => {
       if (prev) await prev(data)
-      deps.dispatch({ type: 'SYNC_FROM_SERVER', payload: mapper(data) })
+      deps.dispatch({
+        type: 'SYNC_FROM_SERVER',
+        payload: {
+          ...mapper(data),
+          ...(syncOptions?.replaceMeetups ? { replaceMeetups: true } : {}),
+          ...(syncOptions?.replaceContacts ? { replaceContacts: true } : {}),
+          ...(syncOptions?.replaceFollowUps ? { replaceFollowUps: true } : {}),
+          ...(syncOptions?.replaceRecommendations ? { replaceRecommendations: true } : {}),
+        },
+      })
     },
   }
 }
@@ -186,21 +210,25 @@ export function createRefreshService(
     getContacts: (tab?: string, opts?: SyncOptions) => Promise<unknown>
     getFollowUps: (opts?: SyncOptions) => Promise<unknown>
     getQuota: (opts?: SyncOptions) => Promise<unknown>
+    getMeetingPoints: (opts?: SyncOptions) => Promise<unknown>
   },
 ): RefreshService {
   const sync = { syncToStore: true as const }
 
   async function hydrateApp() {
+    console.log('[hydrate] start')
     await Promise.all([
       services.getCurrentUser(sync),
       services.getActivities(sync),
       services.getCurrentActivity(sync),
-      services.getRecommendations(sync),
+      services.getRecommendations({ ...sync, replaceRecommendations: true }),
       services.getMeetupInbox({ ...sync, replaceMeetups: true }),
+      services.getMeetingPoints(sync),
       services.getContacts('all', { ...sync, replaceContacts: true }),
       services.getFollowUps({ ...sync, replaceFollowUps: true }),
       services.getQuota(sync),
     ])
+    console.log('[hydrate] done')
   }
 
   async function trigger(kind: RefreshTrigger, ctx?: { meetupId?: string }) {
@@ -211,7 +239,7 @@ export function createRefreshService(
           services.getMeetupInbox({ ...sync, replaceMeetups: true }),
           services.getQuota(sync),
           services.getContacts('all', { ...sync, replaceContacts: true }),
-          services.getRecommendations(sync),
+          services.getRecommendations({ ...sync, replaceRecommendations: true }),
         ])
         break
       case 'meetupRespond':
@@ -237,7 +265,7 @@ export function createRefreshService(
         await Promise.all([
           services.getCurrentActivity(sync),
           services.getActivities(sync),
-          services.getRecommendations(sync),
+          services.getRecommendations({ ...sync, replaceRecommendations: true }),
           services.getMeetupInbox({ ...sync, replaceMeetups: true }),
           services.getContacts('all', { ...sync, replaceContacts: true }),
         ])

@@ -57,7 +57,15 @@ export function CrmContactRow({
 
       <View className={styles.body}>
         <View className={styles.topRow}>
-          <Text className={styles.name}>{name}</Text>
+          <Text className={styles.identityText}>
+            <Text className={styles.name}>{name}</Text>
+            {roleLine ? (
+              <>
+                {'\n'}
+                <Text className={styles.meta}>{roleLine}</Text>
+              </>
+            ) : null}
+          </Text>
           <View
             className={cn(
               styles.badge,
@@ -70,8 +78,6 @@ export function CrmContactRow({
             <Text>{statusLabel}</Text>
           </View>
         </View>
-
-        {roleLine ? <Text className={styles.meta}>{roleLine}</Text> : null}
 
         {activityName ? (
           <View className={styles.activity}>

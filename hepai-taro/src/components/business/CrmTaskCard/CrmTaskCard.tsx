@@ -104,11 +104,14 @@ function MeetupCard({ data, onClick, className }: CrmTaskCardMeetupProps) {
 
       <View className={styles.meetupProfile}>
         <Image src={avatar} className={styles.meetupAvatar} mode="aspectFill" />
-        <View>
-          <Text className={styles.meetupName}>{name}</Text>
-          <Text className={styles.meetupRole}>
-            {title}
-            {company ? ` @ ${company}` : ''}
+        <View className={styles.meetupIdentity}>
+          <Text className={styles.identityText}>
+            <Text className={styles.meetupName}>{name}</Text>
+            {'\n'}
+            <Text className={styles.meetupRole}>
+              {title}
+              {company ? ` @ ${company}` : ''}
+            </Text>
           </Text>
           <View className={styles.meetupTags}>
             {tags.map((tag) => (
@@ -184,9 +187,9 @@ function ProgressCard({ data, onClick, className }: CrmTaskCardProgressProps) {
       <View className={styles.progressHead}>
         <View className={styles.progressProfile}>
           <Image src={avatar} className={styles.progressAvatar} mode="aspectFill" />
-          <View>
+          <View className={styles.progressIdentity}>
             <View className={styles.progressName}>
-              <Text>{name}</Text>
+              <Text className={styles.progressNameText}>{name}</Text>
               {showPulse ? <View className={styles.pulseDot} /> : null}
             </View>
             <Text className={styles.progressRole}>{title} @ {company}</Text>
@@ -322,9 +325,12 @@ function NoneContactCard({ data, onClick, onRemind, onReactivate, className }: C
             <Text>{initials}</Text>
           </View>
         )}
-        <View>
-          <Text className={styles.noneName}>{name}</Text>
-          <Text className={styles.noneRole}>{title} @ {company}</Text>
+        <View className={styles.noneIdentity}>
+          <Text className={styles.identityText}>
+            <Text className={styles.noneName}>{name}</Text>
+            {'\n'}
+            <Text className={styles.noneRole}>{title} @ {company}</Text>
+          </Text>
         </View>
         <Text className={styles.noneTag}>暂无需求</Text>
       </View>
@@ -392,8 +398,15 @@ function SimpleCard({
       <View className={styles.simpleRow}>
         {avatar ? <Image src={avatar} className={styles.simpleAvatar} mode="aspectFill" /> : null}
         <View className={styles.simpleBody}>
-          <Text className={styles.simpleName}>{name}</Text>
-          {meta ? <Text className={styles.simpleMeta}>{meta}</Text> : null}
+          <Text className={styles.identityText}>
+            <Text className={styles.simpleName}>{name}</Text>
+            {meta ? (
+              <>
+                {'\n'}
+                <Text className={styles.simpleMeta}>{meta}</Text>
+              </>
+            ) : null}
+          </Text>
           {statusLabel ? <Text className={styles.simpleStatus}>{statusLabel}</Text> : null}
         </View>
       </View>

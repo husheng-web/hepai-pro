@@ -192,6 +192,9 @@
 }
 
 .cardIdentity {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   min-width: 0;
   flex: 1;
   padding-top: 2px;
@@ -199,7 +202,14 @@
   box-sizing: border-box;
 }
 
+.cardNameLine,
+.cardRoleLine {
+  display: block;
+  width: 100%;
+}
+
 .cardName {
+  display: block;
   margin: 0;
   font-size: $font-h2-size;
   line-height: 25px;
@@ -208,10 +218,15 @@
 }
 
 .cardRole {
-  margin: 2px 0 0;
+  display: block;
+  margin: 0;
   font-size: $font-body-s-size;
   line-height: $font-body-s-line;
   color: $color-text-secondary;
+}
+
+.cardRoleLine {
+  margin-top: 4px;
 }
 
 .tagRow {

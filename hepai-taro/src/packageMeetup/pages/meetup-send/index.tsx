@@ -1,5 +1,5 @@
 import { View, Text, Image, ScrollView } from '@tarojs/components'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from '@tarojs/taro'
 import { PageShell } from '../../../components/layout/PageShell'
 import { EmptyState } from '../../../components/ui/EmptyState'
@@ -7,8 +7,9 @@ import { assets } from '../../../constants/assets'
 import { useAppActions } from '../../../hooks/useAppActions'
 import { useAppStore } from '../../../store/appStore'
 import { getUserById } from '../../../store/selectors'
-import { navigateBack, switchTab } from '../../../utils/navigation'
+import { goInbox, navigateBack } from '../../../utils/navigation'
 import { showToast } from '../../../utils/toast'
+import { showMeetupActionToast } from '../../../utils/meetupToast'
 import styles from './index.module.scss'
 
 const BASE_TIME_SLOTS = [
@@ -29,15 +30,26 @@ const MORE_TIME_SLOTS = [
 
 export default function MeetupSendPage() {
   const router = useRouter()
-  const id = router.params.id ?? 'u1'
+  const id = router.params.id ?? ''
   const state = useAppStore()
   const { createMeetupCard, canCreateMeetup } = useAppActions()
   const user = getUserById(state, id)
   const meetingPoints = state.meetingPoints
-  const [selectedPoint, setSelectedPoint] = useState(meetingPoints[0]?.id ?? 'mp1')
+  const [selectedPoint, setSelectedPoint] = useState(meetingPoints[0]?.id ?? '')
   const [selectedTime, setSelectedTime] = useState('3')
   const [showMoreTimes, setShowMoreTimes] = useState(false)
   const [sending, setSending] = useState(false)
+
+  useEffect(() => {
+    if (id) console.log('[meetup-send] targetUserId:', id)
+  }, [id])
+
+  useEffect(() => {
+    if (!meetingPoints.length) return
+    if (!meetingPoints.some((p) => p.id === selectedPoint)) {
+      setSelectedPoint(meetingPoints[0].id)
+    }
+  }, [meetingPoints, selectedPoint])
 
   const visibleTimeSlots = showMoreTimes
     ? [...BASE_TIME_SLOTS, ...MORE_TIME_SLOTS]
@@ -55,7 +67,12 @@ export default function MeetupSendPage() {
       showToast('请选择可用时段')
       return
     }
+    if (!selectedPoint) {
+      showToast('会合点加载中，请稍候')
+      return
+    }
     setSending(true)
+    console.log('[meetup-send] targetUserId:', user.id)
     try {
       const res = await createMeetupCard(user.id, {
         time: timeSlot.label,
@@ -63,11 +80,20 @@ export default function MeetupSendPage() {
         point: point?.name ?? 'A区 咖啡吧',
       })
       if (!res.success) {
-        showToast(res.error ?? '发送失败')
+        if (res.code === 'TARGET_USER_NOT_FOUND') {
+          console.error('[meetup-send] targetUserId:', user.id, res)
+          showToast('对方用户不存在')
+        } else {
+          showToast(res.error ?? '发送约见失败，请稍后重试')
+        }
         return
       }
-      showToast('约见卡已发送')
-      switchTab('/pages/inbox/index')
+      const navigated = await goInbox()
+      if (!navigated) {
+        showToast('约见卡已发送，请从底部进入收件箱')
+      }
+    } catch {
+      showToast('发送约见失败，请稍后重试')
     } finally {
       setSending(false)
     }
@@ -86,7 +112,9 @@ export default function MeetupSendPage() {
     )
   }
 
-  const displayName = user.name === 'Alice Chen' ? 'Sarah Chen' : user.name
+  const matchScore = user.matchScore ?? 94
+  const primaryDemand = user.demand?.[0] ?? '交互设计专家'
+  const primarySupply = user.supply?.[0] ?? 'AGI 产品化经验'
 
   return (
     <PageShell
@@ -112,20 +140,22 @@ export default function MeetupSendPage() {
             </View>
             <View className={styles.profileInfo}>
               <View className={styles.nameRow}>
-                <View>
-                  <Text className={styles.name}>{displayName}</Text>
+                <View className={styles.identityBlock}>
+                  <View className={styles.nameLine}>
+                    <Text className={styles.name}>{user.name}</Text>
+                  </View>
                   <Text className={styles.role}>
-                    Design Director @{'\n'}TechVision
+                    {user.title} @ {user.company}
                   </Text>
                 </View>
                 <View className={styles.matchBadge}>
-                  <Text className={styles.matchPct}>94%</Text>
-                  <Text className={styles.matchLabel}>AI{'\n'}MATCH</Text>
+                  <Text className={styles.matchPct}>{matchScore}%</Text>
+                  <Text className={styles.matchLabel}>AI{'\n'}匹配</Text>
                 </View>
               </View>
               <View className={styles.needTags}>
-                <Text className={styles.needTag}>需求: 交互设计专家</Text>
-                <Text className={styles.supplyTag}>供给: AGI 产品化经验</Text>
+                <Text className={styles.needTag}>需求：{primaryDemand}</Text>
+                <Text className={styles.supplyTag}>供给：{primarySupply}</Text>
               </View>
             </View>
           </View>

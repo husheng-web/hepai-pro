@@ -14,7 +14,7 @@ import {
 } from '../utils/cloudAuthSession'
 import { getWxLoginCode } from '../utils/wechatLogin'
 import { clearAuthToken, setAuthToken } from './httpClient'
-import { apiConfig } from './config'
+import { apiConfig, isStrictCloudMode } from './config'
 import { DEMO_TOAST } from '../constants/demoCopy'
 import { mockAdapter } from './mockAdapter'
 import { fail, ok } from './request'
@@ -40,7 +40,7 @@ function denyWithoutCloudLogin<T>(): ApiResponse<T> | null {
 
 export function createAuthService(deps: ServiceDepsWithRefresh) {
   const { getState, dispatch } = deps
-  const cloudStrict = !apiConfig.mockMode && isCloudAuthMode()
+  const cloudStrict = isStrictCloudMode()
 
   return {
     async login(): Promise<ApiResponse<{ loggedIn: true; auth?: AuthState }>> {

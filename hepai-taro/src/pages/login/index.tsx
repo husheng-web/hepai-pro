@@ -8,11 +8,11 @@ import { assets } from '../../constants/assets'
 import { PageShell } from '../../components/layout/PageShell'
 import { useAppActions } from '../../hooks/useAppActions'
 import { showToast } from '../../utils/toast'
-import { redirectTo, tabPath } from '../../utils/navigation'
+import { goHome, redirectTo } from '../../utils/navigation'
 import styles from './index.module.scss'
 
 export default function LoginPage() {
-  const { login } = useAppActions()
+  const { login, hydrateApp } = useAppActions()
   const [code, setCode] = useState('')
 
   useDidShow(() => {
@@ -28,9 +28,17 @@ export default function LoginPage() {
     if (res.message === DEMO_TOAST.demoLoginMode) {
       showToast(res.message)
     }
+    console.log('[login] start hydrate after login')
+    try {
+      await hydrateApp()
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : '同步失败'
+      console.error('[login] hydrate failed', msg)
+      showToast('数据同步失败，请刷新重试')
+    }
     const auth = res.data?.auth
     if (auth?.profileConfirmed) {
-      redirectTo(tabPath('home'))
+      void goHome()
     } else if (auth?.onboardingDone) {
       redirectTo('/pages/profile-confirm/index')
     } else {
@@ -53,7 +61,12 @@ export default function LoginPage() {
         <View className={styles.content}>
           <View className={styles.brandWrap}>
             <View className={styles.brandPill}>
-              <Text className={styles.brand}>和拍 Pro</Text>
+              <Image
+                src={assets.login.brandLogo}
+                className={styles.brandLogo}
+                mode="aspectFit"
+              />
+              <Text className={styles.brand}>和·拍</Text>
             </View>
             <Text className={styles.slogan}>让每一次相遇，都能变成可跟进的合作机会</Text>
           </View>

@@ -1,5 +1,6 @@
 import { canUseWxCloud } from '../utils/wxCloud'
-import { apiConfig } from './config'
+import { logCloudError, sanitizeCloudErrorForUser } from '../utils/cloudError'
+import { apiConfig, isStrictCloudMode } from './config'
 import { callCloudFunction, hasWxCloud } from './cloudbaseClient'
 import { resolveCloudRoute } from './cloudRoutes'
 import { httpRequest } from './httpClient'
@@ -60,7 +61,8 @@ async function runHttp<T>(
   options: RequestOptions & { http: HttpRequestOptions },
 ): Promise<ApiResponse<T>> {
   const isRead = options.http.method === 'GET'
-  const canFallback = isRead && apiConfig.mockFallback && options.allowMockFallback !== false
+  const canFallback =
+    !isStrictCloudMode() && isRead && apiConfig.mockFallback && options.allowMockFallback !== false
 
   try {
     const res = await httpRequest<T>(options.http)
@@ -102,7 +104,8 @@ async function runCloud<T>(
   }
 
   const isRead = options.http.method === 'GET'
-  const canFallback = isRead && apiConfig.mockFallback && options.allowMockFallback !== false
+  const canFallback =
+    !isStrictCloudMode() && isRead && apiConfig.mockFallback && options.allowMockFallback !== false
 
   try {
     const res = await callCloudFunction<T>(
@@ -118,9 +121,11 @@ async function runCloud<T>(
     }
     return ok(res.data, res.message)
   } catch (e) {
-    const msg = e instanceof Error ? e.message : '未知错误'
+    logCloudError(`${cloudCall.name}.${cloudCall.action}`, e)
+    const raw = e instanceof Error ? e.message : '未知错误'
     const code = e instanceof Error && 'code' in e ? String(e.code) : undefined
-    console.warn('[cloud error]', cloudCall.name, cloudCall.action, msg, code)
+    console.warn('[cloud error]', cloudCall.name, cloudCall.action, raw, code)
+    const msg = sanitizeCloudErrorForUser(raw, code)
 
     if (canFallback) {
       console.warn('[cloud fallback]', cloudCall.name, cloudCall.action, msg)
@@ -155,16 +160,20 @@ export async function request<T>(
       return runCloud(handler, options as RequestOptions & { http: HttpRequestOptions })
     }
     if (apiConfig.cloudbaseEnabled && !hasWxCloud()) {
-      if (apiConfig.mockFallback) {
+      if (!isStrictCloudMode() && apiConfig.mockFallback) {
         console.warn('[cloud error] wx.cloud unavailable, using local mock')
         return runMock(handler, options)
       }
+      return fail(null as T, '云函数暂时不可用，请稍后再试', 'SERVICE_UNAVAILABLE')
     }
     return runHttp(handler, options as RequestOptions & { http: HttpRequestOptions })
   }
 
-  if (apiConfig.cloudbaseEnabled && !hasWxCloud() && apiConfig.mockFallback) {
-    return runMock(handler, options)
+  if (apiConfig.cloudbaseEnabled && !hasWxCloud()) {
+    if (!isStrictCloudMode() && apiConfig.mockFallback) {
+      return runMock(handler, options)
+    }
+    return fail(null as T, '云函数暂时不可用，请稍后再试', 'SERVICE_UNAVAILABLE')
   }
 
   return runMock(handler, options)

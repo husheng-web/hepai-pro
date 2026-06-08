@@ -11,8 +11,10 @@ import { useAppActions } from '../../../hooks/useAppActions'
 import { useAppStore } from '../../../store/appStore'
 import { getMeetupById } from '../../../store/selectors'
 import { formatMatchScore } from '../../../utils/helpers'
+import { safeText } from '../../../utils/safeDisplay'
 import { navigateBack, navigateTo } from '../../../utils/navigation'
 import { showToast } from '../../../utils/toast'
+import { showMeetupActionToast } from '../../../utils/meetupToast'
 import styles from './index.module.scss'
 
 const RESCHEDULE_REASONS = ['会议拖延', '会场太远', '其他原因'] as const
@@ -27,7 +29,8 @@ export default function MeetupDetailPage() {
   const router = useRouter()
   const id = router.params.id ?? ''
   const state = useAppStore()
-  const { rescheduleMeetup, cancelMeetup, getIcebreakers, setOpeningTopic } = useAppActions()
+  const { rescheduleMeetup, cancelMeetup, getIcebreakers, setOpeningTopic, startFinding } =
+    useAppActions()
   const [manageOpen, setManageOpen] = useState(false)
   const [topics, setTopics] = useState<string[]>([])
   const [delay, setDelay] = useState<'15' | '30'>('15')
@@ -51,27 +54,32 @@ export default function MeetupDetailPage() {
       : `顺延 ${delayMin} 分钟`
     const res = await rescheduleMeetup(id, { time: newTime, reason: rescheduleReason })
     if (!res.success) {
-      showToast(res.error ?? '改期失败')
+      showToast(res.error ?? '状态更新失败，请稍后重试')
       return
     }
-    showToast('约见时间已调整')
+    showMeetupActionToast(res, '约见时间已调整')
     setManageOpen(false)
   }
 
   const handleCancel = async () => {
     const res = await cancelMeetup(id, cancelReason)
     if (!res.success) {
-      showToast(res.error ?? '取消失败')
+      showToast(res.error ?? '状态更新失败，请稍后重试')
       return
     }
     showToast('约见已取消')
     setManageOpen(false)
   }
 
-  const handleEnterFindMode = () => {
+  const handleEnterFindMode = async () => {
     if (!meetup) return
     if (!canEnterFinding(meetup.status)) {
       showToast('当前约见状态无法进入找人模式')
+      return
+    }
+    const res = await startFinding(id)
+    if (!res.success) {
+      showToast(res.error ?? '状态更新失败，请稍后重试')
       return
     }
     navigateTo(`/packageMeetup/pages/find-mode/index?id=${id}`)
@@ -80,7 +88,7 @@ export default function MeetupDetailPage() {
   const handleSetOpeningTopic = async (topic: string) => {
     const res = await setOpeningTopic(id, topic)
     if (!res.success) {
-      showToast(res.error ?? '设置失败')
+      showToast(res.error ?? '状态更新失败，请稍后重试')
       return
     }
     showToast('已设为开场话题')
@@ -137,7 +145,7 @@ export default function MeetupDetailPage() {
               <View className={styles.profileTop}>
                 <Text className={styles.profileName}>{safeText(meetup.targetName, '对方')}</Text>
                 {peer ? (
-                  <Text className={styles.matchBadge}>{formatMatchScore(peer.matchScore)} Match</Text>
+                  <Text className={styles.matchBadge}>匹配度 {formatMatchScore(peer.matchScore)}</Text>
                 ) : null}
               </View>
               {peer ? (
@@ -160,12 +168,12 @@ export default function MeetupDetailPage() {
                 <FigmaIcon src={assets.meetupDetail.iconClock} width={18} height={18} />
               </View>
               <View>
-                <Text className={styles.infoLabel}>TIME</Text>
-                <Text className={styles.infoValue}>{timeMain} PM</Text>
+                <Text className={styles.infoLabel}>时间</Text>
+                <Text className={styles.infoValue}>{meetup.time || timeMain}</Text>
               </View>
             </View>
             <View className={styles.countdownBlock}>
-              <Text className={styles.infoLabel}>IN</Text>
+              <Text className={styles.infoLabel}>倒计时</Text>
               <Text className={styles.countdownValue}>15:00</Text>
             </View>
           </View>
@@ -175,7 +183,7 @@ export default function MeetupDetailPage() {
               <FigmaIcon src={assets.meetupDetail.iconPin} width={14} height={18} className={styles.pinIcon} />
             </View>
             <View>
-              <Text className={styles.infoLabel}>LOCATION</Text>
+              <Text className={styles.infoLabel}>地点</Text>
               <Text className={styles.locationValue}>{safeText(meetup.point, '会合点待确认')}</Text>
               <View className={styles.walkRow}>
                 <FigmaIcon src={assets.meetupDetail.iconWalk} width={12} height={14} className={styles.walkIcon} />
@@ -197,7 +205,7 @@ export default function MeetupDetailPage() {
             <View className={styles.statusCardIconMuted}>
               <FigmaIcon src={assets.meetupDetail.iconWalkGray} width={20} height={20} />
             </View>
-            <Text className={styles.statusCardWhoMuted}>{meetup.targetName.split(' ')[0]}</Text>
+            <Text className={styles.statusCardWhoMuted}>{safeText(meetup.targetName, '对方')}</Text>
             <Text className={styles.statusCardState}>出发中...</Text>
           </View>
         </View>
