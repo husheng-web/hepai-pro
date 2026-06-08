@@ -8,6 +8,8 @@ export default {
     'pages/inbox/index',
     'pages/crm/index',
     'pages/profile/index',
+    'pages/scan/index',
+    'pages/scan-result/index',
   ],
   subPackages: [
     {

@@ -1,7 +1,7 @@
 import { View, Text } from '@tarojs/components'
 import { assets } from '../../../constants/assets'
 import { DEMO_TOAST } from '../../../constants/demoCopy'
-import { navigateBack } from '../../../utils/navigation'
+import { navigateBack, navigateTo } from '../../../utils/navigation'
 import { showToast } from '../../../utils/toast'
 import { FigmaIcon } from '../../ui/FigmaIcon'
 import { StatusBarSpacer } from '../StatusBarSpacer'
@@ -47,7 +47,7 @@ export function AppHeader({
 
   const handleScan = () => {
     if (onScan) onScan()
-    else showToast(DEMO_TOAST.notOpen)
+    else navigateTo('/pages/scan/index')
   }
 
   const handleBell = () => {

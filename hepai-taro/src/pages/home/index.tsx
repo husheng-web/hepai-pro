@@ -78,7 +78,7 @@ export default function HomePage() {
       headerProps={{
         title: '和拍 Pro',
         showBell: false,
-        onScan: () => showToast('扫码功能演示版暂未开放'),
+        onScan: () => navigateTo('/pages/scan/index'),
       }}
     >
       <View className={styles.main}>

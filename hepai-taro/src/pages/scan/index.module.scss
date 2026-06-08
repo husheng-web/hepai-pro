@@ -1,0 +1,206 @@
+.page {
+  padding: 0;
+  min-height: 100vh;
+  background: #0d0b1a;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Scanning states */
+.scanningWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 80px;
+}
+
+.scanFrame {
+  width: 240px;
+  height: 240px;
+  position: relative;
+  margin-bottom: 24px;
+}
+
+.scanCorner {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-color: #00d4aa;
+  border-style: solid;
+}
+
+.scanCornerTL {
+  top: 0;
+  left: 0;
+  border-width: 3px 0 0 3px;
+  border-radius: 4px 0 0 0;
+}
+
+.scanCornerTR {
+  top: 0;
+  right: 0;
+  border-width: 3px 3px 0 0;
+  border-radius: 0 4px 0 0;
+}
+
+.scanCornerBL {
+  bottom: 0;
+  left: 0;
+  border-width: 0 0 3px 3px;
+  border-radius: 0 0 0 4px;
+}
+
+.scanCornerBR {
+  bottom: 0;
+  right: 0;
+  border-width: 0 3px 3px 0;
+  border-radius: 0 0 4px 0;
+}
+
+.scanLine {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #00d4aa, transparent);
+  animation: scanMove 2s ease-in-out infinite;
+}
+
+@keyframes scanMove {
+  0% { top: 8px; opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { top: 232px; opacity: 0; }
+}
+
+.scanHint {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 14px;
+}
+
+/* Error state */
+.errorWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 100px;
+  padding-bottom: 32px;
+}
+
+.errorIcon {
+  width: 80px;
+  height: 80px;
+  margin-bottom: 20px;
+}
+
+.errorIcon image {
+  width: 100%;
+  height: 100%;
+}
+
+.errorTitle {
+  color: #fff;
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.errorDesc {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 14px;
+  text-align: center;
+  padding: 0 32px;
+}
+
+/* Success banner */
+.successBanner {
+  width: 280px;
+  background: rgba(0, 212, 170, 0.12);
+  border: 1px solid rgba(0, 212, 170, 0.3);
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 20px;
+  text-align: center;
+}
+
+.successText {
+  color: #00d4aa;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.successSub {
+  color: rgba(0, 212, 170, 0.5);
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+/* Actions */
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 280px;
+  margin-top: 32px;
+}
+
+.btnPrimary {
+  width: 100%;
+  height: 48px;
+  background: #00d4aa;
+  border-radius: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #0d0b1a;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.btnSecondary {
+  width: 100%;
+  height: 48px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 16px;
+}
+
+/* Dev panel */
+.devPanel {
+  width: 280px;
+  margin-top: 40px;
+  padding: 16px;
+  border: 1px dashed rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+}
+
+.devTitle {
+  color: rgba(255, 255, 255, 0.35);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.devBtns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.devBtn {
+  padding: 8px 16px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 13px;
+}

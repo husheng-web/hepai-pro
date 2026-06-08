@@ -141,7 +141,7 @@ export default function CrmPage() {
         <View className={styles.headerBar}>
           <View
             className={styles.headerIconBtn}
-            onClick={() => showToast('扫码功能演示版暂未开放')}
+            onClick={() => navigateTo('/pages/scan/index')}
           >
             <FigmaIcon src={assets.icons.scan} width={20} height={20} />
           </View>
