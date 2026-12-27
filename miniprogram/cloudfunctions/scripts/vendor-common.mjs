@@ -1,16 +1,12 @@
 #!/usr/bin/env node
 /**
- * 将 common/ 源码 vendor 到各云函数 node_modules/hepai-common。
- * CloudBase「云端安装依赖」无法解析 file:../common，部署前必须执行本脚本。
- *
- * 用法（在仓库根目录或 cloudfunctions 目录）：
- *   node miniprogram/cloudfunctions/scripts/vendor-common.mjs
- *   node miniprogram/cloudfunctions/scripts/vendor-common.mjs auth
- *   node miniprogram/cloudfunctions/scripts/vendor-common.mjs auth activity match
+ * @deprecated 请改用 copy-common.mjs（prepare:cloudfunctions）
+ * 旧方案：vendor node_modules/hepai-common + 本地 npm install，会导致 CloudBase writeRuntimeFile 崩溃。
  */
 import fs from 'fs/promises'
 import path from 'path'
 import { fileURLToPath } from 'url'
+import { execSync } from 'child_process'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const CF_ROOT = path.resolve(__dirname, '..')
@@ -37,6 +33,15 @@ async function pathExists(p) {
   } catch {
     return false
   }
+}
+
+function runNpmInstall(cwd, label) {
+  console.log(`[npm] ${label}: npm install --omit=dev`)
+  execSync('npm install --omit=dev', {
+    cwd,
+    stdio: 'inherit',
+    env: { ...process.env, npm_config_audit: 'false', npm_config_fund: 'false' },
+  })
 }
 
 /** 仅复制 common 源码与 package.json，不复制 common/node_modules */
@@ -89,7 +94,35 @@ async function vendorToFunction(fnName) {
     throw new Error(`${fnName}: 缺少 index.js`)
   }
 
-  console.log(`[ok] ${fnName}/node_modules/hepai-common  (${dep})`)
+  console.log(`[ok] ${fnName}/node_modules/hepai-common`)
+  return true
+}
+
+async function verifyWxServerSdk(fnName) {
+  const sdkPath = path.join(CF_ROOT, fnName, 'node_modules', 'wx-server-sdk')
+  if (!(await pathExists(sdkPath))) {
+    throw new Error(`${fnName}: 缺少 node_modules/wx-server-sdk，请检查 npm install`)
+  }
+}
+
+async function prepareFunction(fnName, withInstall) {
+  const fnDir = path.join(CF_ROOT, fnName)
+  if (!(await pathExists(path.join(fnDir, 'package.json')))) {
+    console.warn(`[skip] ${fnName}`)
+    return false
+  }
+
+  if (withInstall) {
+    runNpmInstall(fnDir, fnName)
+  }
+
+  const vendored = await vendorToFunction(fnName)
+  if (!vendored) return false
+
+  if (withInstall) {
+    await verifyWxServerSdk(fnName)
+  }
+
   return true
 }
 
@@ -99,26 +132,36 @@ async function main() {
     process.exit(1)
   }
 
-  const args = process.argv.slice(2).filter((a) => !a.startsWith('-'))
+  const argv = process.argv.slice(2)
+  const withInstall = !argv.includes('--no-install')
+  const args = argv.filter((a) => !a.startsWith('-'))
   const targets = args.length > 0 ? args : DEFAULT_TARGETS
 
-  console.log('=== vendor hepai-common ===')
+  console.log('=== vendor hepai-common + install deps ===')
   console.log('源码:', COMMON_DIR)
   console.log('目标:', targets.join(', '))
+  console.log('安装依赖:', withInstall ? '是' : '否（仅 vendor）')
   console.log('')
+
+  if (withInstall) {
+    console.log('--- common ---')
+    runNpmInstall(COMMON_DIR, 'common')
+  }
 
   let okCount = 0
   for (const name of targets) {
-    if (await vendorToFunction(name)) okCount += 1
+    console.log('')
+    console.log(`--- ${name} ---`)
+    if (await prepareFunction(name, withInstall)) okCount += 1
   }
 
   console.log('')
-  console.log(`完成: ${okCount}/${targets.length} 个云函数已写入 node_modules/hepai-common`)
+  console.log(`完成: ${okCount}/${targets.length} 个云函数已就绪`)
   console.log('')
   console.log('下一步（微信开发者工具）：')
-  console.log('  1. 右键 cloudfunctions/auth → 上传并部署：所有文件')
-  console.log('  2. 不要单独使用「云端安装依赖」（会覆盖本地 file 依赖）')
-  console.log('  3. 若 auth 仍缺 wx-server-sdk，可在 auth 目录本地 npm install 后再「所有文件」上传')
+  console.log('  1. 对每个云函数右键 → 上传并部署：所有文件')
+  console.log('  2. 推荐部署: auth, activity, match, meetup, crm')
+  console.log('  3. 不要使用「云端安装依赖」（会丢失 file:../common 与本地 node_modules）')
 }
 
 main().catch((err) => {

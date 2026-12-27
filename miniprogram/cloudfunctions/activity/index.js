@@ -8,7 +8,7 @@ const {
   getActivityById,
   ensureActivityMember,
   createMain,
-} = require('hepai-common')
+} = require('./common')
 
 const SEED_ACTIVITY = {
   id: 'act1',

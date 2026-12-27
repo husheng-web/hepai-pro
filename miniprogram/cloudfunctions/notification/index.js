@@ -4,7 +4,7 @@ const {
   fail,
   AppError,
   requireUser,
-} = require('hepai-common')
+} = require('./common')
 
 exports.main = async (event) => {
   const { action, payload = {} } = event

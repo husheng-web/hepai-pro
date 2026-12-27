@@ -8,6 +8,14 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
 
 const db = cloud.database()
 
+const {
+  resolveLoginUser,
+  getUserByOpenid,
+  upsertUserProfile,
+  ensureActivityMember,
+} = require('./common/userLifecycle')
+const { isDemoPrimaryOpenid, maskOpenid } = require('./common/demoSeed')
+
 // ---------------------------------------------------------------------------
 // 响应与工具（不依赖 hepai-common，避免加载/序列化问题）
 // ---------------------------------------------------------------------------
@@ -94,134 +102,51 @@ async function getProfileByUser(userId, activityId) {
   return res.data && res.data[0] ? res.data[0] : null
 }
 
-async function upsertUserProfile(userId, openid, activityId, patch) {
-  const res = await db
-    .collection('user_profiles')
-    .where({ userId, activityId })
-    .limit(1)
-    .get()
-  const data = cleanForDb({
-    userId,
-    openid,
-    activityId,
-    ...patch,
-    supply: patch.supply || [],
-    demand: patch.demand || [],
-    updatedAt: db.serverDate(),
-  })
-  if (res.data && res.data.length) {
-    const docId = res.data[0]._id
-    await db.collection('user_profiles').doc(docId).update({ data })
-    return { ...res.data[0], ...data, _id: docId }
-  }
-  data.createdAt = db.serverDate()
-  const addRes = await db.collection('user_profiles').add({ data })
-  return { _id: addRes._id, ...data }
-}
-
-async function ensureActivityMember(activityId, userId, openid) {
-  const res = await db
-    .collection('activity_members')
-    .where({ activityId, userId })
-    .limit(1)
-    .get()
-  if (res.data && res.data.length) return
-  await db.collection('activity_members').add({
-    data: cleanForDb({
-      activityId,
-      userId,
-      openid,
-      role: 'guest',
-      joinedAt: db.serverDate(),
-    }),
-  })
+async function upsertUserProfileLocal(userId, openid, activityId, patch) {
+  return upsertUserProfile(userId, openid, activityId, patch)
 }
 
 function authPayload(event) {
   return event && event.payload && typeof event.payload === 'object' ? event.payload : {}
 }
 
-async function findUserByOpenid(openid) {
-  const res = await db.collection('users').where({ openid }).limit(1).get()
-  const row = res.data && res.data[0]
-  return row || null
-}
-
-async function createUserByOpenid(openid) {
-  const now = db.serverDate()
-  const userData = cleanForDb({
-    openid,
-    nickName: '',
-    avatarUrl: '',
-    onboardingDone: false,
-    profileConfirmed: false,
-    quotaUsed: 0,
-    quotaTotal: 5,
-    currentActivityId: 'act1',
-    createdAt: now,
-    updatedAt: now,
-    lastLoginAt: now,
-  })
-  console.log('[auth login] userId/docId:', '(add)')
-  console.log('[auth login] user data before write (add):', JSON.stringify({
-    ...userData,
-    createdAt: '<serverDate>',
-    updatedAt: '<serverDate>',
-    lastLoginAt: '<serverDate>',
-  }))
-  const addRes = await db.collection('users').add({ data: userData })
-  const userId = addRes && addRes._id != null ? String(addRes._id) : ''
-  if (!userId) {
-    throw new Error('创建用户失败，add 未返回 _id')
+function loginHints(event) {
+  const payload = authPayload(event)
+  return {
+    nickName: payload.nickName || payload.name || '',
+    avatarUrl: payload.avatarUrl || payload.avatar || '',
   }
-  console.log('[auth login] userId/docId after add:', userId)
-  return { _id: userId, ...userData }
 }
-
-async function touchUserLogin(doc) {
-  const userId = doc._id != null ? String(doc._id) : ''
-  if (!userId) {
-    throw new Error('用户记录缺少 _id')
-  }
-  const updateData = cleanForDb({
-    updatedAt: db.serverDate(),
-    lastLoginAt: db.serverDate(),
-  })
-  console.log('[auth login] userId/docId:', userId)
-  console.log('[auth login] user data before write (update):', JSON.stringify({
-    updatedAt: '<serverDate>',
-    lastLoginAt: '<serverDate>',
-  }))
-  await db.collection('users').doc(userId).update({ data: updateData })
-  return { ...doc, _id: userId, ...updateData }
-}
-
-// ---------------------------------------------------------------------------
-// actions
-// ---------------------------------------------------------------------------
 
 async function login(event, context) {
-  console.log('[auth login] action:', event && event.action ? event.action : 'login')
   const wxContext = cloud.getWXContext()
-  console.log('[auth login] wxContext:', wxContext)
   const openid = wxContext && wxContext.OPENID ? String(wxContext.OPENID) : ''
-  console.log('[auth login] openid:', openid)
 
   if (!openid) {
     return failRes('OPENID missing', 'OPENID_MISSING')
   }
 
   try {
-    let user = await findUserByOpenid(openid)
+    const demoPrimary = isDemoPrimaryOpenid(openid)
+    console.log('[auth] openid', maskOpenid(openid))
+    console.log('[auth] demoPrimaryMatched', demoPrimary)
 
-    if (!user) {
-      user = await createUserByOpenid(openid)
-    } else {
-      user = await touchUserLogin(user)
+    const beforeHit = await getUserByOpenid(openid)
+    const user = await resolveLoginUser(openid, loginHints(event))
+    const userId = String(user._id)
+
+    if (beforeHit && String(beforeHit._id) !== 'u0' && demoPrimary && userId === 'u0') {
+      console.log('[auth] migrate random user to u0', String(beforeHit._id))
+    } else if (userId.startsWith('user_')) {
+      console.log('[auth] create real user', userId)
     }
+    console.log('[auth] login userId', userId)
 
     const activityId = user.currentActivityId || 'act1'
-    await ensureActivityMember(activityId, user._id, openid)
+    await ensureActivityMember(activityId, user._id, openid, {
+      role: user._id === 'u0' ? 'guest' : 'attendee',
+      status: 'active',
+    })
 
     const publicUser = toPublicUser(user, await getProfileByUser(user._id, activityId))
     if (!publicUser || !publicUser.id) {
@@ -252,7 +177,7 @@ async function getCurrentUser(event, context) {
   }
 
   try {
-    const user = await findUserByOpenid(openid)
+    const user = await getUserByOpenid(openid)
     if (!user) {
       return failRes('用户不存在，请先调用 login', 'AUTH_UNAUTHORIZED')
     }
@@ -281,11 +206,11 @@ async function completeOnboarding(event, context) {
   if (!openid) return failRes('OPENID missing', 'OPENID_MISSING')
 
   try {
-    const user = await findUserByOpenid(openid)
+    const user = await getUserByOpenid(openid)
     if (!user) return failRes('用户不存在，请先调用 login', 'AUTH_UNAUTHORIZED')
 
     const activityId = user.currentActivityId || 'act1'
-    const profile = await upsertUserProfile(user._id, openid, activityId, {
+    const profile = await upsertUserProfileLocal(user._id, openid, activityId, {
       industry: payload.industry || '',
       title: payload.title || '',
       supply: payload.supply || [],
@@ -303,7 +228,7 @@ async function completeOnboarding(event, context) {
       }),
     })
 
-    const updated = await findUserByOpenid(openid)
+    const updated = await getUserByOpenid(openid)
     const publicUser = toPublicUser(updated, profile)
     return okRes({
       user: publicUser,
@@ -327,11 +252,11 @@ async function confirmProfile(event, context) {
   if (!openid) return failRes('OPENID missing', 'OPENID_MISSING')
 
   try {
-    const user = await findUserByOpenid(openid)
+    const user = await getUserByOpenid(openid)
     if (!user) return failRes('用户不存在，请先调用 login', 'AUTH_UNAUTHORIZED')
 
     const activityId = user.currentActivityId || 'act1'
-    const profile = await upsertUserProfile(user._id, openid, activityId, {
+    const profile = await upsertUserProfileLocal(user._id, openid, activityId, {
       name: payload.name || user.nickName || '新用户',
       company: payload.company || '',
       title: payload.title || '',
@@ -351,7 +276,7 @@ async function confirmProfile(event, context) {
       }),
     })
 
-    const updated = await findUserByOpenid(openid)
+    const updated = await getUserByOpenid(openid)
     const publicUser = toPublicUser(updated, profile)
     return okRes({
       user: publicUser,
@@ -374,7 +299,6 @@ async function confirmProfile(event, context) {
 
 exports.main = async (event = {}, context = {}) => {
   const action = event && event.action != null ? String(event.action) : ''
-  console.log('[auth main] action:', action)
 
   try {
     if (action === 'login') {

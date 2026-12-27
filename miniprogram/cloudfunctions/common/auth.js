@@ -25,24 +25,7 @@ async function getUserById(userId) {
 
 async function requireUser() {
   const openid = getOpenId()
-  let user = await getUserByOpenid(openid)
-  if (!user) {
-    try {
-      const seed = await db.collection('users').doc('u0').get()
-      if (seed.data && !seed.data.openid) {
-        await db.collection('users').doc('u0').update({
-          data: cleanForDb({
-            openid,
-            updatedAt: db.serverDate(),
-            lastLoginAt: db.serverDate(),
-          }),
-        })
-        user = { ...seed.data, openid }
-      }
-    } catch (e) {
-      /* u0 not seeded */
-    }
-  }
+  const user = await getUserByOpenid(openid)
   if (!user) {
     throw new AppError('用户不存在，请先调用 login', 'AUTH_UNAUTHORIZED')
   }
@@ -104,7 +87,6 @@ function assertContactOwner(contact, ownerUserId) {
 module.exports = {
   getOpenId,
   getUserByOpenid,
-  upsertUserByOpenid,
   getUserById,
   requireUser,
   getProfile,

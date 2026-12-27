@@ -6,7 +6,7 @@
  * - seed-jsonl/*.jsonl  — 标准 JSON Lines 扩展名
  * - seed-import/*.json  — CloudBase 控制台仅接受 .json/.csv 后缀，内容仍为 JSON Lines（非数组）
  *
- * 不处理 users.json，避免覆盖真实 openid 用户。
+ * users.json：u0.openid 为空供首次登录绑定；导入前请确认不会覆盖已绑定真实 openid 的 u0。
  *
  * 用法：
  *   npm run seed:jsonl   （在 hepai-taro 目录）
@@ -21,10 +21,11 @@ const SEED_DIR = path.join(CLOUDBASE_ROOT, 'seed')
 const OUT_JSONL_DIR = path.join(CLOUDBASE_ROOT, 'seed-jsonl')
 const OUT_IMPORT_DIR = path.join(CLOUDBASE_ROOT, 'seed-import')
 
-/** users.json 故意排除 */
 const FILES = [
   'activities.json',
   'activity_members.json',
+  'users.json',
+  'users.demo.json',
   'user_profiles.json',
   'matches.json',
   'meeting_points.json',
@@ -120,7 +121,9 @@ async function main() {
   console.log(`源目录: ${SEED_DIR}`)
   console.log(`输出: ${OUT_JSONL_DIR}`)
   console.log(`控制台导入: ${OUT_IMPORT_DIR} （.json 后缀，内容为 JSON Lines）`)
-  console.log('说明: users.json 不转换，避免覆盖真实 openid 用户\n')
+  console.log('说明:')
+  console.log('  - users.json：含 u0-u7；u0.openid 为空，首次登录后由 auth 绑定真实 openid')
+  console.log('  - users.demo.json：仅 u1-u7，重导时导入 seed-import/users.demo.json，避免覆盖 u0\n')
 
   const results = []
   for (const file of FILES) {
@@ -140,6 +143,24 @@ async function main() {
   }
   if (errors.length) {
     process.exitCode = 1
+    return
+  }
+
+  // 转换完成后校验 seed-import/users.demo.json
+  const demoImport = path.join(OUT_IMPORT_DIR, 'users.demo.json')
+  try {
+    const raw = await fs.readFile(demoImport, 'utf8')
+    const lines = raw.trim().split('\n').filter(Boolean)
+    const src = await fs.readFile(path.join(SEED_DIR, 'users.demo.json'), 'utf8')
+    const srcCount = JSON.parse(src).length
+    if (lines.length !== srcCount) {
+      console.error(`[error] users.demo.json 导入文件行数 ${lines.length} ≠ 源 ${srcCount}`)
+      process.exitCode = 1
+    } else {
+      console.log(`[verify] seed-import/users.demo.json — ${lines.length} 行，仅 u1-u7`)
+    }
+  } catch (e) {
+    console.warn('[warn] users.demo.json 未生成或未校验:', e.message)
   }
 }
 

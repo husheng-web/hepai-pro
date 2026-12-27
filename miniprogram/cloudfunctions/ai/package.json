@@ -1,9 +1,10 @@
 {
   "name": "ai",
   "version": "1.0.0",
+  "description": "AI cloud function for hepai Pro - DeepSeek integration",
   "main": "index.js",
   "dependencies": {
-    "wx-server-sdk": "~2.6.3",
-    "hepai-common": "file:../common"
+    "node-fetch": "^2.7.0",
+    "wx-server-sdk": "latest"
   }
 }

@@ -48,7 +48,23 @@ function logSafe(data) {
   }
 }
 
+/** 云函数返回值必须可 JSON 序列化，剥离 ServerDate 等特殊对象 */
+function serializeForApi(value) {
+  if (value === undefined) return null
+  if (value === null) return null
+  if (isDbSpecialValue(value)) return Date.now()
+  if (Array.isArray(value)) return value.map((item) => serializeForApi(item))
+  if (!isPlainObject(value)) return value
+  const out = {}
+  for (const [key, val] of Object.entries(value)) {
+    if (val === undefined) continue
+    out[key] = serializeForApi(val)
+  }
+  return out
+}
+
 module.exports = {
   cleanForDb,
   logSafe,
+  serializeForApi,
 }

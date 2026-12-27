@@ -1,5 +1,5 @@
 {"_id":"c1","ownerUserId":"u0","ownerOpenid":"","peerUserId":"u5","activityId":"act1","status":"progressing","intent":"follow","memo":"对出海渠道合作有兴趣","lastMeetAt":"2026-05-24","nextAction":"发送合作方案","followUpAt":"2026-05-28"}
 {"_id":"c2","ownerUserId":"u0","ownerOpenid":"","peerUserId":"u6","activityId":"act1","status":"follow_pending","intent":"hot","memo":"碰面后需补充品牌合作细节","lastMeetAt":"2026-05-25","nextAction":"预约下周复盘电话","followUpAt":"2026-05-27"}
-{"_id":"c3","ownerUserId":"u0","ownerOpenid":"","peerUserId":"u1","activityId":"act1","status":"unknown","intent":"","memo":"","lastMeetAt":"","nextAction":"","followUpAt":""}
+{"_id":"c3","ownerUserId":"u0","ownerOpenid":"","peerUserId":"u1","activityId":"act1","status":"meetup_confirmed","intent":"hot","memo":"林微雨已同意 14:30 约见，可在 B 区咖啡吧碰面","lastMeetAt":"","nextAction":"准备交流提纲","followUpAt":""}
 {"_id":"c4","ownerUserId":"u0","ownerOpenid":"","peerUserId":"u2","activityId":"act1","status":"meetup_confirmed","intent":"hot","memo":"已同意今日 16:00 约见","lastMeetAt":"","nextAction":"准备 5 分钟 BP 摘要","followUpAt":"2026-05-26"}
 {"_id":"c5","ownerUserId":"u0","ownerOpenid":"","peerUserId":"u3","activityId":"act1","status":"finding","intent":"follow","memo":"找人模式中","lastMeetAt":"2026-05-26","nextAction":"碰面后填写备忘","followUpAt":""}

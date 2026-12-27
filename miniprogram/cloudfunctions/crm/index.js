@@ -1,3 +1,5 @@
+console.log('[crm] function loaded')
+
 const {
   db,
   ok,
@@ -21,13 +23,14 @@ const {
   nextFollowUpId,
   cleanForDb,
   createMain,
-} = require('hepai-common')
+} = require('./common')
 
-exports.main = createMain(
+const crmHandler = createMain(
   {
     getContacts: (p) => getContacts(p),
     getContactDetail: (p) => getContactDetail(p),
     saveMemo: (p) => saveMemo(p),
+    createMemo: (p) => saveMemo(p),
     getFollowUps: () => getFollowUps(),
     updateFollowUp: (p) => updateFollowUp(p),
     markFollowUpDone: (p) => markFollowUpDone(p),
@@ -38,7 +41,33 @@ exports.main = createMain(
     createFollowUp: (p) => createFollowUp(p),
   },
   'crm',
+  'CRM_ERROR',
 )
+
+exports.main = async (event = {}, context = {}) => {
+  console.log('[crm] main called', event?.action)
+  try {
+    const result = await crmHandler(event, context)
+    return result != null
+      ? result
+      : {
+          success: false,
+          ok: false,
+          data: {},
+          code: 'CRM_ERROR',
+          message: 'CRM 服务暂时不可用',
+        }
+  } catch (err) {
+    console.error('[crm] fatal', err)
+    return {
+      success: false,
+      ok: false,
+      data: {},
+      code: 'CRM_ERROR',
+      message: 'CRM 服务暂时不可用',
+    }
+  }
+}
 
 async function getContacts(payload) {
   const { user } = await requireUser()
@@ -230,8 +259,7 @@ async function createFollowUp(payload) {
   assertContactOwner(contact, user.id)
   const fuId = await nextFollowUpId()
   await db.collection('follow_ups').doc(fuId).set({
-    data: {
-      _id: fuId,
+    data: cleanForDb({
       contactId: contact._id,
       userId: user.id,
       openid,
@@ -242,7 +270,7 @@ async function createFollowUp(payload) {
       status: FOLLOWUP_STATUS.TODO,
       createdAt: db.serverDate(),
       updatedAt: db.serverDate(),
-    },
+    }),
   })
   await db.collection('contacts').doc(contact._id).update({
     data: { nextAction: action, followUpAt: dueAt || '', updatedAt: db.serverDate() },

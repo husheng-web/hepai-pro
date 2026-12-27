@@ -6,10 +6,13 @@ function toMs(value) {
   if (value == null) return undefined
   if (typeof value === 'number') return value
   if (value instanceof Date) return value.getTime()
+  if (typeof value === 'object' && value.constructor && value.constructor.name === 'ServerDate') {
+    return Date.now()
+  }
   if (typeof value === 'object' && value.$date) {
     return new Date(value.$date).getTime()
   }
-  const parsed = Date.parse(value)
+  const parsed = Date.parse(String(value))
   return Number.isNaN(parsed) ? undefined : parsed
 }
 

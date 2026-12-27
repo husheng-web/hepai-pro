@@ -59,8 +59,7 @@ export default function ProfilePage() {
       headerProps={{
         title: '个人中心',
         showScan: false,
-        showBell: true,
-        onBell: () => navigate('/followups'),
+        showBell: false,
         leftSlot: (
           <button
             type="button"

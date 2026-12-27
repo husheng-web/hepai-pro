@@ -95,7 +95,17 @@ async function upsertContact(ownerUserId, ownerOpenid, activityId, peerUserId, p
   if (contact) {
     const nextStatus = patch.status
     if (nextStatus && nextStatus !== contact.status) {
-      validateContactTransition(contact.status, nextStatus)
+      try {
+        validateContactTransition(contact.status, nextStatus)
+      } catch (_e) {
+        console.log('[state] skip downgrade contactStatus', contact.status, '->', nextStatus)
+        const data = cleanForDb({ ...patch, updatedAt: db.serverDate() })
+        delete data.status
+        if (Object.keys(data).length > 1) {
+          await db.collection('contacts').doc(contact._id).update({ data })
+        }
+        return mapDoc(contact)
+      }
     }
     const data = cleanForDb({ ...patch, updatedAt: db.serverDate() })
     if (nextStatus) data.status = nextStatus
@@ -183,6 +193,7 @@ async function getMatches(viewerId, activityId) {
 
 async function buildUserFromMatch(viewerId, activityId, matchRow) {
   const profile = await getProfile(matchRow.userId, activityId)
+  if (!profile) return null
   const userDoc = await db.collection('users').doc(matchRow.userId).get().catch(() => null)
   const base = userDoc && userDoc.data ? mapDoc(userDoc.data) : { _id: matchRow.userId }
   return mapUser(

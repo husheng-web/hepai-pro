@@ -14,7 +14,7 @@ const {
   buildUserFromMatch,
   upsertContact,
   createMain,
-} = require('hepai-common')
+} = require('./common')
 
 exports.main = createMain(
   {
@@ -35,9 +35,15 @@ async function getRecommendations() {
   let matches = await getMatches(user.id, activityId)
 
   if (!matches.length) {
+    const membersRes = await db.collection('activity_members').where({ activityId }).get()
+    const memberIds = new Set(
+      (membersRes.data || [])
+        .map((m) => m.userId)
+        .filter((id) => id && id !== user.id),
+    )
     const profiles = await db.collection('user_profiles').where({ activityId }).get()
     matches = (profiles.data || [])
-      .filter((p) => p.userId && p.userId !== user.id)
+      .filter((p) => p.userId && memberIds.has(p.userId))
       .sort((a, b) => (b.matchScore || 0) - (a.matchScore || 0))
       .map((p, i) => ({
         userId: p.userId,
@@ -46,7 +52,10 @@ async function getRecommendations() {
         rank: i,
       }))
     if (matches.length) {
-      console.log('[match] getRecommendations seed fallback from user_profiles:', matches.length)
+      console.warn(
+        '[match] recommendations from activity_members + user_profiles, count:',
+        matches.length,
+      )
     }
   }
 
@@ -54,9 +63,12 @@ async function getRecommendations() {
   for (const m of matches) {
     const hasOutgoing = await hasOutgoingMeetup(user.id, m.userId, activityId)
     if (hasOutgoing) continue
-    users.push(await buildUserFromMatch(user.id, activityId, m))
+    const built = await buildUserFromMatch(user.id, activityId, m)
+    if (built) users.push(built)
   }
-  return ok(users.filter(Boolean))
+  console.log('[match] currentUserId', user.id)
+  console.log('[match] returned count', users.length)
+  return ok({ items: users })
 }
 
 async function getUserDetail(payload) {
@@ -65,18 +77,16 @@ async function getUserDetail(payload) {
   const { user } = await requireUser()
   const activityId = user.currentActivityId || 'act1'
   const profile = await getProfile(userId, activityId)
+  if (!profile) throw new AppError('用户不存在', 'NOT_FOUND')
   const userDoc = await db.collection('users').doc(userId).get().catch(() => null)
-  if (!userDoc || !userDoc.data) throw new AppError('用户不存在', 'NOT_FOUND')
+  const userBase = userDoc && userDoc.data ? { _id: userId, ...userDoc.data } : { _id: userId }
   const matchRes = await db
     .collection('matches')
     .where({ viewerId: user.id, userId, activityId })
     .limit(1)
     .get()
   const reason = matchRes.data[0] && matchRes.data[0].reason
-  const u = mapUser(
-    { _id: userId, ...userDoc.data },
-    profile ? { ...profile, reason: reason || profile.reason } : { reason },
-  )
+  const u = mapUser(userBase, { ...profile, reason: reason || profile.reason })
   return ok(u)
 }
 
